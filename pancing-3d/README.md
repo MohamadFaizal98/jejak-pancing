@@ -15,7 +15,10 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 
 | Tindakan | Komputer | Telefon |
 |---|---|---|
-| Bergerak, berlari | WASD, Shift | Kayu bedik kiri |
+| Berjalan, berlari | WASD, Shift | ▲ ▼ di kiri skrin, ◀ ▶ di kanan skrin |
+| Memandu | W, S, A, D, Space brek | Minyak, Brek, ▲ ▼ di kiri, ◀ ▶ di kanan |
+| Brek tangan | H | Brek tangan |
+| Pandu sendiri ke sesuatu tempat | P | Pandu sendiri |
 | Pandang | Tetikus | Leret skrin |
 | Keluarkan joran | Q | Pancing |
 | Lontar, rentap | Tahan dan lepas klik | Butang merah |
@@ -34,7 +37,10 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 | `js/rupa.js`, `alam.js`, `bunyi.js` | Air, cahaya, cuaca dan bunyi |
 | `js/ikan.js`, `pancing.js` | 15 spesies, kelakuan ikan, joran, tali dan lawan |
 | `js/hidup.js`, `pemain.js`, `kenderaan.js` | Kemandirian, watak dan kenderaan |
+| `js/pandu.js`, `hantu.js` | Pandu sendiri mengikut jalan, dan suasana seram waktu malam |
 | `js/main.js`, `ui.js`, `data.js`, `ramai.js` | Gelung utama, menu, misi, ekonomi dan bermain bersama |
 | `alat/` | Skrip penyediaan model dan tekstur |
+
+Pada telefon, mutu grafik asal ialah Telefon (paling ringan). Mod seram boleh ditukar kepada Ringan atau Mati dalam Tetapan.
 
 Peta ialah versi padat bagi lokasi sebenar, bukan salinan ukuran sebenar. Kredit aset berada dalam `aset/LESEN.txt`.

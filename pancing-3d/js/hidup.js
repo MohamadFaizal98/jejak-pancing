@@ -8,7 +8,7 @@ export class Hidup{
   constructor(G){this.G=G;Object.assign(this,{lapar:88,dahaga:84,tenaga:95,suhu:36.8,sihat:100,basah:0,nafas:1},G.inv.hidup||{});this.kem=[];this.apiK=0;for(const k of G.inv.kem||[])this.letak(k.j,k.x,k.z,k.yaw,k.t,true)}
   // jam permainan yang berlalu (dj) bersama kadar kerja badan
   luluh(dj,kerja=1,tidur=false){this.lapar=klem(this.lapar-dj*(tidur?2.4:4.6)*(.7+.3*kerja),0,100);this.dahaga=klem(this.dahaga-dj*(tidur?3:6.8)*(.7+.3*kerja)*(this.G.alam.suhuUdara>30?1.25:1),0,100)}
-  kemas(dt){const G=this.G,A=G.alam,p=G.pl.p,dj=dt/60*A.laju;const s=Math.hypot(G.pl.v.x,G.pl.v.z);const lari=!G.kend&&(s>3||G.pl.renang&&s>.3);const lawan=G.pc.s=='lawan';this.luluh(dj,lari?3:lawan?2:1);
+  kemas(dt){const G=this.G,A=G.alam,p=G.pl.p,dj=dt/60*A.laju;const s=Math.hypot(G.pl.v.x,G.pl.v.z);const lari=!G.kend&&(s>2.2||G.pl.renang&&s>.3);const lawan=G.pc.s=='lawan';this.luluh(dj,lari?3:lawan?2:1);
     if(lari)this.tenaga-=dt*(G.pl.renang?.75:1.05);else if(lawan)this.tenaga-=dt*.22*(1+G.pc.T/90);else if(s<.3)this.tenaga+=dt*.42*klem(this.lapar/35,.15,1)*klem(this.dahaga/35,.15,1);else this.tenaga+=dt*.10;this.letih=(this.letih||0)+dj;this.tenaga=klem(this.tenaga,0,klem(100-(this.letih-14)*4,30,100));
     // basah, teduh, api
     this.teduh=!!(G.kend&&G.kend.tutup)||this.kem.some(k=>k.j!='unggun'&&Math.hypot(k.x-p.x,k.z-p.z)<1.9)||G.berteduh(p);const hj=U.uHujan.value;if(!this.teduh&&!G.pl.selam&&hj>.08)this.basah=klem(this.basah+dt*hj*(G.inv.alat.baju?.0025:.028));let api=0;for(const k of this.kem)if(k.j=='unggun'&&k.t>0)api=Math.max(api,licin(6,1.4,Math.hypot(k.x-p.x,k.z-p.z)));this.api=api;this.basah=klem(this.basah-dt*(.004+api*.03+(A.siang*(1-A.c.gelap))*.006)*(hj>.1&&!this.teduh?0:1));

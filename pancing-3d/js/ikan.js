@@ -102,7 +102,7 @@ export const aktifMasa=(sp,jam)=>{const m=sp.masa,t=[0,5.8,9,13,17,19.2,22,24],v
 export function faktorCuaca(sp,c){let f=1;f*=1+c.hujan*(c.hujan<.6?.35:-.25);if(c.ribut)f*=.55;f*=1+c.awan*.18;const s=c.suhuAir;f*=s<sp.suhu[0]?Math.max(.2,1-(sp.suhu[0]-s)*.22):s>sp.suhu[1]?Math.max(.2,1-(s-sp.suhu[1])*.22):1;return f}
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),_a=V(),_b=V(),_c=V(),_q=new T.Quaternion(),_e=new T.Euler(0,0,0,'YXZ'),_m=new T.Matrix4(),_s=V();
 export class Kawanan{
-  constructor(O,mutu){this.O=O;this.ikan=[];this.kum=[];this.maks=mutu=='rendah'?42:mutu=='sederhana'?52:80;this.t=0;this.bunyi=[]}
+  constructor(O,mutu){this.O=O;this.ikan=[];this.kum=[];this.maks=(mutu=='rendah'||mutu=='telefon')?42:mutu=='sederhana'?52:80;this.t=0;this.bunyi=[]}
   bising(x,z,kuat){this.bunyi.push([x,z,kuat])}
   pilih(x,z,h,jam,cu){const a=airDi(x,z),o=[];let s=0;const laut=jarakPantai(x,z)<-20;for(const id in SPESIES){const sp=SPESIES[id];let w=sp.hab[a.id]||0;if(a.id=='pantai'&&!laut)w*=.6;if(!w||-h<sp.dlm[0]+.15)continue;w*=(1-sp.jarang*.72)*(.35+aktifMasa(sp,jam));if(-h<sp.dlm[0]*1.6)w*=.5;o.push([id,w]);s+=w}let r=Math.random()*s;for(const[id,w]of o)if((r-=w)<=0)return id;return null}
   lahir(f,jam,cu){for(let c=0;c<10;c++){const a=Math.random()*6.283,d=9+Math.random()*52,x=f.x+Math.cos(a)*d,z=f.z+Math.sin(a)*d,h=tinggiDi(x,z);if(h>-.7)continue;const id=this.pilih(x,z,h,jam,cu);if(!id)continue;const sp=SPESIES[id];const ada=this.ikan.reduce((s,i)=>s+(i.id==id),0);const muat=Math.min(this.O[id].maks,Math.ceil(this.maks*.26))-ada;if(muat<Math.min(3,sp.kawan[0]))continue;
