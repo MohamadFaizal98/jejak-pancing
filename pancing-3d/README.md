@@ -1,0 +1,40 @@
+# Jejak Pancing Malaysia
+
+Simulator memancing dan kemandirian 3D dunia terbuka dalam pelayar, untuk telefon dan komputer. Dibina dengan three.js tanpa langkah binaan.
+
+## Main di komputer sendiri
+
+```bash
+cd pancing-3d
+python3 -m http.server 8000
+```
+
+Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.js dan fon. Bilik berbilang pemain, papan rekod dan simpanan awan hanya berfungsi apabila permainan dibuka sebagai artifak Claude.
+
+## Kawalan
+
+| Tindakan | Komputer | Telefon |
+|---|---|---|
+| Bergerak, berlari | WASD, Shift | Kayu bedik kiri |
+| Pandang | Tetikus | Leret skrin |
+| Keluarkan joran | Q | Pancing |
+| Lontar, rentap | Tahan dan lepas klik | Butang merah |
+| Gulung | R atau klik kanan | Gulung |
+| Drag | Roda tetikus, `[` `]` | Gelangsar |
+| Kamera umpan | B | Kamera umpan |
+| Kamera orang pertama atau ketiga | V | Ikon kamera |
+| Tindakan berdekatan | E, Z, X | Butang di skrin |
+| Beg, teknik, peta, misi | I, T, M, J | Ikon atas |
+
+## Kandungan
+
+| Fail | Fungsi |
+|---|---|
+| `js/dunia.js`, `bumi.js`, `pokok.js`, `binaan.js` | Peta, rupa bumi, hutan, kampung dan jeti |
+| `js/rupa.js`, `alam.js`, `bunyi.js` | Air, cahaya, cuaca dan bunyi |
+| `js/ikan.js`, `pancing.js` | 15 spesies, kelakuan ikan, joran, tali dan lawan |
+| `js/hidup.js`, `pemain.js`, `kenderaan.js` | Kemandirian, watak dan kenderaan |
+| `js/main.js`, `ui.js`, `data.js`, `ramai.js` | Gelung utama, menu, misi, ekonomi dan bermain bersama |
+| `alat/` | Skrip penyediaan model dan tekstur |
+
+Peta ialah versi padat bagi lokasi sebenar, bukan salinan ukuran sebenar. Kredit aset berada dalam `aset/LESEN.txt`.

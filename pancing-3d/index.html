@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Jejak Pancing Malaysia</title>
+<meta name="claude:search" content="Permainan simulator memancing dan kelangsungan hidup 3D dunia terbuka di Malaysia. Teroka Tasik Chini, Kenyir, Temenggor, Sungai Perak, Kuala Sepetang dan pantai timur, tangkap 15 spesies ikan tempatan, berkhemah, memandu dan bermain bersama kawan.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10231c">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="gaya.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="kanvas" tabindex="-1" aria-label="Dunia permainan"></canvas>
+<div id="hud" hidden>
+  <div id="ria"><i></i></div>
+  <div id="kiri"><div id="hayat"></div><div id="misi"></div></div>
+  <div id="menu"></div>
+  <div id="kanan"><canvas id="mini" aria-label="Buka peta GPS" role="button"></canvas><div id="jam"></div><span id="cuaca"></span><span id="tempat"></span><span id="duit"><span id="aras"></span><span id="wang"></span></span></div>
+  <div id="kend" hidden></div>
+  <div id="pesan" role="status" aria-live="polite"></div>
+  <div id="amaran" hidden>Rentap!</div>
+  <div id="sonar" hidden><canvas width="400" height="240" aria-label="Sonar"></canvas></div>
+  <div id="pancing" hidden></div>
+  <div id="aksi"></div>
+  <div id="pad"></div>
+</div>
+<div id="tangkap" role="dialog" aria-label="Tangkapan" hidden></div>
+<div id="tabir" hidden><section class="kad" role="dialog" aria-modal="true" aria-labelledby="tajuk"><header><h2 id="tajuk"></h2><span id="dompet"></span><button type="button" class="tp" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><div id="kandung"></div></section></div>
+<div id="tirai"></div>
+<div id="muat"><h1>Jejak Pancing Malaysia</h1><p>Memancing, berkhemah dan meneroka tujuh perairan Malaysia.</p><div class="kemaj" role="progressbar" aria-label="Kemajuan memuat" aria-valuemin="0" aria-valuemax="100"><i id="bar"></i></div><p id="lapor" role="status">Memuat permainan</p><button id="mula" type="button" hidden>Mula bermain</button></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

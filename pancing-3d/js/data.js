@@ -1,0 +1,29 @@
+// data.js — barang, alat, misi dan pengiraan kerjaya.
+import {SPESIES} from './ikan.js';
+import {LOKASI,cincang} from './dunia.js';
+export const BARANG={nasi:{nama:'Nasi lemak bungkus',harga:5,lapar:38,teks:'Mengenyangkan.'},roti:{nama:'Roti canai kosong',harga:2.5,lapar:18,teks:'Ringan dan murah.'},air:{nama:'Air mineral 500 ml',harga:1.5,dahaga:36,teks:'Air bersih.'},kopi:{nama:'Kopi O panas',harga:3,dahaga:12,tenaga:14,suhu:.3,teks:'Segarkan badan dan tambah haba.'},ubat:{nama:'Kit rawatan kecemasan',harga:25,sihat:45,teks:'Pulihkan kesihatan.'},airmasak:{nama:'Air masak',dahaga:34,teks:'Direbus di unggun api.'},ikanbakar:{nama:'Ikan bakar',lapar:44,dahaga:-4,suhu:.2,teks:'Dimasak sendiri.'},airsungai:{nama:'Air sungai',dahaga:26,kotor:1,teks:'Belum dirawat. Rebus dahulu supaya selamat.'}};
+export const ALAT={khemah:{nama:'Khemah dua orang',harga:180,aras:1,teks:'Tempat tidur yang kering dan hangat.'},periuk:{nama:'Periuk perkhemahan',harga:25,aras:1,teks:'Rebus air sungai di unggun api.'},tangguk:{nama:'Tangguk besar',harga:45,aras:1,teks:'Daratkan ikan lebih awal dan lebih selamat.'},baju:{nama:'Baju hujan',harga:35,aras:1,teks:'Badan kekal kering ketika hujan.'},peti:{nama:'Kotak ais 40 L',harga:90,aras:1,teks:'Ikan kekal segar lebih lama. Muatan 60 kg.'},sonar:{nama:'Sonar pencari ikan',harga:380,aras:2,teks:'Lihat dasar, kedalaman dan ikan di bawah anda.'},selam:{nama:'Set selam skuba',harga:650,aras:3,teks:'Bernafas 10 minit di bawah air dan berenang lebih laju.'}};
+export const perluXP=a=>Math.round(150*Math.pow(a-1,1.75));
+export const arasDari=x=>{let a=1;while(a<15&&x>=perluXP(a+1))a++;return a};
+export const hargaKg=(id,hari)=>+(SPESIES[id].harga*(.78+.46*cincang(hari,id.length*31+id.charCodeAt(1),9))).toFixed(1);
+const jum=G=>G.inv.stat.tangkap||0,rek=(G,id)=>G.inv.rekod[id]?.n||0,maks=(G,id)=>G.inv.rekod[id]?.kg||0;
+export const MISI=[
+ {id:'mula',t:'Lontaran pertama',teks:'Pergi ke hujung jeti, keluarkan joran dan buat satu lontaran.',c:G=>[G.inv.stat.lontar||0,1],rm:15,xp:15},
+ {id:'satu',t:'Ikan pertama',teks:'Daratkan seekor ikan. Lihat pelampung tenggelam, kemudian rentap.',c:G=>[jum(G),1],rm:30,xp:30},
+ {id:'jual',t:'Pasar ikan segar',teks:'Jual ikan di gerai pasar bertanda merah.',c:G=>[G.inv.stat.jual||0,1],rm:20,xp:25},
+ {id:'api',t:'Malam di tepi air',teks:'Kutip kayu api, nyalakan unggun dan masak seekor ikan.',c:G=>[G.inv.stat.masak||0,1],rm:35,xp:45},
+ {id:'tidur',t:'Berkhemah',teks:'Pasang khemah atau pondok dan tidur sehingga segar.',c:G=>[G.inv.stat.tidur||0,1],rm:30,xp:40},
+ {id:'haruan',t:'Pemburu rumpai',teks:'Daratkan 3 ekor ikan haruan di Tasik Chini.',c:G=>[rek(G,'haruan'),3],rm:70,xp:70},
+ {id:'perak',t:'Lesen Sungai Perak',teks:'Dapatkan permit Sungai Perak di peta GPS.',c:G=>[G.inv.permit.perak?1:0,1],rm:40,xp:60},
+ {id:'patin',t:'Tarikan sungai besar',teks:'Daratkan ikan patin seberat 3 kg atau lebih.',c:G=>[+maks(G,'patin').toFixed(1),3],rm:120,xp:120},
+ {id:'lima',t:'Pengumpul spesies',teks:'Tangkap 6 spesies berlainan.',c:G=>[Object.keys(G.inv.rekod).length,6],rm:160,xp:150},
+ {id:'toman',t:'Raja tasik',teks:'Daratkan toman 4 kg atau lebih.',c:G=>[+maks(G,'toman').toFixed(1),4],rm:200,xp:200},
+ {id:'bot',t:'Nakhoda',teks:'Miliki kayak atau bot sendiri.',c:G=>[G.inv.kend.kayak||G.inv.kend.bot?1:0,1],rm:80,xp:120},
+ {id:'kelah',t:'Emas di jeram',teks:'Daratkan seekor ikan kelah.',c:G=>[rek(G,'kelah'),1],rm:300,xp:260},
+ {id:'siakap',t:'Penunggu bakau',teks:'Daratkan siakap 3 kg di Kuala Sepetang.',c:G=>[+maks(G,'siakap').toFixed(1),3],rm:320,xp:280},
+ {id:'peacock',t:'Tetamu Amazon',teks:'Tangkap 2 ekor peacock bass.',c:G=>[rek(G,'peacock'),2],rm:380,xp:320},
+ {id:'tenggiri',t:'Pecutan laut dalam',teks:'Daratkan tenggiri 5 kg atau lebih.',c:G=>[+maks(G,'tenggiri').toFixed(1),5],rm:600,xp:450},
+ {id:'semua',t:'Legenda pancing Malaysia',teks:'Tangkap kesemua 15 spesies.',c:G=>[Object.keys(G.inv.rekod).length,15],rm:2500,xp:1500}];
+// cabaran harian: sama untuk semua pemain pada hari yang sama
+export function cabaran(G,hari){const buka=Object.keys(LOKASI).filter(k=>G.inv.permit[k]);const l=buka[Math.floor(cincang(hari,3,1)*buka.length)],S=Object.keys(SPESIES).filter(s=>(SPESIES[s].hab[l]||0)>.5&&SPESIES[s].jarang<.6),s=S[Math.floor(cincang(hari,5,2)*S.length)]||'tilapia',n=2+Math.floor(cincang(hari,7,3)*3);return{hari,l,s,n,rm:Math.round((25+SPESIES[s].harga*2.2)*n/2),xp:30*n,teks:`Tangkap ${n} ekor ${SPESIES[s].nama.toLowerCase()} di ${LOKASI[l].nama} hari ini.`}}
+export const awalan=()=>({v:1,wang:120,xp:0,joran:'asas',kekili:'asas',tali:'mono10',punya:{joran:['asas'],kekili:['asas'],tali:['mono10']},umpan:{cacing:15,cengkerik:10,dedak:10,sudu:1},alat:{khemah:1,periuk:1},barang:{nasi:1,roti:1,air:2},ikan:[],kend:{motor:null},api:{motor:3},jerikan:1,kayu:0,permit:{chini:1},stat:{},rekod:{},misi:[],cab:null,kem:[],hidup:null,pos:null,jam:7.3,hari:1});

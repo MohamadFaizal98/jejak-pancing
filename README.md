@@ -42,3 +42,7 @@ Kisah ini berdasarkan *Hikayat Hang Tuah*. Dalam *Sejarah Melayu*, lawan Hang Tu
 ## Sumber
 
 Suara: VoxCPM2 (Apache 2.0). Fon: Cinzel dan Cormorant Garamond (SIL OFL, lesen dalam `fonts/`). Peta: Natural Earth melalui `world-atlas`.
+
+## Permainan memancing 3D
+
+Folder [`pancing-3d/`](pancing-3d/) mengandungi *Jejak Pancing Malaysia*, simulator memancing dan kemandirian dalam pelayar. Ia projek berasingan daripada video Hang Tuah.

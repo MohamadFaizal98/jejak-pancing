@@ -1,0 +1,148 @@
+// dunia.js — bentuk muka bumi: Semenanjung Malaysia dimampatkan kepada 6 km × 6 km.
+// Semua air berada pada aras y = 0 dan bersambung, jadi bot boleh pergi dari tasik ke laut.
+export const SAIZ=6144, SEL=4, N=SAIZ/SEL+1, H=SAIZ/2;
+export const klem=(x,a=0,b=1)=>x<a?a:x>b?b:x, campur=(a,b,t)=>a+(b-a)*t;
+export const licin=(a,b,x)=>{x=klem((x-a)/(b-a));return x*x*(3-2*x)};
+export function rawak(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+export const cincang=(x,z,k=0)=>{let h=Math.imul(x|0,374761393)+Math.imul(z|0,668265263)+Math.imul(k,1274126177)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+// --- hingar gradien ---
+const Pm=new Uint8Array(512),Gx=new Float32Array(256),Gz=new Float32Array(256);{const r=rawak(1957);const a=[...Array(256).keys()];for(let i=255;i;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}for(let i=0;i<512;i++)Pm[i]=a[i&255];for(let i=0;i<256;i++){const t=r()*6.2832;Gx[i]=Math.cos(t);Gz[i]=Math.sin(t)}}
+export function hingar(x,z){const xi=Math.floor(x),zi=Math.floor(z),fx=x-xi,fz=z-zi,X=xi&255,Z=zi&255,u=fx*fx*fx*(fx*(fx*6-15)+10),v=fz*fz*fz*(fz*(fz*6-15)+10),A=Pm[X]+Z,B=Pm[X+1]+Z;
+  const a=Pm[A],b=Pm[B],c=Pm[A+1],d=Pm[B+1];const p=Gx[a]*fx+Gz[a]*fz,q=Gx[b]*(fx-1)+Gz[b]*fz,r=Gx[c]*fx+Gz[c]*(fz-1),s=Gx[d]*(fx-1)+Gz[d]*(fz-1);
+  const m=p+u*(q-p);return 1.5*(m+v*(r+u*(s-r)-m))}
+export function fbm(x,z,o){let a=.5,s=0;for(let i=0;i<o;i++){s+=a*hingar(x,z);x=x*2.03+17.1;z=z*2.03-9.7;a*=.5}return s}
+function rabung(x,z,o){let a=.5,s=0,p=1;for(let i=0;i<o;i++){const q=hingar(x,z);let n=1.06-Math.sqrt(q*q+.012);n=n>0?n*n:0;s+=a*n*p;p=n;x=x*2.07+5.3;z=z*2.07+11.9;a*=.5}return s}
+
+// --- lokasi ---
+// air: warna serakan (linear) dan jarak nampak (m). w,d: titik di air dan arah ke darat untuk mencari tebing.
+export const LOKASI={
+ chini:{nama:'Tasik Chini',negeri:'Pahang',w:[1010,1000],d:[-.3,-1],suhu:28.5,air:[.030,.052,.018],nampak:7,dalam:4,permit:0,aras:1,teks:'Tasik cetek berteratai. Sarang toman dan haruan.'},
+ perak:{nama:'Sungai Perak',negeri:'Perak',w:[-1420,-50],d:[1,-.25],suhu:27,air:[.056,.048,.023],nampak:5.5,dalam:6,permit:60,aras:2,teks:'Sungai lebar dan keruh. Patin, baung dan lampam.'},
+ kenyir:{nama:'Tasik Kenyir',negeri:'Terengganu',w:[1150,-1650],d:[.5,1],suhu:26.5,air:[.012,.060,.036],nampak:11,dalam:30,permit:120,aras:3,teks:'Empangan luas dengan pokok mati tenggelam. Kelah, sebarau dan toman.'},
+ sepetang:{nama:'Kuala Sepetang',negeri:'Perak',w:[-2050,-385],d:[.6,-1],suhu:29,air:[.060,.052,.031],nampak:4.5,dalam:7,permit:150,aras:4,teks:'Muara paya bakau. Siakap, pari dan jenahak.'},
+ tahan:{nama:'Sungai Tahan',negeri:'Taman Negara, Pahang',w:[430,60],d:[1,-.3],suhu:23.5,air:[.012,.044,.034],nampak:17,dalam:3.5,permit:220,aras:5,teks:'Sungai rimba berbatu dan jernih. Kelah dan tengas.'},
+ temenggor:{nama:'Tasik Temenggor',negeri:'Perak',w:[-800,-1950],d:[-.8,1],suhu:25,air:[.010,.050,.026],nampak:10,dalam:30,permit:260,aras:6,teks:'Tasik gunung di Banjaran Titiwangsa. Toman gergasi dan peacock bass.'},
+ pantai:{nama:'Pantai Timur',negeri:'Pahang',w:[2400,560],d:[-1,-.1],suhu:28,air:[.008,.075,.095],nampak:15,dalam:28,permit:320,aras:7,teks:'Pantai pasir dan laut dalam. Tenggiri, jenahak dan pari.'}
+};
+const TASIK=[ // x,z,jejari,dalam,warp
+ [-820,-2080,330,34,110],[-1150,-2250,240,30,100],[-520,-2300,250,30,100],[-880,-1800,150,22,70],
+ [1050,-1780,360,34,130],[700,-2000,260,28,120],[1420,-1950,280,32,120],[1330,-1580,170,26,80],[780,-1650,170,24,90],
+ [1020,1040,125,4.6,46],[1190,1120,95,4.2,40],[900,1170,90,4,40],[1080,1240,80,4,34]];
+export const SUNGAI=[
+ {n:'Sungai Perak',l:32,d:6.5,t:[[-870,-1820],[-1010,-1330],[-1260,-900],[-1330,-420],[-1430,20],[-1620,480],[-1960,860],[-2300,980],[-2900,1060]]},
+ {n:'Kuala Sepetang',l:26,d:6,t:[[-1690,-470],[-1880,-410],[-2070,-380],[-2300,-300],[-2850,-270]]},
+ {n:'Alur bakau utara',l:17,d:4.5,t:[[-2010,-390],[-2130,-560],[-2330,-650],[-2850,-720]]},
+ {n:'Alur bakau selatan',l:15,d:4,t:[[-2090,-370],[-2180,-160],[-2380,-40],[-2850,60]]},
+ {n:'Sungai Terengganu',l:26,d:6,t:[[1380,-1560],[1640,-1400],[1880,-1450],[2120,-1300],[2400,-1290],[2900,-1240]]},
+ {n:'Sungai Tahan',l:12,d:3.4,t:[[60,-960],[170,-760],[140,-520],[290,-330],[270,-110],[430,60],[540,270]]},
+ {n:'Sungai Pahang',l:30,d:6.5,t:[[540,270],[500,560],[640,860],[830,1330],[1180,1470],[1560,1370],[1900,1500],[2250,1540],[2900,1600]]},
+ {n:'Sungai Chini',l:13,d:4,t:[[1080,1200],[1120,1330],[1180,1470]]}];
+const JALAN=[['sepetang','perak'],['perak','temenggor'],['temenggor','kenyir'],['kenyir','pantai'],['pantai','chini'],['chini','tahan'],['tahan','perak']];
+
+export const tinggi=new Float32Array(N*N);          // meter
+export const topeng=new Uint8Array(N*N*4);          // R jalan/tanah merah, G rimba, B dasar (0 lumpur,128 batu sungai,255 pasir), A batuan
+export const jarakSungai=new Float32Array(N*N).fill(999);
+export const jalan=[];                               // {a,b,p:[{x,z,y,jamb}]}
+const petiJalan=new Map();
+
+export function lengkung(t,langkah){ // Catmull-Rom → titik sekata
+  const o=[];for(let i=0;i<t.length-1;i++){const p=t[Math.max(0,i-1)],a=t[i],b=t[i+1],q=t[Math.min(t.length-1,i+2)],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/langkah));
+    for(let k=0;k<n;k++){const u=k/n,u2=u*u,u3=u2*u;o.push([0,1].map(j=>.5*(2*a[j]+(b[j]-p[j])*u+(2*p[j]-5*a[j]+4*b[j]-q[j])*u2+(3*a[j]-p[j]-3*b[j]+q[j])*u3)))}}o.push(t[t.length-1].slice());return o}
+const pantaiB=z=>-2330+110*hingar(z/420,3.1)+45*hingar(z/120,8.2), pantaiT=z=>2330+130*hingar(z/520,13.1)+30*hingar(z/150,5.2);
+export function jarakPantai(x,z){return Math.min(x-pantaiB(z),pantaiT(z)-x,2830+70*hingar(x/300,9.1)-Math.abs(z))}
+
+function asas(x,z,ds){
+  const dc=jarakPantai(x,z),barat=x<0;let h;
+  if(dc<0){h=barat?Math.max(-10,-.5+dc*.018):Math.max(-30,-.4+dc*.055);h+=(barat?.35:.9)*fbm(x/60,z/60,3)*klem(-dc/30)}
+  else{
+    const dalam=licin(120,900,dc),gx=x+330-170*Math.sin(z/780),gn=Math.exp(-(gx*gx)/(2*430*430));
+    const n=fbm(x/520,z/520,5),r=rabung(x/760,z/760,5);
+    const rendah=licin(1100,500,Math.hypot(x-1050,z-1100));
+    h=1.6+klem(dc/40)*1.2+dalam*(5+26*Math.max(0,n+.25)+ (1-rendah*.85)*46*r*r*2)+gn*dalam*(40+300*r*r);
+    const tk=Math.exp(-((x-1050)**2+(z+1800)**2)/(2*800*800));h+=tk*dalam*70*r;
+    h+=.5*hingar(x/23,z/23)+.22*hingar(x/9,z/9);h=Math.max(1.1,h)}
+  // tasik
+  const wx=fbm(x/210,z/210,4),wz=hingar(x/75+40,z/75);
+  for(const[tx,tz,R,D,W]of TASIK){const dx=x-tx,dz=z-tz;if(dx*dx+dz*dz>(R+420)**2)continue;
+    const s=Math.hypot(dx,dz)-R+W*wx*2+W*.3*wz;
+    if(s<0){const dd=-Math.min(D,.5+(-s)*(D>10?.42:.09))*(.82+.25*hingar(x/40,z/40));h=Math.min(h,dd);if(D>10&&s<-45){const q=hingar(x/135+9.3,z/135-4.1)+.22*hingar(x/48,z/48)-.4;if(q>-.12)h=Math.max(h,Math.min(q*95,-1+q*60+26*q*q)*licin(-45,-90,s)+(1-licin(-45,-90,s))*dd)}}
+    else h=Math.min(h,.35+s*(D>10?.42:.13)+s*s*.004)}
+  // sungai
+  const e=ds;if(e<220){if(e<0){const q=klem(-e/14);h=Math.min(h,-(.35+q*sungD*(.8+.35*hingar(x/26,z/26))))}else h=Math.min(h,.4+Math.min(e,4)*.28+Math.max(0,e-4)*.13+e*e*.0045)}
+  return h}
+let sungD=5;
+
+export const idx=(i,j)=>j*N+i;
+// ketinggian licin (B-spline kuadratik) — formula sama digunakan dalam shader
+export function tinggiDi(x,z){const gx=klem((x+H)/SEL,1,N-2.001),gz=klem((z+H)/SEL,1,N-2.001),bx=Math.floor(gx+.5),bz=Math.floor(gz+.5),fx=gx-bx,fz=gz-bz;
+  const a=.5*(.5-fx)*(.5-fx),b=.75-fx*fx,c=.5*(.5+fx)*(.5+fx),d=.5*(.5-fz)*(.5-fz),e=.75-fz*fz,f=.5*(.5+fz)*(.5+fz),k=(bz-1)*N+bx-1,T=tinggi;
+  return d*(a*T[k]+b*T[k+1]+c*T[k+2])+e*(a*T[k+N]+b*T[k+N+1]+c*T[k+N+2])+f*(a*T[k+2*N]+b*T[k+2*N+1]+c*T[k+2*N+2])}
+export function normalDi(x,z,o){const e=1.2,a=tinggiDi(x-e,z)-tinggiDi(x+e,z),b=tinggiDi(x,z-e)-tinggiDi(x,z+e),l=Math.hypot(a,2*e,b);o.x=a/l;o.y=2*e/l;o.z=b/l;return o}
+export function topengDi(x,z,k){const i=klem(Math.round((x+H)/SEL),0,N-1),j=klem(Math.round((z+H)/SEL),0,N-1);return topeng[(j*N+i)*4+k]/255}
+export function sungaiDi(x,z){const i=klem(Math.round((x+H)/SEL),0,N-1),j=klem(Math.round((z+H)/SEL),0,N-1);return jarakSungai[j*N+i]}
+export function jalanDi(x,z){let b=null,bd=1e9;const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=petiJalan.get((cx+i)*4096+cz+j);if(l)for(const p of l){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p}}}return b?{p:b,d:Math.sqrt(bd)}:null}
+// aras berdiri: tanah atau lantai jambatan/jeti
+export const lantai=[];// {x,z,c,s,hw,hl,y}
+export function lantaiDi(x,z,y=1e9){let h=tinggiDi(x,z);const r=jalanDi(x,z);if(r&&(r.p.jamb||r.p.naik)&&r.d<(r.p.jamb?5:4)&&r.p.y<y+1.6){const q=r.p;h=Math.max(h,q.y+(q.gy||0)*((x-q.x)*q.tx+(z-q.z)*q.tz))}
+  for(const l of lantai){const dx=x-l.x,dz=z-l.z;if(dx*dx+dz*dz>1600)continue;const u=dx*l.c-dz*l.s,v=dx*l.s+dz*l.c;if(Math.abs(u)<l.hw&&Math.abs(v)<l.hl&&l.y<y+1.2)h=Math.max(h,l.y)}return h}
+export function lokasiDekat(x,z){let b,bd=1e9;for(const k in LOKASI){const l=LOKASI[k],d=l.pusat?Math.hypot(x-l.w[0],z-l.w[1]):1e9;if(d<bd){bd=d;b=k}}return{id:b,d:bd}}
+const JANGKAR=[['temenggor',-820,-2080],['temenggor',-1100,-1500],['perak',-1330,-500],['perak',-1500,200],['perak',-2000,900],['sepetang',-2100,-380],['sepetang',-2600,-300],['sepetang',-2900,900],['sepetang',-2900,-1700],['kenyir',1050,-1800],['kenyir',1900,-1430],['tahan',150,-700],['tahan',430,60],['perak',620,800],['chini',1020,1080],['perak',1560,1370],['perak',2100,1520],['pantai',2650,560],['pantai',2750,-1200],['pantai',2800,1600],['pantai',2900,-300],['sepetang',-1500,2950],['pantai',1500,2950],['pantai',1500,-2950],['sepetang',-1500,-2950]];
+export function airDi(x,z){let s=0;const c=[0,0,0];let v=0,su=0,best='pantai',bw=0;for(const[k,a,b]of JANGKAR){const l=LOKASI[k],w=1/(((x-a)**2+(z-b)**2)/1e4+.4)**2;s+=w;c[0]+=l.air[0]*w;c[1]+=l.air[1]*w;c[2]+=l.air[2]*w;v+=l.nampak*w;su+=l.suhu*w;if(w>bw){bw=w;best=k}}return{warna:c.map(q=>q/s),nampak:v/s,suhu:su/s,id:best}}
+export const lautDi=(x,z)=>klem(-jarakPantai(x,z)/60+.2);
+
+export async function binaDunia(kemajuan){
+  const nafas=()=>new Promise(r=>setTimeout(r));
+  // 1. jarak ke sungai
+  const D=jarakSungai,dalamS=new Float32Array(N*N);
+  for(const s of SUNGAI){const p=lengkung(s.t,6);s.p=p;p.forEach(([x,z],q)=>{const l=s.l*(.85+.3*hingar(q/22,s.l)),R=l+215,i0=Math.max(0,Math.ceil((x-R+H)/SEL)),i1=Math.min(N-1,(x+R+H)/SEL|0),j0=Math.max(0,Math.ceil((z-R+H)/SEL)),j1=Math.min(N-1,(z+R+H)/SEL|0);
+      for(let j=j0;j<=j1;j++){const dz=j*SEL-H-z;for(let i=i0;i<=i1;i++){const dx=i*SEL-H-x,k=j*N+i,L=D[k]+l;if(L<=0)continue;const d2=dx*dx+dz*dz;if(d2<L*L){D[k]=Math.sqrt(d2)-l;dalamS[k]=s.d}}}})
+    await nafas()}
+  kemajuan(.15,'Mengalirkan sungai');await nafas();
+  // 2. ketinggian asas
+  for(let j=0;j<N;j++){const z=j*SEL-H;for(let i=0;i<N;i++){const k=j*N+i;sungD=dalamS[k];tinggi[k]=asas(i*SEL-H,z,D[k])}if(j%96==0){kemajuan(.15+.6*j/N,'Mengangkat Banjaran Titiwangsa');await nafas()}}
+  const T=tinggi,hN=(x,z)=>T[klem(Math.round((z+H)/SEL),0,N-1)*N+klem(Math.round((x+H)/SEL),0,N-1)];
+  // 3. perkampungan di tebing
+  for(const id in LOKASI){const l=LOKASI[id],q=Math.hypot(...l.d),dx=l.d[0]/q,dz=l.d[1]/q;let[x,z]=l.w,n=0;
+    while(hN(x,z)>-1&&n++<60){x-=dx*4;z-=dz*4}n=0;
+    while(n++<400&&!(hN(x,z)>.2&&hN(x+dx*10,z+dz*10)>.2&&hN(x+dx*26,z+dz*26)>.2)){x+=dx*2;z+=dz*2}
+    l.tebing=[x,z];l.arah=[dx,dz];l.w=[x-dx*30,z-dz*30];l.pusat=[x+dx*36,z+dz*36];
+    const R=110,i0=Math.floor((x-R+H)/SEL),j0=Math.floor((z-R+H)/SEL),m=Math.ceil(2*R/SEL);
+    for(let j=j0;j<j0+m;j++)for(let i=i0;i<i0+m;i++){if(i<0||j<0||i>=N||j>=N)continue;const px=i*SEL-H,pz=j*SEL-H,u=(px-x)*dx+(pz-z)*dz,v=(px-x)*-dz+(pz-z)*dx,k=j*N+i;
+      if(u>=-6){const r=Math.hypot((u-34)/1.15,v),w=1-licin(38,82,r);T[k]=campur(T[k],Math.min(2.3,.15+Math.max(0,u+3)*.3),w);if(w>.5)topeng[k*4+1]=1}
+      else if(Math.abs(v)<34&&u>-60){const w=(1-licin(14,34,Math.abs(v)))*(1-licin(40,60,-u));T[k]=campur(T[k],Math.min(T[k],-Math.min(l.dalam*.55,(-u)*.13)),w)}}}
+  kemajuan(.78,'Membina jalan raya');await nafas();
+  // 4. jalan raya: A* pada grid 48 m
+  const G=48,M=SAIZ/G|0,kos=new Float32Array(M*M),tg=new Float32Array(M*M);
+  for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x=(i+.5)*G-H,z=(j+.5)*G-H,h=hN(x,z);let air=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(hN(x+a*16,z+b*16)<.6)air++;tg[j*M+i]=h;kos[j*M+i]=air?6+air*3:1}
+  const laluan=(A,B)=>{const s=((A[1]+H)/G|0)*M+((A[0]+H)/G|0),t=((B[1]+H)/G|0)*M+((B[0]+H)/G|0),g=new Float32Array(M*M).fill(1e9),pr=new Int32Array(M*M).fill(-1),done=new Uint8Array(M*M);g[s]=0;const buka=[[0,s]];
+    while(buka.length){let bi=0;for(let i=1;i<buka.length;i++)if(buka[i][0]<buka[bi][0])bi=i;const[,c]=buka[bi];buka[bi]=buka[buka.length-1];buka.pop();if(done[c])continue;done[c]=1;if(c==t)break;const cx=c%M,cz=c/M|0;
+      for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const nx=cx+a,nz=cz+b;if(nx<1||nz<1||nx>=M-1||nz>=M-1)continue;const q=nz*M+nx,L=a&&b?1.414:1,sl=Math.abs(tg[q]-tg[c])/(G*L),w=g[c]+L*(kos[q]*(kos[c]<2&&kos[q]>2?1.6:1)+sl*sl*220+tg[q]*.004);if(w<g[q]){g[q]=w;pr[q]=c;buka.push([w+Math.hypot(nx-t%M,nz-(t/M|0))*.9,q])}}}
+    const o=[];for(let c=t;c!=-1&&c!=s;c=pr[c])o.push([(c%M+.5)*G-H,((c/M|0)+.5)*G-H]);return o.reverse()};
+  const pinggir=l=>[l.pusat[0]+l.arah[0]*34,l.pusat[1]+l.arah[1]*34];
+  for(const[a,b]of JALAN){const A=LOKASI[a],B=LOKASI[b],pa=pinggir(A),pb=pinggir(B);let r=laluan(pa,pb).slice(1,-1);r=[pa,...r,pb];
+    for(let k=0;k<2;k++)r=r.map((p,i)=>i<1||i>r.length-2?p:[(r[i-1][0]+2*p[0]+r[i+1][0])/4,(r[i-1][1]+2*p[1]+r[i+1][1])/4]);
+    const t=lengkung(r,4).map(([x,z])=>({x,z,h:hN(x,z)}));
+    let y=t.map(p=>Math.max(2.3,p.h+.1));for(let k=0;k<34;k++){const n=y.slice();for(let i=1;i<y.length-1;i++){let s=0,c=0;for(let w=-7;w<8;w++)if(y[i+w]!==undefined){s+=y[i+w];c++}n[i]=s/c}y=n}
+    y=y.map((v,i)=>{const e=Math.min(i,y.length-1-i);return campur(Math.max(2.35,t[e==i?0:t.length-1].h+.1),v,licin(0,12,e))});t.forEach((p,i)=>{p.y=y[i];let air=0;for(let w=-2;w<3;w++)if(t[i+w]&&t[i+w].h<.5)air++;p.jamb=air>0;p.dekatAir=0});
+    // naikkan jambatan
+    for(let i=0;i<t.length;i++)if(t[i].jamb)for(let w=-22;w<=22;w++)if(t[i+w])t[i+w].naik=Math.max(t[i+w].naik||0,licin(22,2,Math.abs(w)));t.forEach(p=>{if(p.naik)p.y=Math.max(p.y,2.3+p.naik*2.3)});
+    jalan.push({a,b,p:t})}
+  const beratJ=new Float32Array(N*N),yJ=new Float32Array(N*N),dJ=new Float32Array(N*N).fill(99);
+  for(const r of jalan)r.p.forEach(p=>{const key=Math.floor(p.x/16)*4096+Math.floor(p.z/16);(petiJalan.get(key)||petiJalan.set(key,[]).get(key)).push(p);
+    if(p.jamb)return;const R=30,i0=Math.ceil((p.x-R+H)/SEL),j0=Math.ceil((p.z-R+H)/SEL);for(let j=j0;j<j0+R*2/SEL;j++)for(let i=i0;i<i0+R*2/SEL;i++){if(i<0||j<0||i>=N||j>=N)continue;const k=j*N+i,d=Math.hypot(i*SEL-H-p.x,j*SEL-H-p.z);if(d>R)continue;const w=Math.exp(-d*d/60);beratJ[k]+=w;yJ[k]+=w*p.y;if(d<dJ[k])dJ[k]=d}});
+  for(let k=0;k<N*N;k++)if(dJ[k]<30&&T[k]>.3){T[k]=campur(yJ[k]/Math.max(beratJ[k],1e-9)-.12,T[k],licin(6.5,30,dJ[k]))}
+  // tempat dua jalan bertindih: ikut aras tanah yang telah diratakan supaya jalan tidak terapung
+  for(const r of jalan){const P=r.p;for(const p of P)if(!p.jamb&&!p.naik){const h=tinggiDi(p.x,p.z)+.12;if(Math.abs(p.y-h)>.12)p.y=h}for(let k=0;k<2;k++){const n=P.map((p,i)=>i&&i<P.length-1&&!p.jamb?(P[i-1].y+2*p.y+P[i+1].y)/4:p.y);P.forEach((p,i)=>p.y=Math.max(n[i],p.jamb||p.naik?p.y:tinggiDi(p.x,p.z)+.06))}}
+  for(const r of jalan)r.p.forEach((p,i)=>{const a=r.p[Math.max(0,i-1)],b=r.p[Math.min(r.p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;p.gy=(b.y-a.y)/l});
+  kemajuan(.88,'Menanam hutan hujan');await nafas();
+  // 5. topeng permukaan
+  const sp=LOKASI.sepetang.pusat;
+  for(let j=0;j<N;j++){const z=j*SEL-H;for(let i=0;i<N;i++){const k=j*N+i,x=i*SEL-H,h=T[k],k4=k*4,kg=topeng[k4+1];const dc=jarakPantai(x,z),bakau=x<-1600&&x>-2700&&Math.abs(z+350)<560;
+      const l=i&&j&&i<N-1&&j<N-1?Math.hypot(T[k+1]-T[k-1],T[k+N]-T[k-N])/(2*SEL):0;
+      topeng[k4]=255*Math.max(licin(9,5,dJ[k]),kg?.75*licin(-.35,.35,hingar(x/14,z/14)):0);
+      let f=licin(-.42,-.12,fbm(x/190+7,z/190,3));if(bakau&&h<3.2)f=1;f*=licin(.35,1.1,h)*licin(8,13,dJ[k])*(kg?0:1)*licin(1.7,1.25,l);if(!bakau)f*=licin(12,50,dc);
+      topeng[k4+1]=255*f;
+      const tahan=licin(70,20,D[k])*(Math.hypot(x-280,z+350)<760?1:0);
+      topeng[k4+2]=bakau?0:255*Math.max(licin(90,30,Math.abs(dc))*(x>0||Math.abs(z)>1500?1:.3),dc<0?(x>0?1:.25):0,tahan*.5);
+      topeng[k4+3]=255*klem(licin(1.2,1.8,l)+tahan*.3*klem(hingar(x/17,z/17)))}if(j%200==0)await nafas()}
+  kemajuan(1,'Dunia siap')}
