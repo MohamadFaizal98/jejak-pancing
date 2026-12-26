@@ -51,7 +51,7 @@ function petaAir(){const n=128,d=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for(l
   const t=new T.DataTexture(d,n,n);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t}
 
 export const MUTU={ // mutu grafik
-  rendah:{nama:'Rendah',skala:.62,msaa:0,bayang:1024,pantul:.25,awan:4,ao:0,cahaya:0,jauh:560,dekat:30,semak:.3,tekstur:512,jBayang:36,petak:16,helai:0.34,jRumput:0.95,sB:3,sP:3,sE:40,ringan:1},
+  rendah:{nama:'Rendah',skala:.62,msaa:0,bayang:1024,pantul:.25,awan:4,ao:0,cahaya:0,jauh:560,dekat:30,semak:.3,tekstur:512,jBayang:36,petak:16,helai:0.34,jRumput:0.95,sB:2,sP:3,sE:40,ringan:1},
   sederhana:{nama:'Sederhana',skala:.8,msaa:2,bayang:1536,pantul:.35,awan:7,ao:0,cahaya:6,jauh:1000,dekat:48,semak:.7,tekstur:512,jBayang:52,petak:16,helai:0.5,jRumput:0.75,sB:2,sP:2,sE:24},
   tinggi:{nama:'Tinggi',skala:1,msaa:4,bayang:2048,pantul:.5,awan:10,ao:8,cahaya:10,jauh:1400,dekat:72,semak:1,tekstur:1024,jBayang:62,petak:32,helai:0.75,jRumput:0.66,sB:1,sP:1,sE:12},
   ultra:{nama:'Ultra',skala:1,msaa:4,bayang:4096,pantul:.7,awan:16,ao:14,cahaya:16,jauh:1900,dekat:100,semak:1.35,tekstur:1024,jBayang:75,petak:32,helai:1,jRumput:0.6,sB:1,sP:1,sE:8}};
@@ -64,7 +64,7 @@ export class Rupa{
   constructor(kanvas,mutu){
     this.q={...MUTU[mutu]};this.mutu=mutu;const r=this.r=new T.WebGLRenderer({canvas:kanvas,antialias:false,powerPreference:'high-performance'});
     r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.autoClear=false;r.info.autoReset=false;
-    this.ad=new T.Scene();this.ad2=new T.Scene(); // ad: legap. ad2: air, zarah, tali
+    this.ad=new T.Scene();this.ad2=new T.Scene();this.ad.matrixWorldAutoUpdate=this.ad2.matrixWorldAutoUpdate=false;/* dikemas sekali sahaja setiap bingkai dalam lukis() */ // ad: legap. ad2: air, zarah, tali
     this.kam=new T.PerspectiveCamera(62,1,.12,9000);this.kamP=new T.PerspectiveCamera();this.kamP.layers.set(0);this.kam.layers.enable(1);// lapis 1 = tidak dipantulkan
     U.uHing.value=teksturHingar();U.uAirP.value=petaAir();
     const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.sg=sg;this.qs=new T.Scene();this.qm=new T.Mesh(sg);this.qm.frustumCulled=false;this.qs.add(this.qm);this.qk=new T.Camera();
@@ -177,8 +177,8 @@ void main(){vec3 V=uKam-vW;float t=length(V);V/=t;vec2 u=gl_FragCoord.xy/uPx;
   kuad(m,rt){this.qm.material=m;this.r.setRenderTarget(rt);this.r.render(this.qs,this.qk)}
   envKemas(){const o=this.env;this.env=this.pm.fromScene(this.sEnv,0,.1,100);this.ad.environment=this.env.texture;this.ad2.environment=this.env.texture;o?.dispose()}
   // sediakan semua pelorek semasa memuat supaya tiada hentakan kali pertama sesuatu muncul
-  async panaskan(){const r=this.r,k=this.kam;try{U.uKam.value.copy(k.position);this.envKemas();this.tEnv=U.uT.value;this.paksaEnv=false;r.setRenderTarget(this.tA);const n=[];this.ad.traverse(o=>{if(!o.visible){n.push(o);o.visible=true}});await Promise.race([Promise.all([r.compileAsync(this.ad,k),r.compileAsync(this.ad2,k)]),new Promise(q=>setTimeout(q,9000))]);n.forEach(o=>o.visible=false)}catch(e){console.warn(e)}r.setRenderTarget(null)}
-  lukis(fokus){const r=this.r,k=this.kam,q=this.q;r.info.reset();k.updateMatrixWorld();U.uKam.value.copy(k.position);
+  async panaskan(){const r=this.r,k=this.kam;try{U.uKam.value.copy(k.position);this.ad.updateMatrixWorld();this.ad2.updateMatrixWorld();this.envKemas();this.tEnv=U.uT.value;this.paksaEnv=false;r.setRenderTarget(this.tA);const n=[];this.ad.traverse(o=>{if(!o.visible){n.push(o);o.visible=true}});await Promise.race([Promise.all([r.compileAsync(this.ad,k),r.compileAsync(this.ad2,k)]),new Promise(q=>setTimeout(q,9000))]);n.forEach(o=>o.visible=false)}catch(e){console.warn(e)}r.setRenderTarget(null)}
+  lukis(fokus){const r=this.r,k=this.kam,q=this.q;r.info.reset();k.updateMatrixWorld();this.ad.updateMatrixWorld();this.ad2.updateMatrixWorld();U.uKam.value.copy(k.position);
     const selam=U.uSelam.value>.5;
     // bayang mengikut fokus, dilekat pada grid teksel
     this.bil=(this.bil||0)+1;const kB=this.bil%(q.sB*(this.jimat>1?2:1))==0||this.bil<4,kP=this.bil%q.sP==(q.sP>1?1:0)||!this.adaPantul;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;

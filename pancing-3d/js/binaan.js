@@ -6,8 +6,15 @@ export const HALANG=[];// {x,z,c,s,hw,hl}
 const M4=new T.Matrix4(),QE=new T.Euler();
 export function kotak(w,h,d,x=0,y=0,z=0,rx=0,ry=0,rz=0,uv=1){const g=new T.BoxGeometry(w,h,d),u=g.attributes.uv,n=g.attributes.normal,p=g.attributes.position;for(let i=0;i<p.count;i++){const X=Math.abs(n.getX(i))>.5,Y=Math.abs(n.getY(i))>.5;let a=X?p.getZ(i):p.getX(i),b=Y?p.getZ(i):p.getY(i);if(w>h&&w>d&&!X){}else if(h>w&&h>d){const t=a;a=b;b=t}else if(d>w&&Y){const t=a;a=b;b=t}u.setXY(i,b*uv*.6+x*.37+y*.71,a*uv*.6+z*.21)}g.applyMatrix4(M4.makeRotationFromEuler(QE.set(rx,ry,rz)).setPosition(x,y,z));return g}
 export function silinder(r1,r2,h,x=0,y=0,z=0,rx=0,rz=0,s=12,ry=0){const g=new T.CylinderGeometry(r1,r2,h,s);g.applyMatrix4(M4.makeRotationFromEuler(QE.set(rx,ry,rz)).setPosition(x,y,z));return g}
+// bahan tanpa tekstur dicantum menjadi satu bahan berwarna bucu: jauh lebih sedikit arahan lukisan
+const RATA={biasa:new T.MeshStandardMaterial({vertexColors:true,roughness:.8,side:2}),logam:new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.85,side:2})};
+const jenisRata=m=>m.type!='MeshStandardMaterial'||m.map||m.normalMap||m.transparent||m.vertexColors||m.emissive.getHex()||m.roughness<.1?null:m.metalness>=.5?'logam':'biasa';
+function cantum(M){const o=new Map();for(const[m,a]of M){const j=jenisRata(m);if(!j){o.set(m,[...(o.get(m)||[]),...a]);continue}for(const g of a){const n=g.attributes.position.count,c=new Float32Array(n*3);for(let i=0;i<n;i++){c[i*3]=m.color.r;c[i*3+1]=m.color.g;c[i*3+2]=m.color.b}g.setAttribute('color',new T.BufferAttribute(c,3))}o.set(RATA[j],[...(o.get(RATA[j])||[]),...a])}return o}
+// cantum semua objek kaku satu kampung mengikut bahan
+function satuKampung(G){G.updateMatrixWorld(true);const inv=G.matrixWorld.clone().invert(),K=new Map(),L=[];G.traverse(o=>{if(o.isMesh)L.push(o)});for(const o of L){const q=o.geometry,m4=inv.clone().multiply(o.matrixWorld),g=new T.BufferGeometry(),n=q.attributes.position.count;for(const[k,z]of[['position',3],['normal',3],['uv',2],...(o.material.vertexColors?[['color',3]]:[])]){const s=q.attributes[k],d=new Float32Array(n*z);if(s)for(let i=0;i<n;i++)for(let c=0;c<z;c++)d[i*z+c]=s.getComponent(i,c);g.setAttribute(k,new T.BufferAttribute(d,z))}g.setIndex(q.index?[...q.index.array]:[...Array(n).keys()]);g.applyMatrix4(m4);(K.get(o.material)||K.set(o.material,[]).get(o.material)).push(g);o.removeFromParent()}
+  for(const[m,a]of K){const me=new T.Mesh(gabung(a),m);me.castShadow=me.receiveShadow=true;G.add(me)}}
 export class Himpun{constructor(){this.m=new Map()}t(mat,...g){const a=this.m.get(mat)||this.m.set(mat,[]).get(mat);for(const q of g){for(const k in q.attributes)if(!/position|normal|uv/.test(k))q.deleteAttribute(k);if(!q.index)q.setIndex([...Array(q.attributes.position.count).keys()]);a.push(q)}return this}
-  siap(bayang=true){const o=new T.Group();for(const[m,a]of this.m){const me=new T.Mesh(gabung(a),m);me.castShadow=bayang;me.receiveShadow=true;o.add(me)}return o}}
+  siap(bayang=true){const o=new T.Group();for(const[m,a]of cantum(this.m)){const me=new T.Mesh(gabung(a),m);me.castShadow=bayang;me.receiveShadow=true;o.add(me)}return o}}
 // jasad berlofting: setiap keratan = titik separuh kanan dari bawah ke atas; dicerminkan
 export function loft(ker,{tutup=true,kaca=null,licinkan=true}={}){const n=ker[0].p.length,W=2*n,p=[],u=[],A=[],B=[];ker.forEach((k,i)=>{for(let s=0;s<W;s++){const r=s<n,q=k.p[r?s:W-1-s];p.push(r?q[0]:-q[0],q[1],k.z);u.push(k.z*.5,s/W)}});
   for(let i=0;i<ker.length-1;i++)for(let s=0;s<W-1;s++){const a=i*W+s,b=a+1,c=a+W,d=c+1;const l=s<n?s:W-2-s;(kaca&&kaca(i,l)?B:A).push(a,c,b,b,c,d)}
@@ -46,7 +53,7 @@ export async function binaKampung(ad,B){const peti=await ambil('aset/model/woode
     for(let i=0;i<5;i++)peti.forEach(t=>{const m=new T.Mesh(t.geo,mp);const a=[-11.6,-12.2,-11.7,18.6,19][i],b=[-32.2,-31.7,-32.1,-32.6,-31.6][i];m.position.set(a,Y(a,b)+(i==2?.36:0),b);m.rotation.y=i*.7;m.castShadow=m.receiveShadow=true;G.add(m)});
     // papan nama lokasi
     const S=new Himpun();for(const a of[-1,1])S.t(B.besi,silinder(.05,.05,3,a*1.7,1.4,0));const sg=S.siap(),pn=new T.Mesh(new T.BoxGeometry(4.2,1.3,.07),teksPapan([l.nama,l.negeri],{w:640,h:200,bg:'#0b5d3b',saiz:[80,40]}));pn.position.set(0,2.3,.06);const pn2=pn.clone();pn2.rotation.y=Math.PI;pn2.position.z=-.06;sg.add(pn,pn2);sg.position.set(7.5,Y(7.5,-62),-62);G.add(sg);
-    l.parkir=[[-5,-46],[0,-46],[5,-46]].map(q=>W(...q));l.bot=[[2.6,11],[-2.4,12]].map(q=>W(...q));l.khemah=W(22,-10);l.mula=W(-3,-10)}
+    l.parkir=[[-5,-46],[0,-46],[5,-46]].map(q=>W(...q));l.bot=[[2.6,11],[-2.4,12]].map(q=>W(...q));l.khemah=W(22,-10);l.mula=W(-3,-10);satuKampung(G)}
   jalanRaya(ad,B);return{lampu}}
 function jalanRaya(ad,B){for(const r of jalan){const P=r.p,n=P.length,p=[],u=[],nn=[],I=[],D=new Himpun();let L=0;const garis=[];
     for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,sx=-dz/l,sz=dx/l,q=P[i];q.dx=dx/l;q.dz=dz/l;if(i)L+=Math.hypot(q.x-P[i-1].x,q.z-P[i-1].z);q.L=L;const w=3.4,y=q.y+.05,t=[[-w-.5,-.35],[-w,0],[0,.05],[w,0],[w+.5,-.35]];

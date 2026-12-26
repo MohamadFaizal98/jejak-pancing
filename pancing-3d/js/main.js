@@ -129,7 +129,7 @@ class Permainan{
     if(innerHeight>innerWidth)fov+=12;this.kunciFov(fov,dt)}
   kunciFov(f,dt){const k=this.R.kam;if(Math.abs(k.fov-f)>.05){k.fov+=(f-k.fov)*Math.min(1,dt*5);k.updateProjectionMatrix()}}
   dunia(paksa){const k=this.R.kam;k.updateMatrixWorld();PANDANG.kemas(k);this.bumi.kemas(k);this.rimba.kemas(k.position,paksa);this.rimba.tapis();const S=this.TB.senarai,n=S.length;let had=paksa?1e9:2;for(let i=0;i<n;i++){const t=S[(i+(this.gT||0))%n];if(had>0&&t.kemas(k.position,paksa)&&--had==0)this.gT=(i+(this.gT||0)+1)%n;t.tp.kemas()}}
-  npcKemas(dt){const p=this.pl.p,d=D.lokasiDekat(p.x,p.z),l=LOKASI[d.id],ada=d.d<130;[l.penjual,l.penjual2].forEach((q,i)=>{const w=this.npc[i];w.g.visible=ada;if(!ada)return;const y=Math.max(q.y,tinggiDi(...q.p));if(this.npcId!=d.id)w.g.position.set(q.p[0],y,q.p[1]);const j=Math.hypot(p.x-q.p[0],p.z-q.p[1]);const t=j<7?Math.atan2(p.x-q.p[0],p.z-q.p[1]):l.th;let e=t-w.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));w.g.rotation.y+=e*Math.min(1,dt*2.5);w.main(j<14&&i==0?'tengok':'diri',.5);if(j<45)w.mx.update(dt)});this.npcId=d.id}
+  npcKemas(dt){const p=this.pl.p,d=D.lokasiDekat(p.x,p.z),l=LOKASI[d.id],ada=d.d<(this.R.q.ringan?70:130);[l.penjual,l.penjual2].forEach((q,i)=>{const w=this.npc[i];w.g.visible=ada;if(!ada)return;const y=Math.max(q.y,tinggiDi(...q.p));if(this.npcId!=d.id)w.g.position.set(q.p[0],y,q.p[1]);const j=Math.hypot(p.x-q.p[0],p.z-q.p[1]);const t=j<7?Math.atan2(p.x-q.p[0],p.z-q.p[1]):l.th;let e=t-w.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));w.g.rotation.y+=e*Math.min(1,dt*2.5);w.main(j<14&&i==0?'tengok':'diri',.5);if(j<45)w.mx.update(dt)});this.npcId=d.id}
   // ---------- langkah permainan
   langkah(dt){const G=this,inp=this.bacaInp(),A=this.alam,pl=this.pl,pc=this.pc;U.uT.value+=dt;A.kemas(dt);
     for(const k of this.kends){const pandu=k==this.kend;if(!pandu&&Math.hypot(k.p.x-pl.p.x,k.p.z-pl.p.z)>220){k.g.visible=false;continue}k.g.visible=!(pandu&&this.mod=='fp'&&k.tutup)||!pandu;const ip=pandu?(pc.s=='lawan'||pc.s=='ayun'?{x:0,y:0}:pc.s=='air'&&k.id=='bot'?{x:inp.x,y:inp.y*.11}:inp):{x:0,y:0};k.kemas(dt,ip,pandu)}
@@ -140,22 +140,27 @@ class Permainan{
     const ku=pc.s=='air'&&pc.o.dlmAir?pc.o:null,ka=this.R.kam.position,f=pc.s=='air'||pc.s=='lawan'?pc.p:pl.p;const jr=klem(U.uAirN.value/16);
     this.K.kemas(dt,{x:campur(f.x,pl.p.x,.25),z:campur(f.z,pl.p.z,.25)},{mudah:!(this.inv.stat.tangkap>0),jam:A.jam,hujan:A.c.hujan,ribut:A.cuaca=='ribut',awan:A.c.awan,suhuAir:A.suhuAir,umpan:ku,pemain:this.kend&&!this.kend.bot?null:pl.p,lajuP:this.kend?Math.min(1.4,Math.abs(this.kend.v)*.3):Math.hypot(pl.v.x,pl.v.z)*.5,selam:pl.selam,nampak:Math.min(11,U.uAirN.value),jernih:.4+.6*jr,onCuba:i=>pc.cuba(i),onSambar:i=>pc.sambar(i),onLuah:i=>pc.luah(i)});
     this.hidup.kemas(dt)}
-  bingkai(t){requestAnimationFrame(q=>this.bingkai(q));const nyata=(t-(this.t0||t))/1000,raw=Math.min(.25,nyata);this.t0=t;if(this.henti)return;if(document.hidden)return;const G=this,A=this.alam;const jd=this.ui.buka_&&!this.bersama;let dt=Math.min(raw,.1);if(!jd){const n=dt>.04?2:1;for(let i=0;i<n;i++)this.langkah(dt/n)}else U.uT.value+=dt*.3;this.kamera(Math.max(dt,.001));
+  bingkai(t){requestAnimationFrame(q=>this.bingkai(q));if(this.kunci30&&t-(this.t0||0)<29)return;const nyata=(t-(this.t0||t))/1000,raw=Math.min(.25,nyata);this.t0=t;if(this.henti)return;if(document.hidden)return;const G=this,A=this.alam;const jd=this.ui.buka_&&!this.bersama;let dt=Math.min(raw,.1);/* ratakan turun naik masa bingkai supaya gerakan tidak tersentak */{const s=this.dtS??dt;this.dtS=dt>s*2.2?dt:s+(dt-s)*.3;dt=this.dtS}if(!jd){const n=dt>.04?2:1;for(let i=0;i<n;i++)this.langkah(dt/n)}else U.uT.value+=dt*.3;this.kamera(Math.max(dt,.001));
     const k=this.R.kam.position,sl=k.y<ombakDi(k.x,k.z)-.02;U.uSelam.value=sl?1:0;U.uDekat.value=this.mod=='umpan'?1.55:.55;this.dunia(false);this.npcKemas(dt);this.ramai.kemas(dt);
     // suluh & lampu
     const nm=1-A.siang;this.B.lampu.emissiveIntensity=nm*5+A.c.gelap*1.4;let lb=null,ld=38;for(const l of this.kampung.lampu){const d=Math.hypot(l[0]-this.pl.p.x,l[2]-this.pl.p.z);if(d<ld){ld=d;lb=l}}if(lb&&nm>.05){A.lampu.position.set(lb[0],lb[1]-.25,lb[2]);A.lampu.intensity=22*nm}else A.lampu.intensity=0;
     this.arahPandang(a);const kd=this.kend&&JENISK[this.kend.id].tangki&&!this.kend.bot&&nm>.3;const su=this.suluh||kd;if(su){const pt=kd&&!this.suluh?b.set(0,.9,1.9).applyMatrix4(this.kend.g.matrixWorld):b.set(this.pl.p.x+Math.sin(this.kamYaw)*.45,this.pl.p.y+(this.pl.selam?.9:1.38),this.pl.p.z+Math.cos(this.kamYaw)*.45);if(kd&&!this.suluh)a.set(Math.sin(this.kend.yaw),-.12,Math.cos(this.kend.yaw)).normalize();if(this.mod=='umpan'){pt.copy(k)}A.suluh.position.copy(pt);A.suluh.target.position.copy(pt).addScaledVector(a,10);A.suluh.intensity=(kd?260:120)*(.35+.65*nm);U.uSuluh.value.set(pt.x,pt.y,pt.z,.8*(.25+.75*nm));U.uSuluhD.value.copy(a)}else{A.suluh.intensity=this.mod=='umpan'&&nm>.4?0:0;U.uSuluh.value.w=0}
     if(this.mod=='umpan'&&nm>.35&&!su){this.arahPandang(a);A.suluh.position.copy(k);A.suluh.target.position.copy(k).addScaledVector(a,5);A.suluh.intensity=16*nm;U.uSuluh.value.set(k.x,k.y,k.z,.5*nm);U.uSuluhD.value.copy(a)}
-    this.R.lukis(this.mod=='umpan'&&this.fk?this.fk:this.pl.p);
+    const tL=performance.now();this.R.lukis(this.mod=='umpan'&&this.fk?this.fk:this.pl.p);this.msL=(this.msL||0)*.95+(performance.now()-tL)*.05;
     // berkala
     this.tA=(this.tA||0)-raw;if(this.tA<0){this.tA=.22;this.cariAksi();const p=k,h=D.topengDi(p.x,p.z,1);this.sk={angin:A.c.angin,dekatAir:licin(3.5,-.2,tinggiDi(p.x,p.z)),sungai:D.sungaiDi(p.x,p.z)<6?1:0,laut:D.lautDi(p.x,p.z),hujan:U.uHujan.value,hutan:klem(h*.8+.25),siang:A.siang}}
     const kn=this.kend,Jk=kn&&JENISK[kn.id];this.bunyi.kemas(raw,{...this.sk,selam:sl,api:this.hidup.apiB,enjin:kn&&Jk.tangki&&kn.api>0?{f:Jk.bunyi*(kn.id=='bot'?38+kn.gas*70:32+Math.abs(kn.v)%9.5*7+Math.abs(kn.v)*1.6+kn.gas*16),v:.045+kn.gas*.07}:null});
     this.tH=(this.tH||0)-raw;if(this.tH<0){this.tH=.1;this.ui.hud()}this.tG=(this.tG||0)-raw;if(this.tG<0){this.tG=.5;this.gpsKemas();this.ui.peta()}this.tS=(this.tS||0)+raw;if(this.tS>25){this.tS=0;this.simpan()}
     // penyesuai prestasi: turunkan beban berperingkat sehingga lancar. Jika penurunan tidak membantu (skrin dihadkan 30 fps), pulihkan.
+    if(nyata>0&&nyata<1.5&&(this.inp.x||this.inp.y)&&!this.menuBuka){this.fpsJ=(this.fpsJ||1/nyata)+(1/nyata-(this.fpsJ||1/nyata))*.03;this.jurang=Math.max((this.jurang||0)*.998,nyata*1000)}
     if(nyata>0&&nyata<1.5){this.fps+=(1/nyata-this.fps)*(nyata>.1?.12:.05);if(!this.menuBuka&&this.tetap.auto&&(this.tD=(this.tD||0)+raw)>3){this.tD=0;this.laras()}}}
   tahap(n){const R=this.R;this.th=n;const d=[1,.86,.76,.76,.76,.66][n];R.jimat=n<3?0:n-2;if(Math.abs((R.dyn||1)-d)>.01){R.dyn=d;R.saiz()}for(const t of this.TB.senarai)if(!t.o.simpan&&!t.o.pantul)t.m.layers.mask=n>=4&&t.o.jarak<3?0:2}
-  laras(){const f=this.fps,n=this.th||0;if(this.larasTamat)return;const c=this.cubaan;if(c){this.cubaan=null;if(c.kali>=2&&f<c.f*1.06){this.tahap(c.n0);this.larasTamat=true;return}if(f<44&&n<5){this.cubaan={...c,kali:c.kali+1};this.tahap(n+1)}return}
-    if(f<44&&n<5){this.cubaan={f,n0:n,kali:1};this.tahap(n+1)}}
+  // 1) kurangkan beban hingga tahap 3 untuk mengejar 60; 2) jika tidak sampai, kunci pada 30 yang sekata; 3) masih berat: tahap 4 dan 5
+  laras(){const f=this.fps,n=this.th||0,had=this.kunci30?26:50;if(this.larasTamat)return;const c=this.cubaan;
+    if(c&&!this.kunci30&&c.kali>=2&&f<c.f*1.06){this.cubaan=null;this.tahap(c.n0);this.larasTamat=true;return}
+    if(f>=had){this.cubaan=null;return}
+    if(!this.kunci30&&n>=3){this.kunci30=true;this.cubaan=null;return}
+    if(n<5){this.cubaan=c?{...c,kali:c.kali+1}:{f,n0:n,kali:1};this.tahap(n+1)}}
   mula(){this.menuBuka=false;this.bunyi.hidup();this.ui.mula();this.semakMisi()}
 }
 const G=window.G=new Permainan();const lp=document.getElementById('lapor'),br=document.getElementById('bar'),bt=document.getElementById('mula');
