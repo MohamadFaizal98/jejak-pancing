@@ -1,0 +1,9 @@
+{
+  "name": "video-ai-tentang-hang-tua",
+  "private": true,
+  "dependencies": {
+    "playwright": "*",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

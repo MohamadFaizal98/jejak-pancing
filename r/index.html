@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset=utf8><style>@font-face{font-family:Cinzel;src:url(../fonts/Cinzel.ttf);font-weight:400 900}@font-face{font-family:Corm;src:url(../fonts/Corm.ttf);font-weight:300 700}@font-face{font-family:CormI;src:url(../fonts/CormI.ttf);font-weight:300 700}body{margin:0}</style><canvas id=v width=1920 height=1080></canvas><script src=lib.js></script><script src=scenes.js></script><script>
+let TL,grain=[],vig,ov;const mk=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;return k};
+async function init(tl,land){TL=tl;MAP=land;await Promise.all(['700 40px Cinzel','500 40px Corm','500 40px CormI','700 40px CormI','600 40px Corm'].map(f=>document.fonts.load(f)));
+ for(let g=0;g<4;g++){const k=mk(),x=k.getContext('2d'),d=x.createImageData(W,H);let s=g*99991+7;for(let i=0;i<d.data.length;i+=4){s=(s*1664525+1013904223)>>>0;const v=(s>>>24);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=13}x.putImageData(d,0,0);grain.push(k)}
+ vig=mk();const x=vig.getContext('2d'),r=x.createRadialGradient(W/2,H*.46,500,W/2,H*.5,1180);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(6,0,8,.62)');x.fillStyle=r;x.fillRect(0,0,W,H);ov=mk()}
+function shot(c,s,T){c.save();c.setTransform(1,0,0,1,0,0);SC[s.n](c,T-s.t,s.d,s.c,s);c.restore()}
+function wrap(c,s,m){const o=[];let l='';for(const w of s.split(' ')){if(c.measureText(l+' '+w).width>m&&l){o.push(l);l=w}else l=l?l+' '+w:w}o.push(l);if(o.length==2){const W2=s.split(' ');let b=null;for(let i=1;i<W2.length;i++){const p=W2.slice(0,i).join(' '),q=W2.slice(i).join(' '),v=Math.max(c.measureText(p).width,c.measureText(q).width)-(/[,:.]$/.test(p)?160:0)+(/Hang$/.test(p)?900:0);if(!b||v<b[0])b=[v,p,q]}return[b[1],b[2]]}return o}
+function draw(T){const c=document.getElementById('v').getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.letterSpacing='0px';c.fillStyle='#000';c.fillRect(0,0,W,H);const X=.35;let i=TL.shots.findIndex(s=>T<s.t+s.d);if(i<0)i=TL.shots.length-1;const s=TL.shots[i];shot(c,s,T);
+ let nx=null,a=0;if(T>s.t+s.d-X&&TL.shots[i+1]){nx=TL.shots[i+1];a=.5*ss(s.t+s.d-X,s.t+s.d,T)}else if(T<s.t+X&&i){nx=TL.shots[i-1];a=.5*(1-ss(s.t,s.t+X,T))}
+ if(nx){const k=ov.getContext('2d');k.setTransform(1,0,0,1,0,0);shot(k,nx,T);c.globalAlpha=a;c.drawImage(ov,0,0);c.globalAlpha=1}
+ c.drawImage(vig,0,0);
+ const u=TL.subs.find(q=>T>=q.t-.12&&T<q.t+q.d+.3);if(u&&!(u.f=='s10_1.wav')){const al=ss(u.t-.12,u.t+.12,T)*(1-ss(u.t+u.d+.1,u.t+u.d+.3,T));c.save();c.globalAlpha=al;c.fillStyle=lg(c,0,850,0,H,[[0,'rgba(4,0,6,0)'],[1,'rgba(4,0,6,.8)']]);c.fillRect(0,850,W,230);c.font='600 46px Corm';c.letterSpacing='0.5px';const L=wrap(c,u.x,1640);c.shadowColor='#000';c.shadowBlur=12;L.forEach((q,j)=>{for(let z=0;z<2;z++)txt(c,q,W/2,1024-(L.length-1-j)*54,46,'#fff6e0','Corm','center',.5,600)});c.restore()}
+ const f=Math.max(1-ss(0,.8,T),ss(TL.total-1,TL.total-.1,T));if(f>0){c.fillStyle=`rgba(0,0,0,${f})`;c.fillRect(0,0,W,H)}
+ c.globalCompositeOperation='overlay';c.drawImage(grain[Math.floor(T*12)%4],0,0);c.globalCompositeOperation='source-over'}
+function jpg(T,q,w){draw(T);let v=document.getElementById('v');if(w){const k=document.createElement('canvas');k.width=w;k.height=w*9/16;k.getContext('2d').drawImage(v,0,0,k.width,k.height);v=k}return v.toDataURL('image/jpeg',q).slice(23)}
+</script>

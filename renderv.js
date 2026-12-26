@@ -1,0 +1,4 @@
+const{spawn}=require('child_process');(async()=>{const[,,k,n]=process.argv.map(Number);const{b,p,tl}=await require('./openv.js')();const F=Math.round(tl.total*30),a=Math.floor(F*k/n),z=Math.floor(F*(k+1)/n);
+const f=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-vf','hqdn3d=1.5:1.5:4:4','-preset','veryfast','-crf','20','-maxrate','5M','-bufsize','10M','-pix_fmt','yuv420p','-threads','1',`${__dirname}/output/v${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+for(let i=a;i<z;i++){const d=await p.evaluate(t=>jpg(t,.95),i/30);if(!f.stdin.write(Buffer.from(d,'base64')))await new Promise(r=>f.stdin.once('drain',r));if((i-a)%200==0)console.log(k,i-a,z-a)}
+f.stdin.end();await new Promise(r=>f.on('close',r));await b.close();console.log('done',k)})()

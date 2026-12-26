@@ -1,0 +1,15 @@
+# pakej dan model yang dimuat turun
+node_modules/
+venv/
+vx/
+vox2/
+tts/
+__pycache__/
+# hasil binaan
+output/
+epic/
+*.mp4
+*.log
+# rahsia
+.env
+.env.*

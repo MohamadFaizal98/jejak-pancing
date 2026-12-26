@@ -1,0 +1,5 @@
+numpy
+scipy
+soundfile
+# untuk merakam dan menilai suara semula sahaja:
+# voxcpm torch librosa transformers sherpa-onnx
