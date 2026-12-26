@@ -51,7 +51,7 @@ function petaAir(){const n=128,d=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for(l
   const t=new T.DataTexture(d,n,n);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t}
 
 export const MUTU={ // mutu grafik. semu: pantulan air diambil daripada gambar yang sudah dilukis, tiada adegan dilukis dua kali
-  telefon:{nama:'Telefon',skala:.8,msaa:0,bayang:1024,pantul:0,awan:3,ao:0,cahaya:0,jauh:430,dekat:24,semak:.15,tekstur:512,jBayang:30,petak:16,helai:0.3,jRumput:1.1,sB:1,sP:1,sE:150,ringan:1,semu:1},
+  telefon:{nama:'Telefon',skala:1,msaa:0,bayang:1024,pantul:0,awan:3,ao:0,cahaya:0,jauh:430,dekat:24,semak:.15,tekstur:512,jBayang:30,petak:16,helai:0.3,jRumput:1.1,sB:1,sP:1,sE:150,ringan:1,semu:1},
   rendah:{nama:'Rendah',skala:.62,msaa:0,bayang:1024,pantul:.25,awan:4,ao:0,cahaya:0,jauh:560,dekat:30,semak:.3,tekstur:512,jBayang:36,petak:16,helai:0.34,jRumput:0.95,sB:2,sP:3,sE:40,ringan:1},
   sederhana:{nama:'Sederhana',skala:.8,msaa:2,bayang:1536,pantul:.35,awan:7,ao:0,cahaya:6,jauh:1000,dekat:48,semak:.7,tekstur:512,jBayang:52,petak:16,helai:0.5,jRumput:0.75,sB:2,sP:2,sE:24},
   tinggi:{nama:'Tinggi',skala:1,msaa:4,bayang:2048,pantul:.5,awan:10,ao:8,cahaya:10,jauh:1400,dekat:72,semak:1,tekstur:1024,jBayang:62,petak:32,helai:0.75,jRumput:0.66,sB:1,sP:1,sE:12},
@@ -173,7 +173,7 @@ void main(){vec3 V=uKam-vW;float t=length(V);V/=t;vec2 u=gl_FragCoord.xy/uPx;
  gl_FragColor=vec4(c,alfa);}`});
     this.airM=new T.Mesh(g,this.mAir);this.airM.frustumCulled=false;this.airM.renderOrder=-10;this.ad2.add(this.airM)}
   rt(w,h,o={}){return new T.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,...o})}
-  saiz(){const W=innerWidth,Hh=innerHeight,had=this.mutu=='ultra'?2:this.mutu=='tinggi'?1.5:this.mutu=='telefon'?2:this.mutu=='sederhana'?1.35:1.25,s=Math.min(devicePixelRatio||1,had)*this.q.skala*(this.dyn||1);this.r.setPixelRatio(1);this.r.setSize(W*s|0,Hh*s|0,false);
+  saiz(){const W=innerWidth,Hh=innerHeight,had=this.mutu=='ultra'?2:this.mutu=='tinggi'?1.5:this.mutu=='telefon'?1:this.mutu=='sederhana'?1.35:1.25,s=Math.min(devicePixelRatio||1,had)*this.q.skala*(this.dyn||1);this.r.setPixelRatio(1);this.r.setSize(W*s|0,Hh*s|0,false);
     const w=this.w=W*s|0,h=this.h=Hh*s|0;for(const k of['A','B','P','P2',...'01234'].map(k=>'t'+k))this[k]?.dispose();
     const dt=(a,b)=>{const d=new T.DepthTexture(a,b,T.UnsignedIntType);d.minFilter=d.magFilter=T.NearestFilter;return d};
     this.tA=this.rt(w,h,{depthBuffer:true,depthTexture:dt(w,h),samples:this.q.msaa});this.tB=this.rt(w,h,{depthBuffer:true});const pw=Math.max(2,w*this.q.pantul|0),ph=Math.max(2,h*this.q.pantul|0);

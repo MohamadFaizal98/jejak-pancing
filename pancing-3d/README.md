@@ -27,6 +27,7 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 | Kamera umpan | B | Umpan |
 | Kamera orang pertama atau ketiga | V | Ikon kamera |
 | Tindakan berdekatan | E, Z, X | Butang di skrin |
+| Bot jeti (percuma, satu di setiap lokasi) | E untuk naik, kemudian Bawa ke tengah | Butang di skrin |
 | Menyelam | C | Selam (tahan) |
 | Beg, teknik, peta, misi | I, T, M, J | Ikon atas |
 
