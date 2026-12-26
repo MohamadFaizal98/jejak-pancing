@@ -83,7 +83,9 @@ export function sungaiDi(x,z){const i=klem(Math.round((x+H)/SEL),0,N-1),j=klem(M
 export function jalanDi(x,z){let b=null,bd=1e9;const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=petiJalan.get((cx+i)*4096+cz+j);if(l)for(const p of l){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p}}}return b?{p:b,d:Math.sqrt(bd)}:null}
 // aras berdiri: tanah atau lantai jambatan/jeti
 export const lantai=[];// {x,z,c,s,hw,hl,y}
-export function lantaiDi(x,z,y=1e9){let h=tinggiDi(x,z);const r=jalanDi(x,z);if(r&&(r.p.jamb||r.p.naik)&&r.d<(r.p.jamb?5:4)&&r.p.y<y+1.6){const q=r.p;h=Math.max(h,q.y+(q.gy||0)*((x-q.x)*q.tx+(z-q.z)*q.tz))}
+// muka turapan jalan tepat seperti yang dilukis (17 cm di atas tanah), supaya tayar dan kasut tidak tenggelam di dalam turapan
+export function lantaiDi(x,z,y=1e9){let h=tinggiDi(x,z);const r=jalanDi(x,z);if(r&&r.d<6.2&&r.p.y<y+1.6){const q=r.p,s=(x-q.x)*(q.tx||0)+(z-q.z)*(q.tz||0),n=s>0?q.lps:q.sbl;let cx=q.x,cz=q.z,cy=q.y;if(n){const f=klem(Math.abs(s)/(Math.hypot(n.x-q.x,n.z-q.z)||1));cx+=(n.x-q.x)*f;cz+=(n.z-q.z)*f;cy+=(n.y-q.y)*f}
+    const o=Math.hypot(x-cx,z-cz);if(o<3.4)h=Math.max(h,cy+.10-.05*o/3.4);else if(q.jamb&&o<4.1)h=Math.max(h,cy-.015);else if(o<3.9)h=Math.max(h,cy+.05-.35*(o-3.4)/.5)}
   for(const l of lantai){const dx=x-l.x,dz=z-l.z;if(dx*dx+dz*dz>1600)continue;const u=dx*l.c-dz*l.s,v=dx*l.s+dz*l.c;if(Math.abs(u)<l.hw&&Math.abs(v)<l.hl&&l.y<y+1.2)h=Math.max(h,l.y)}return h}
 export function lokasiDekat(x,z){let b,bd=1e9;for(const k in LOKASI){const l=LOKASI[k],d=l.pusat?Math.hypot(x-l.w[0],z-l.w[1]):1e9;if(d<bd){bd=d;b=k}}return{id:b,d:bd}}
 const JANGKAR=[['temenggor',-820,-2080],['temenggor',-1100,-1500],['perak',-1330,-500],['perak',-1500,200],['perak',-2000,900],['sepetang',-2100,-380],['sepetang',-2600,-300],['sepetang',-2900,900],['sepetang',-2900,-1700],['kenyir',1050,-1800],['kenyir',1900,-1430],['tahan',150,-700],['tahan',430,60],['perak',620,800],['chini',1020,1080],['perak',1560,1370],['perak',2100,1520],['pantai',2650,560],['pantai',2750,-1200],['pantai',2800,1600],['pantai',2900,-300],['sepetang',-1500,2950],['pantai',1500,2950],['pantai',1500,-2950],['sepetang',-1500,-2950]];
@@ -133,7 +135,7 @@ export async function binaDunia(kemajuan){
   for(let k=0;k<N*N;k++)if(dJ[k]<30&&T[k]>.3){T[k]=campur(yJ[k]/Math.max(beratJ[k],1e-9)-.12,T[k],licin(6.5,30,dJ[k]))}
   // tempat dua jalan bertindih: ikut aras tanah yang telah diratakan supaya jalan tidak terapung
   for(const r of jalan){const P=r.p;for(const p of P)if(!p.jamb&&!p.naik){const h=tinggiDi(p.x,p.z)+.12;if(Math.abs(p.y-h)>.12)p.y=h}for(let k=0;k<2;k++){const n=P.map((p,i)=>i&&i<P.length-1&&!p.jamb?(P[i-1].y+2*p.y+P[i+1].y)/4:p.y);P.forEach((p,i)=>p.y=Math.max(n[i],p.jamb||p.naik?p.y:tinggiDi(p.x,p.z)+.06))}}
-  for(const r of jalan)r.p.forEach((p,i)=>{const a=r.p[Math.max(0,i-1)],b=r.p[Math.min(r.p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;p.gy=(b.y-a.y)/l});
+  for(const r of jalan)r.p.forEach((p,i)=>{const a=r.p[Math.max(0,i-1)],b=r.p[Math.min(r.p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;p.gy=(b.y-a.y)/l;p.sbl=r.p[i-1];p.lps=r.p[i+1]});
   kemajuan(.88,'Menanam hutan hujan');await nafas();
   // 5. topeng permukaan
   const sp=LOKASI.sepetang.pusat;

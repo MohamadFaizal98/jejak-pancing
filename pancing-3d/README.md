@@ -15,18 +15,19 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 
 | Tindakan | Komputer | Telefon |
 |---|---|---|
-| Berjalan, berlari | WASD, Shift | ▲ ▼ di kiri skrin, ◀ ▶ di kanan skrin |
-| Memandu | W, S, A, D, Space brek | Minyak, Brek, ▲ ▼ di kiri, ◀ ▶ di kanan |
-| Brek tangan | H | Brek tangan |
-| Pandu sendiri ke sesuatu tempat | P | Pandu sendiri |
-| Pandang | Tetikus | Leret skrin |
+| Berjalan, berlari | WASD, Shift | Kayu ria di kiri, ikon lari |
+| Memandu | W, S, A, D, Space brek | Minyak, Brek, Undur di kiri, ◀ ▶ di kanan |
+| Brek tangan | H | Tangan |
+| Pandu sendiri ke sesuatu tempat | P | Auto |
+| Pandang | Tetikus | Leret sebelah kanan skrin |
 | Keluarkan joran | Q | Pancing |
 | Lontar, rentap | Tahan dan lepas klik | Butang merah |
 | Gulung | R atau klik kanan | Gulung |
 | Drag | Roda tetikus, `[` `]` | Gelangsar |
-| Kamera umpan | B | Kamera umpan |
+| Kamera umpan | B | Umpan |
 | Kamera orang pertama atau ketiga | V | Ikon kamera |
 | Tindakan berdekatan | E, Z, X | Butang di skrin |
+| Menyelam | C | Selam (tahan) |
 | Beg, teknik, peta, misi | I, T, M, J | Ikon atas |
 
 ## Kandungan
@@ -41,6 +42,6 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 | `js/main.js`, `ui.js`, `data.js`, `ramai.js` | Gelung utama, menu, misi, ekonomi dan bermain bersama |
 | `alat/` | Skrip penyediaan model dan tekstur |
 
-Pada telefon, mutu grafik asal ialah Telefon (paling ringan). Mod seram boleh ditukar kepada Ringan atau Mati dalam Tetapan.
+Pada telefon, mutu grafik asal ialah Telefon (paling ringan). Butang anak panah boleh dipilih menggantikan kayu ria dalam Tetapan. Mod seram boleh ditukar kepada Ringan atau Mati dalam Tetapan.
 
 Peta ialah versi padat bagi lokasi sebenar, bukan salinan ukuran sebenar. Kredit aset berada dalam `aset/LESEN.txt`.
