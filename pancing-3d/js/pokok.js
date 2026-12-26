@@ -3,7 +3,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {jalanDi,tinggiDi,topengDi,cincang,rawak,H,klem,licin,sungaiDi,hingar,jarakPantai,LOKASI} from './dunia.js';
-import {U} from './rupa.js';
+import {PANDANG,U} from './rupa.js';
 export const pemuat=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export function keFloat(g){for(const k in g.attributes){const a=g.attributes[k];if(/^skin/.test(k))continue;const n=a.itemSize,o=new Float32Array(a.count*n);for(let i=0;i<a.count;i++)for(let c=0;c<n;c++)o[i*n+c]=a.getComponent(i,c);g.setAttribute(k,new T.BufferAttribute(o,n))}return g}
 export async function ambil(url){const g=await pemuat.loadAsync(url),o=[];g.scene.updateMatrixWorld(true);g.scene.traverse(m=>{if(m.isMesh){const q=keFloat(m.geometry.clone());q.applyMatrix4(m.matrixWorld);o.push({geo:q,mat:m.material,nama:m.name||m.parent.name})}});return o}
@@ -57,12 +57,19 @@ export function hidupkan(m,{goyang=0,lut=0,basah=0}){ // tambah angin & cahaya t
  {vec3 sv=normalize((viewMatrix*vec4(uSuriaB,0.)).xyz);float tr=pow(max(dot(normalize(vViewPosition),-sv),0.),2.5)*.55+.10;float ao=clamp(vColor.r,0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.25,1.25,.45)*uWS*tr*ao*ao*${lut.toFixed(2)}*max(uSuriaB.y,0.);reflectedLight.indirectDiffuse*=ao;}`)};
   m.customProgramCacheKey=()=>`h${goyang}|${lut}`;return m}
 
+// Susun kejadian (instance): yang dalam pandangan di hadapan. Bayang melukis semua, kamera melukis yang nampak sahaja.
+class Tapis{
+  constructor(mesh,maks,r){this.mesh=mesh;this.M=new Float32Array(maks*16);this.W=null;this.n=0;this.r=r;for(const m of mesh){m.onBeforeShadow=()=>{m.count=this.n};m.onAfterShadow=()=>{m.count=this.nampak}}this.nampak=0;this.perlu=false}
+  kemas(){const P=PANDANG;if(!this.perlu&&P.semua==this.ps&&(P.semua||P.fx*this.fx+P.fz*this.fz>.9965&&Math.abs(P.c-this.pc)<.03&&(P.x-this.px)**2+(P.z-this.pz)**2<2.2))return;this.perlu=false;this.ps=P.semua;this.fx=P.fx;this.fz=P.fz;this.pc=P.c;this.px=P.x;this.pz=P.z;
+    const M=this.M,n=this.n,A=this.mesh[0].instanceMatrix.array,C=this.W&&this.mesh[0].instanceColor.array;let a=0,b=n;for(let i=0;i<n;i++){const o=i*16,x=M[o+12],z=M[o+14],d=Math.hypot(x-P.x,z-P.z);const t=(P.luar(x,z,this.r+2+d*.09)?--b:a++),k=t*16;for(let q=0;q<16;q++)A[k+q]=M[o+q];if(C)C[t*3]=C[t*3+1]=C[t*3+2]=this.W[i]}
+    this.nampak=a;this.mesh.forEach((m,j)=>{const I=m.instanceMatrix;if(j)I.array.set(A.subarray(0,n*16));I.clearUpdateRanges();I.addUpdateRange(0,n*16);I.needsUpdate=true;m.count=a;m.visible=m.castShadow?n>0:a>0;if(C){m.instanceColor.clearUpdateRanges();m.instanceColor.addUpdateRange(0,n*3);m.instanceColor.needsUpdate=true}})}
+}
 export class Rimba{
   constructor(rupa,tex){this.rupa=rupa;const q=rupa.q,ad=rupa.ad;this.Rn=q.dekat;this.Rj=q.jauh;const a2c=q.msaa>0;
     const mk=(t,n,kol)=>{const m=new T.MeshStandardMaterial({map:t,normalMap:n,roughness:.92,color:kol,vertexColors:true});return hidupkan(m,{goyang:1})};
     const kulit=[mk(tex.kulit,tex.kulit_n,0xc9bfae),mk(tex.kulitpalma,tex.kulitpalma_n,0xb8b0a2),new T.MeshStandardMaterial({color:0x5f7a2e,roughness:.55,vertexColors:true}),mk(tex.kulit,tex.kulit_n,0xd8d4cc)];hidupkan(kulit[2],{goyang:1});
     this.mDaun=hidupkan(new T.MeshStandardMaterial({map:tex.daun,alphaTest:.42,alphaToCoverage:a2c,side:T.DoubleSide,roughness:.8,vertexColors:true,envMapIntensity:.45,color:0xe6ecc8}),{goyang:1.0001,lut:1});
-    this.J=JENIS.map((f,i)=>{const t=f(),maks=i<3?420:i==4?520:220;const k=new T.InstancedMesh(t.kayu,kulit[KULIT[i]],maks),d=t.daun?new T.InstancedMesh(t.daun,this.mDaun,maks):null;for(const m of[k,d])if(m){m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.count=0;m.layers.set(0);ad.add(m)}return{...t,k,d,maks}});
+    this.J=JENIS.map((f,i)=>{const t=f(),maks=i<3?420:i==4?520:220;const k=new T.InstancedMesh(t.kayu,kulit[KULIT[i]],maks),d=t.daun?new T.InstancedMesh(t.daun,this.mDaun,maks):null;for(const m of[k,d])if(m){m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.count=0;m.layers.set(0);ad.add(m)}return{...t,k,d,maks,tp:new Tapis(d?[k,d]:[k],maks,6)}});
     this.papan(rupa,tex,kulit);this.sel=new Map();this.pusat=new T.Vector3(1e9,0,0);this.pusatJ=new T.Vector3(1e9,0,0);this.dekat=[]}
   papan(rupa,tex,kulit){ // papan iklan (impostor) dibakar daripada pokok 3D
     const S=512,r=rupa.r,rt=n=>{const t=new T.WebGLRenderTarget(S*4,S*2,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,colorSpace:T.NoColorSpace});t.texture.anisotropy=4;return t};const A=rt(),N=rt();
@@ -72,7 +79,7 @@ export class Rimba{
     for(const[t,nor]of[[A,0],[N,1]]){r.setRenderTarget(t);r.setClearColor(nor?0x80ff80:0x1a2a0c,0);r.setScissorTest(false);t.viewport.set(0,0,S*4,S*2);r.clear();r.setScissorTest(true);this.J.forEach((j,i)=>{const w=j.w/2,h=j.h;cam.left=-w;cam.right=w;cam.top=h*1.02;cam.bottom=-.3;cam.updateProjectionMatrix();cam.position.set(0,0,0);this.dim[i]=[j.w,h*1.02+.3];sc.clear();const a=new T.Mesh(j.kayu,mat(nor,pakai[i],0));sc.add(a);if(j.daun){sc.add(new T.Mesh(j.daun,mat(nor,tex.daun,1)))}const x=(i%4)*S,y=(i>>2)*S;t.viewport.set(x,y,S,S);t.scissor.set(x,y,S,S);t.scissorTest=true;r.setRenderTarget(t);r.render(sc,cam)});t.scissorTest=false;t.viewport.set(0,0,S*4,S*2)}
     r.setScissorTest(false);r.setRenderTarget(null);r.setClearColor(0,1);this.tA=A;this.tN=N;
     const g=this.gP=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,1,2,1,3,2]);
-    this.maksP=this.Rj>1500?110000:this.Rj>1200?75000:this.Rj>800?36000:19000;this.aI=new T.InstancedBufferAttribute(new Float32Array(this.maksP*4),4);this.aK=new T.InstancedBufferAttribute(new Float32Array(this.maksP*2),2);this.aI.setUsage(T.DynamicDrawUsage);this.aK.setUsage(T.DynamicDrawUsage);g.setAttribute('aI',this.aI);g.setAttribute('aK',this.aK);g.instanceCount=0;
+    this.maksP=this.Rj>1500?110000:this.Rj>1200?75000:this.Rj>800?36000:13000;this.aI=new T.InstancedBufferAttribute(new Float32Array(this.maksP*4),4);this.aK=new T.InstancedBufferAttribute(new Float32Array(this.maksP*2),2);this.aI.setUsage(T.DynamicDrawUsage);this.aK.setUsage(T.DynamicDrawUsage);g.setAttribute('aI',this.aI);g.setAttribute('aK',this.aK);g.instanceCount=0;
     const m=this.mP=new T.MeshStandardMaterial({roughness:.9,envMapIntensity:.7,side:2});this.uPu={value:new T.Vector3()};
     m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tA:{value:A.texture},tN2:{value:N.texture},uKamB:U.uKam,uPu:this.uPu,uDim:{value:this.dim.map(d=>new T.Vector2(...d))},uRn:{value:this.Rn},uRj:{value:this.Rj},uWS:U.uWSuria,uSuriaB:U.uSuria});
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aI;attribute vec2 aK;uniform vec3 uKamB,uPu;uniform vec2 uDim[8];uniform float uRn,uRj;varying vec2 vU2;varying vec3 vR;varying vec2 vDt;varying float vRn;').replace('#include <begin_vertex>',`vRn=fract(sin(dot(floor(aI.xz*2.),vec2(12.9898,78.233)))*43758.5453);int jn=int(aK.x+.5);vec2 dm=uDim[jn]*aI.w;vec2 tk=normalize(uKamB.xz-aI.xz+1e-4);vec3 kn=vec3(tk.y,0.,-tk.x);float dp=distance(aI.xz,uPu.xz);float ada=step(uRn,dp)*step(dp,uRj);
@@ -100,8 +107,9 @@ export class Rimba{
     const ex=p.x-this.pusatJ.x,ez=p.z-this.pusatJ.z;if(ex*ex+ez*ez>2300||this.tunggu||paksa){if(ex*ex+ez*ez>2300)this.pusatJ.copy(p);this.susunJauh(p,paksa?1e9:7)}}
   susunDekat(p){const R=this.Rn,C=this.J.map(()=>0),M=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),v=new T.Vector3(),s=new T.Vector3();this.dekat.length=0;
     const i0=Math.floor((p.x-R)/128),i1=Math.floor((p.x+R)/128),j0=Math.floor((p.z-R)/128),j1=Math.floor((p.z+R)/128);
-    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=this.ambilSel(i,j);for(let k=0;k<c.length;k+=6){const d=(c[k]-p.x)**2+(c[k+2]-p.z)**2;if(d>=R*R)continue;const t=c[k+4],J=this.J[t];if(C[t]>=J.maks)continue;q.setFromAxisAngle(Y,c[k+5]*6.283);v.set(c[k],c[k+1],c[k+2]);s.setScalar(c[k+3]);M.compose(v,q,s);J.k.setMatrixAt(C[t],M);J.d?.setMatrixAt(C[t],M);C[t]++;if(d<900)this.dekat.push(c[k],c[k+2],(t==0?.95:t==1?.45:t==3||t==7?.25:t==4?.35:t==2?.28:.6)*c[k+3],t)}}
-    this.J.forEach((J,t)=>{for(const m of[J.k,J.d])if(m){m.count=C[t];m.visible=C[t]>0;m.instanceMatrix.needsUpdate=true}})}
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=this.ambilSel(i,j);for(let k=0;k<c.length;k+=6){const d=(c[k]-p.x)**2+(c[k+2]-p.z)**2;if(d>=R*R)continue;const t=c[k+4],J=this.J[t];if(C[t]>=J.maks)continue;q.setFromAxisAngle(Y,c[k+5]*6.283);v.set(c[k],c[k+1],c[k+2]);s.setScalar(c[k+3]);M.compose(v,q,s);M.toArray(J.tp.M,C[t]*16);C[t]++;if(d<900)this.dekat.push(c[k],c[k+2],(t==0?.95:t==1?.45:t==3||t==7?.25:t==4?.35:t==2?.28:.6)*c[k+3],t)}}
+    this.J.forEach((J,t)=>{J.tp.n=C[t];J.tp.perlu=true})}
+  tapis(){for(const J of this.J)J.tp.kemas()}
   susunJauh(p,had){const R=this.Rj,ci=Math.floor(p.x/128),cj=Math.floor(p.z/128),n=Math.ceil(R/128);let c=0;const A=this.aI.array,K=this.aK.array;this.baru=0;this.tunggu=false;
     if(!this.urut||this.urutN!=n){this.urut=[];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(Math.hypot(i,j)<=n+.5)this.urut.push([i,j,Math.hypot(i,j)]);this.urut.sort((a,b)=>a[2]-b[2]);this.urutN=n}
     for(const[i,j,d]of this.urut){const k=(ci+i)*8192+cj+j;let s=this.sel.get(k);if(!s){if(this.baru>=had){this.tunggu=true;continue}s=this.ambilSel(ci+i,cj+j)}const L=d*128>560?2:1,sk=L==2?1.22:1;for(let q=0;q<s.length&&c<this.maksP;q+=6*L){const a=c*4;A[a]=s[q];A[a+1]=s[q+1];A[a+2]=s[q+2];A[a+3]=s[q+3]*sk;K[c*2]=s[q+4];K[c*2+1]=s[q+5];c++}}
@@ -116,18 +124,18 @@ export function jarangkan(geo,bah){if(bah>=1)return geo;const I=geo.index.array,
   geo.setIndex(o);return geo}
 // taburan objek kecil di sekeliling pemain
 export class Tabur{
-  constructor(ad,geo,mat,o){this.o=o;this.m=new T.InstancedMesh(geo,mat,o.maks);this.m.frustumCulled=false;this.m.receiveShadow=true;this.m.castShadow=!!o.bayang;this.m.count=0;if(!o.pantul)this.m.layers.set(1);if(o.lapis!==undefined)this.m.layers.set(o.lapis);this.m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(o.maks*3).fill(1),3);ad.add(this.m);this.cx=this.cz=1e9;this.sel=new Map();this.D=new T.Object3D();this.D.rotation.order='YXZ';this.titik=[]}
+  constructor(ad,geo,mat,o){this.o=o;this.m=new T.InstancedMesh(geo,mat,o.maks);this.m.frustumCulled=false;this.m.receiveShadow=true;this.m.castShadow=!!o.bayang;this.m.count=0;if(!o.pantul)this.m.layers.set(1);if(o.lapis!==undefined)this.m.layers.set(o.lapis);this.m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(o.maks*3).fill(1),3);ad.add(this.m);this.tp=new Tapis([this.m],o.maks,o.bayang?3:1.5);this.tp.W=new Float32Array(o.maks);this.cx=this.cz=1e9;this.sel=new Map();this.D=new T.Object3D();this.D.rotation.order='YXZ';this.titik=[]}
   kemas(p,paksa){const o=this.o,s=o.jarak,L=Math.max(o.R*.12,2);if(!paksa&&Math.hypot(p.x-this.cx,p.z-this.cz)<L)return false;this.cx=p.x;this.cz=p.z;const n=Math.ceil(o.R/s),ci=Math.floor(p.x/s),cj=Math.floor(p.z/s),D=this.D;let c=0;this.titik.length=0;if(this.sel.size>26000)this.sel.clear();
     for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const a=ci+i,b=cj+j,k=a*65536+b;let v=this.sel.get(k);if(v===undefined){const x=(a+cincang(a,b,o.benih))*s,z=(b+cincang(a,b,o.benih+1))*s;v=o.syarat(x,z,q=>cincang(a,b,o.benih+2+q))||null;if(v){v.x=x;v.z=z}this.sel.set(k,v)}
-      if(!v||v.sembunyi)continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d>o.R||c>=o.maks)continue;const pd=klem((o.R-d)/(o.R*.15));D.position.set(v.x,v.y,v.z);D.rotation.set(v.rx||0,v.ry||0,v.rz||0);const sc=v.s*pd;D.scale.set(sc*(v.sx||1),sc*(v.sy||1),sc);D.updateMatrix();this.m.setMatrixAt(c,D.matrix);const w=v.w||1;this.m.instanceColor.setXYZ(c,w,w,w);if(o.simpan)this.titik.push(v);c++}
-    this.m.count=c;this.m.visible=c>0;this.m.instanceMatrix.needsUpdate=true;this.m.instanceColor.needsUpdate=true;return true}
+      if(!v||v.sembunyi)continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d>o.R||c>=o.maks)continue;const pd=klem((o.R-d)/(o.R*.15));D.position.set(v.x,v.y,v.z);D.rotation.set(v.rx||0,v.ry||0,v.rz||0);const sc=v.s*pd;D.scale.set(sc*(v.sx||1),sc*(v.sy||1),sc);D.updateMatrix();D.matrix.toArray(this.tp.M,c*16);this.tp.W[c]=v.w||1;if(o.simpan)this.titik.push(v);c++}
+    this.tp.n=c;this.tp.perlu=true;return true}
 }
 const N3=new T.Vector3();
 export async function tanamBawah(rupa,tex,lapor){const q=rupa.q,ad=rupa.ad,L=[],M='aset/model/',a2c=q.msaa>0,k=q.semak;
   const [paku,anth,cala,semak,rumput,batu,akar,balak,tunggul]=await Promise.all(['fern_02','anthurium_botany_01','calathea_orbifolia_01','shrub_03','grass_medium_02','rock_moss_set_01','root_cluster_01','dead_tree_trunk','tree_stump_01'].map(n=>ambil(M+n+'.glb').then(r=>{lapor?.();return r})));
   const D=(o,kol=0xffffff,g=1.6)=>{const m=o.mat;const n=new T.MeshStandardMaterial({map:m.map,alphaTest:.42,alphaToCoverage:a2c,side:2,roughness:.8,color:kol,vertexColors:true,envMapIntensity:.5});return hidupkan(n,{goyang:g,lut:.8})};
   const W=g=>{const p=g.attributes.position,c=new Float32Array(p.count*3);g.computeBoundingBox();const h=Math.max(.05,g.boundingBox.max.y);for(let i=0;i<p.count;i++){const a=klem(.35+.75*p.getY(i)/h);c[i*3]=c[i*3+1]=c[i*3+2]=a;}g.setAttribute('color',new T.BufferAttribute(c,3));const n=g.attributes.normal;for(let i=0;i<n.count;i++){N3.set(n.getX(i),Math.abs(n.getY(i))+.9,n.getZ(i)).normalize();n.setXYZ(i,N3.x,N3.y,N3.z)}return g};
-  const T_=(o,mat,x)=>{const t=new Tabur(ad,o.geo,mat,x);L.push(t);return t};
+  const T_=(o,mat,x)=>{if(q.ringan){x.bayang=0;x.pantul=0}const t=new Tabur(ad,o.geo,mat,x);L.push(t);return t};
   const hutan=(x,z,f0,p,r,s0,s1,w=1)=>{const f=topengDi(x,z,1);if(f<f0||r(0)>p)return;const y=tinggiDi(x,z);if(y<.55)return;if(x<-1600&&x>-2720&&Math.abs(z+350)<560&&y<3)return;return{y:y-.03,s:s0+(s1-s0)*r(1),ry:r(2)*6.28,w:.75+.4*r(3)}};
   const R=30+18*k;const tompok=(x,z,b)=>hingar(x/11+b,z/11-b);
   T_({geo:W(paku[0].geo)},D(paku[0],0xcfe0b0),{R,jarak:1.9,maks:900,benih:10,syarat:(x,z,r)=>tompok(x,z,1)>-.1?hutan(x,z,.25,.75,r,.9,1.7):null});

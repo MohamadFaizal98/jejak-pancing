@@ -1,13 +1,13 @@
 // bumi.js — paparan muka bumi: petak bertingkat (CDLOD) yang mencantum tanpa sambungan, tekstur imbasan foto.
 import * as T from 'three';
 import {tinggi,topeng,N,H,SEL,SAIZ,tinggiDi} from './dunia.js';
-import {U} from './rupa.js';
+import {U,PANDANG} from './rupa.js';
 export const muatImej=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Gagal memuat '+u));i.src=u});
 export function susunTekstur(im,px,srgb){const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(px*px*4*im.length);im.forEach((x,i)=>{g.drawImage(x,0,0,px,px);d.set(g.getImageData(0,0,px,px).data,i*px*px*4)});
   const t=new T.DataArrayTexture(d,px,px,im.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}
 export const muatTex=async(u,srgb,ulang=1)=>{const t=new T.Texture(await muatImej(u));t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t};
 export class Bumi{
-  constructor(im,imN,px,n=32){
+  constructor(im,imN,px,n=32,ringan=0){
     const tH=new T.DataTexture(tinggi,N,N,T.RedFormat,T.FloatType);tH.needsUpdate=true;
     const nd=new Uint8Array(N*N*4);const h=(i,j)=>tinggi[Math.min(N-1,Math.max(0,j))*N+Math.min(N-1,Math.max(0,i))];
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=(h(i-1,j)-h(i+1,j))/(2*SEL),b=(h(i,j-1)-h(i,j+1))/(2*SEL),l=Math.hypot(a,1,b),k=(j*N+i)*4;nd[k]=127.5+127.5*a/l;nd[k+1]=127.5+127.5*b/l;
@@ -28,7 +28,7 @@ return a.y*(a.x*TT(-1,-1)+m.x*TT(0,-1)+c.x*TT(1,-1))+m.y*(a.x*TT(-1,0)+m.x*TT(0,
 precision highp sampler2DArray;varying vec3 vWp;uniform sampler2D tNt,tTp;uniform sampler2DArray tL,tLn;uniform vec3 uKamB;uniform float uHujan,uBasah;
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 vec4 gN;vec3 gC;float gR,gW;
-void lap(float l,float w,vec2 uv,float sk,float jauh){if(w<.02)return;vec2 a=uv*sk;vec4 c=texture(tL,vec3(a,l));vec3 n=texture(tLn,vec3(a,l)).rgb;if(jauh>.01){vec2 b=uv.yx*sk*.17+.31;c=mix(c,texture(tL,vec3(b,l)),jauh);n.xy=mix(n.xy,texture(tLn,vec3(b,l)).xy,jauh);}
+void lap(float l,float w,vec2 uv,float sk,float jauh){if(w<.02)return;vec2 a=uv*sk;vec4 c=texture(tL,vec3(a,l));vec3 n=texture(tLn,vec3(a,l)).rgb;if(jauh>${ringan?'2.':'.01'}){vec2 b=uv.yx*sk*.17+.31;c=mix(c,texture(tL,vec3(b,l)),jauh);n.xy=mix(n.xy,texture(tLn,vec3(b,l)).xy,jauh);}
  if(l==5.)c.rgb=pow(c.rgb,vec3(.72))*vec3(1.10,1.06,.98);float k=w*w*(.18+dot(c.rgb,vec3(.4)));gC+=c.rgb*k;gN.xy+=(n.xy*2.-1.)*k;gR+=n.b*k;gW+=k;}`)
       .replace('#include <map_fragment>',`
  vec2 uvT=(vWp.xz/${SEL.toFixed(1)}+${((N-1)/2+.5).toFixed(1)})/${N.toFixed(1)};vec4 nt=texture2D(tNt,uvT);vec4 tp=texture2D(tTp,uvT);vec3 nG;nG.xz=nt.xy*2.-1.;nG.y=sqrt(max(.02,1.-dot(nG.xz,nG.xz)));
@@ -67,6 +67,7 @@ void lap(float l,float w,vec2 uv,float sk,float jauh){if(w<.02)return;vec2 a=uv*
   kemas(kam){const p=kam.position;let n=0;const A=this.aP.array,J=l=>(32<<l)*2.6;
     const pil=(l,i,j)=>{const s=32<<l,x=i*s-H,z=j*s-H,q=this.mm[l];if(i>=q.c||j>=q.c)return;const a=q.a[(j*q.c+i)*2],b=q.a[(j*q.c+i)*2+1];if(b<-31)return;
       const dx=Math.max(x-p.x,0,p.x-x-s),dz=Math.max(z-p.z,0,p.z-z-s),d=Math.hypot(dx,dz);
+      if(PANDANG.luar(x+s/2,z+s/2,s*.72+12))return;
       if(l>0&&d<J(l-1)){for(let y=0;y<2;y++)for(let w=0;w<2;w++)pil(l-1,i*2+w,j*2+y);return}
       if(n<this.maks){A[n*4]=x;A[n*4+1]=z;A[n*4+2]=s;A[n*4+3]=J(l);n++}};
     const c6=this.mm[6].c;for(let j=0;j<c6;j++)for(let i=0;i<c6;i++)pil(6,i,j);this.g.instanceCount=n;this.aP.needsUpdate=true;this.jum=n}
