@@ -99,3 +99,4 @@ kbd{font:600 13px/1 Barlow,sans-serif;padding:3px 5px;border-radius:4px;backgrou
 #radioP p{margin:0 8px;font-size:15px}#radioP .rl{justify-self:start;margin:0 8px 6px;padding:11px 16px;border-radius:11px;background:#ffb547;color:#1b1408;font-weight:700;text-decoration:none}
 .radiob :is(#kiri,#kanan,#menu,#kend,#pesan,#aksi,#radar,#sonar){visibility:hidden}@media (max-height:420px){.radiob #pad{visibility:hidden}.rg .rs{min-height:42px}.rb{height:42px}}
 .rv_ span{white-space:nowrap}@media (max-width:600px){.rb{width:42px}.rg{grid-template-columns:repeat(4,minmax(0,1fr))}.rs{min-height:50px}.rw{grid-template-columns:1fr 1fr}.rt{grid-column:1/-1;min-height:44px}}
+@media (max-width:640px) and (min-height:481px){.dirumah #aksi{left:calc(50% - 19px);bottom:calc(160px + var(--sb));max-width:none}.dirumah #aksi button,.dirumah #aksi button:nth-child(3){padding:0 11px}}
