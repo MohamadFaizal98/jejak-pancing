@@ -160,7 +160,7 @@ void main(){vec3 V=uKam-vW;float t=length(V);V/=t;vec2 u=gl_FragCoord.xy/uPx;
 #endif
   c=mix(c,rf,F);
   float sp=max(dot(R,uSuria),0.);float tj=mix(900.,130.,clamp(kasar*.6+jauh,0.,1.));c+=uWSuria*pow(sp,tj)*(tj*.012)*(1.-uGelap)*(uMalam>.5?.35:1.);
-  if(uSuluh.w>0.){vec3 sl=uSuluh.xyz-vW;float sd=length(sl);float bs=smoothstep(.86,.97,dot(-sl/sd,uSuluhD));c+=bs*uSuluh.w*vec3(1.,.93,.8)*(aw*9./(1.+sd*sd*.04)+pow(max(dot(R,sl/sd),0.),220.)*3.);}
+  if(uSuluh.w>0.){vec3 sl=uSuluh.xyz-vW;float sd=length(sl);float bs=smoothstep(.86,.97,dot(-sl/sd,uSuluhD));c+=bs*uSuluh.w*vec3(1.,.93,.8)*(mix(vec3(dot(aw,vec3(.4))),aw,.3)*9./(1.+sd*sd*.04)+pow(max(dot(R,sl/sd),0.),220.)*3.);}
   // buih tepian & ombak pecah
   float bh=hg(w*.21+uT*.02).r*.6+hg(w*.83-uT*.03).g*.5;float tepi=smoothstep(.34*(uOmbak*1.6+.35),0.,dv+ (bh-.55)*.35*uOmbak);float pecah=smoothstep(1.15,1.7,length(vS)*2.2+bh*.9)*smoothstep(.35,.9,uOmbak);
   float gelm=uOmbak>.3?smoothstep(.62,.9,sin(dv*3.2-uT*1.1+bh*2.)*.5+.5)*smoothstep(1.7,.15,dv)*bh*uOmbak:0.;
