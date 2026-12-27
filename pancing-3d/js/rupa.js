@@ -108,7 +108,7 @@ void main(){vec4 w=texture2D(tW,vU);float z=texture2D(tD,vU).r;vec3 p=dunia(vU,z
 }`,{...U,tW:{value:null},tD:{value:null},uVPi:{value:new T.Matrix4()},uMata:{value:new T.Vector3()},uPantul:{value:0},uPx:{value:new T.Vector2()}},{depthTest:true,depthWrite:true,depthFunc:T.AlwaysDepth,defines:{AO:q.ao,CAHAYA:q.cahaya,AWAN:q.awan,TULISZ:1}});
     this.mTur=sm(`varying vec2 vU;uniform sampler2D tW;uniform vec2 uPx;uniform float uAmb1;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i&1,i>>1)*2.-1.;c+=min(texture2D(tW,vU+o*uPx).rgb,vec3(24.));}c*=.25;if(uAmb1>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(uAmb1,uAmb1*2.6,l);}gl_FragColor=vec4(c,1.);}`,{tW:{value:null},uPx:{value:new T.Vector2()},uAmb1:{value:0}});
     this.mNaik=sm(`varying vec2 vU;uniform sampler2D tW;uniform vec2 uPx;void main(){vec3 c=texture2D(tW,vU).rgb*2.;for(int i=0;i<4;i++){vec2 o=vec2(i&1,i>>1)*2.-1.;c+=texture2D(tW,vU+o*uPx).rgb;}gl_FragColor=vec4(c/6.,1.);}`,{tW:{value:null},uPx:{value:new T.Vector2()}},{blending:T.AdditiveBlending,transparent:true});
-    this.mAkhir=sm(/*glsl*/`varying vec2 vU;uniform sampler2D tW,tB,uHing;uniform float uDed,uT,uSelam,uMalam,uLuka,uHujan,uSonar,uSeram,uWarna,uCerah;uniform vec2 uPx;
+    this.mAkhir=sm(/*glsl*/`varying vec2 vU;uniform sampler2D tW,tB,uHing;uniform float uDed,uT,uSelam,uMalam,uLuka,uHujan,uSonar,uSeram,uWarna,uCerah,uDarah;uniform vec2 uPx;
 vec3 aces(vec3 x){const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=A*x;vec3 a=x*(x+.0245786)-.000090537,b=x*(.983729*x+.4329510)+.238081;return clamp(B*(a/b),0.,1.);}
 void main(){vec2 u=vU;if(uSelam>.5)u+=(texture2D(uHing,vU*.7+uT*.02).ra-.5)*.006;
  if(uHujan>.3&&uSelam<.5){vec2 g=vU*vec2(uPx.x/uPx.y,1.)*7.;vec4 n=texture2D(uHing,floor(g+vec2(0.,uT*.0))*.137);vec2 f=fract(g)-.5-(n.xy-.5)*.6;float l=length(f*vec2(1.,.8));float hd=fract(n.b+uT*.13);u-=f*smoothstep(.09*n.a,.0,l)*step(.72,n.r)*(1.-hd)*uHujan*.9;}
@@ -118,8 +118,8 @@ void main(){vec2 u=vU;if(uSelam>.5)u+=(texture2D(uHing,vU*.7+uT*.02).ra-.5)*.006
  #endif
  c+=texture2D(tB,u).rgb*.085;c*=uDed*uCerah;c=aces(c*1.18);
  float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,(1.10-uMalam*.35)*uWarna),0.);c=mix(c,c*vec3(.86,.97,1.16),uMalam*.6);
- vec2 q=vU-.5;c*=1.-dot(q,q)*(.55+uSeram*1.35);c=mix(c,vec3(l)*vec3(.80,.95,1.02),uSeram*.45);c=mix(c,vec3(.45,.02,.01)*l,uLuka*dot(q,q)*2.);
- c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}`,{...U,tW:{value:null},tB:{value:null},uDed:{value:.8},uLuka:{value:0},uSeram:{value:0},uWarna:{value:1},uCerah:{value:1},uPx:{value:new T.Vector2()}},{defines:q.ao?{TAJAM:1}:{}})}
+ vec2 q=vU-.5;c*=1.-dot(q,q)*(.55+uSeram*1.35);c=mix(c,vec3(l)*vec3(.80,.95,1.02),uSeram*.45);c=mix(c,c*vec3(1.22,.70,.66)+vec3(.05,0.,0.)*dot(q,q),uDarah);c=mix(c,vec3(.45,.02,.01)*l,uLuka*dot(q,q)*2.);
+ c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}`,{...U,tW:{value:null},tB:{value:null},uDed:{value:.8},uLuka:{value:0},uSeram:{value:0},uWarna:{value:1},uDarah:{value:0},uCerah:{value:1},uPx:{value:new T.Vector2()}},{defines:q.ao?{TAJAM:1}:{}})}
   air(){ // permukaan air: jejaring kutub berpusat kamera
     const S=this.q.ringan?112:160,R=this.q.ringan?60:130,p=[0,0,0],ix=[];for(let i=0;i<R;i++){const r=.6*Math.pow(9500/.6,i/(R-1));for(let k=0;k<S;k++){const a=k/S*6.28318+(i&1)*3.14159/S;p.push(Math.cos(a)*r,0,Math.sin(a)*r)}}
     for(let k=0;k<S;k++)ix.push(0,1+(k+1)%S,1+k);for(let i=0;i<R-1;i++)for(let k=0;k<S;k++){const a=1+i*S+k,b=1+i*S+(k+1)%S,c=a+S,d=b+S;ix.push(a,b,c,b,d,c)}

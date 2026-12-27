@@ -1,7 +1,7 @@
 // bunyi.js — semua bunyi disintesis dengan WebAudio: unggas, katak, hujan, guruh, enjin, kekili, air.
 import {klem} from './dunia.js';
 // saluran kelantangan; kaedah yang tidak disenaraikan terus ke bunyi utama
-const SALURAN={langkah:['langkah','langgar'],pancing:['percik','lontar','klik','drag','rentap','ketuk','putus','sonar'],alam:['guruh','burung','katak','bara'],seram:['suara','hilai','gelak','lolong','burungHantu','bisik','dahan','jantung','lompatPocong','jerit']};
+const SALURAN={langkah:['langkah','langgar'],pancing:['percik','lontar','klik','drag','rentap','ketuk','putus','sonar'],alam:['guruh','burung','katak','bara','tv'],seram:['suara','hilai','gelak','lolong','burungHantu','bisik','dahan','jantung','lompatPocong','jerit','tangis','bayi','ketuk3','nafas','gegar','litar']};
 const KAKI=new Set(['tanah','rumput','daun','pasir','jalan','papan','keriut','kocak','renang']);
 export class Bunyi{
   constructor(){this.a=null;this.kuat=.8;this.tb=0;this.tk=0;this.aras={};for(const k in SALURAN)for(const n of SALURAN[k]){const f=this[n];this[n]=(...a)=>{const l=this.ke;this.ke=this.bas?.[k]||l;try{return f.apply(this,a)}finally{this.ke=l}}}}
@@ -51,7 +51,13 @@ export class Bunyi{
   burungHantu(v=.05){for(const[d,f]of[[0,370],[.42,350],[.62,350],[1.05,335]])this.nada({f,f2:f*.92,t:.26,v,d,at:.05})}
   bisik(v=.08){let d=0;for(let i=0;i<9;i++){const t=.09+.12*Math.random();this.hingus({f:1900+2200*Math.random(),f2:1500+1500*Math.random(),q:2.6,t,v:v*(.7+.6*Math.random()),at:t*.4,d});d+=t*(.7+.5*Math.random())}}
   dahan(v=.15){for(const d of[0,.07,.19])this.hingus({f:1200+900*Math.random(),f2:300,q:1.2,t:.05,v,d,at:.001})}
-  jantung(v=.3){this.nada({f:62,f2:40,t:.16,v,at:.008});this.nada({f:54,f2:36,t:.2,v:v*.8,d:.24,at:.008})}
+  tangis(v=.07){let d=0;for(let i=0;i<7;i++){const t=i%3==2?.75:.26;this.suara({f:640-i*14+40*Math.random(),f2:470-i*10,t,v:v*(1.2-i*.06),d,fm:[850,2500],q:4,gt:6.5,gd:20});this.hingus({f:2300,f2:1500,q:1.6,t:.16,v:v*.5,at:.07,d:d+t});d+=t+.17}}
+  bayi(v=.06){for(let i=0;i<4;i++){const d=i*.95;this.suara({f:390,f2:570,t:.24,v:v*1.6,d,fm:[1150,3000],q:3.4,gt:6,gd:9});this.suara({f:570,f2:400,t:.52,v:v*1.6,d:d+.2,fm:[1050,2800],q:3.4,gt:7,gd:18})}}
+  ketuk3(v=.3){for(const d of[0,.42,.84]){this.hingus({f:620,f2:260,q:2.2,t:.07,v,at:.001,d});this.nada({f:240,f2:150,t:.10,v:v*.55,ty:'triangle',at:.001,d})}}
+  nafas(v=.12){for(let i=0;i<3;i++){this.hingus({f:900,f2:1500,q:1.4,t:.75,v:v*.7,at:.5,d:i*1.9});this.hingus({f:1100,f2:420,q:1.1,t:.95,v,at:.12,d:i*1.9+.85})}}
+  gegar(v=.07){for(const f of[311,330,349,622,659])this.nada({f,f2:f*1.12,t:1.5,v:v*(f>500?.5:1),ty:'sawtooth',at:.25,fm:7,fr:6})}
+  litar(v=.12){for(const d of[0,.16,.55])this.hingus({f:3800,f2:1700,q:1.5,t:.07,v,at:.001,d});this.nada({f:118,f2:46,t:1.1,v:v*.8,ty:'sawtooth',at:.01,d:.6})}
+  jantung(v=.3){this.nada({f:170,f2:80,t:.09,v:v*.5,ty:'triangle',at:.004});this.nada({f:150,f2:70,t:.10,v:v*.4,ty:'triangle',at:.004,d:.24});this.nada({f:62,f2:40,t:.16,v,at:.008});this.nada({f:54,f2:36,t:.2,v:v*.8,d:.24,at:.008})}
   lompatPocong(v=.2){this.hingus({buf:'bb',f:210,f2:70,q:.8,t:.18,v:v*2.2,ty:'lowpass'})}
   jerit(v=.5){for(const k of[1,1.07,1.51])this.suara({f:720*k,f2:1650*k,t:.95,v:v*.8,fm:[1500,2900],q:1.6,gt:23,gd:90});this.hingus({f:2600,f2:900,q:.6,t:.9,v:v*.8});this.nada({f:70,f2:34,t:.8,v:v*.9})}
   kemas(dt,s){if(!this.a)return;this.tq=(this.tq||0)+dt;if(this.tq<.1)return;dt=this.tq;this.tq=0;const S=this.set.bind(this),dl=s.selam?.12:1;S(this.f.frequency,s.selam?520:20000,.12);S(this.m.gain,this.kuat*(document.hidden?0:1),.15);
@@ -59,5 +65,6 @@ export class Bunyi{
     S(this.D.g.gain,(s.seram||0)**2*.085*dl,1.2);const h=s.hutan*(1-s.hujan*.85)*dl*(1-.9*(s.senyap||0)),sg=s.siang;this.riang.forEach((r,i)=>{const v=h*[sg*.075,(1-sg)*.06+sg*.02,(1-sg)*.05][i]*(.6+.4*Math.sin(performance.now()/(4100+i*1700)));S(r.G.gain,v,.9);S(r.lg.gain,v*.8,.9)});
     const E=this.E;if(s.enjin){const f=s.enjin.f;S(E.o.frequency,f,.06);S(E.o2.frequency,f*.5,.06);S(E.f.frequency,180+f*5.5,.08);S(E.g.gain,s.enjin.v*dl,.1)}else S(E.g.gain,0,.15);
     this.tb-=dt;if(this.tb<0){this.tb=1+Math.random()*5;if(h>.15&&!s.selam&&sg>.35)this.burung()}this.tk-=dt;if(this.tk<0){this.tk=.6+Math.random()*2.4;if((sg<.4||s.hujan>.2)&&s.dekatAir>.2&&!s.selam&&!(s.senyap>.4))this.katak()}if(s.api>.1&&Math.random()<dt*7)this.bara(s.api)}
+  tv(s,v){if(s==0)this.suara({f:120+70*Math.random(),f2:105+50*Math.random(),t:.12+.16*Math.random(),v:v*1.6,fm:[500+500*Math.random(),1500+900*Math.random()],q:4,gema:false});else if(s==1)this.hingus({f:900+700*Math.random(),f2:420,q:1.2,t:.22,v:v*1.2,at:.03});else if(s==2)this.hingus({f:1100,f2:800,q:.7,t:.5,v:v*.9,at:.2});else this.hingus({f:4200,q:.4,t:.4,v:v*2.4,at:.02})}
   bara(k){this.hingus({f:1500+2500*Math.random(),q:3,t:.02,v:.10*k,at:.001})}
 }

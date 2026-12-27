@@ -35,8 +35,9 @@ export class Watak{
 export class Pemain{
   constructor(G,glb){this.G=G;this.w=new Watak(glb,G.R.ad);this.p=V();this.v=V();this.yaw=0;this.tanah=true;this.tinggiPinggang=.98;this.renang=false;this.nafas=1;this.langkah=0;this.miring=0}
   tukar(glb){this.w.g.removeFromParent();this.w=new Watak(glb,this.G.R.ad)}
-  letak(x,z,yaw){this.p.set(x,lantaiDi(x,z),z);this.v.set(0,0,0);if(yaw!==undefined)this.yaw=yaw}
-  kemas(dt,inp){const G=this.G,p=this.p,W=this.w;if(G.kend){this.naik(dt);return}
+  letak(x,z,yaw){if(this.rehat){this.rehat=null;this.w.isi.position.set(0,0,0);this.w.g.rotation.set(0,0,0)}this.p.set(x,lantaiDi(x,z),z);this.v.set(0,0,0);if(yaw!==undefined)this.yaw=yaw}
+  kemas(dt,inp){const G=this.G,p=this.p,W=this.w;if(G.kend){this.rehat=null;this.naik(dt);return}
+    if(this.rehat){const h=this.rehat;h.t+=dt;if(h.t>.5&&(Math.hypot(inp.x,inp.y)>.55||inp.lompat))G.rumah.bangun();else{this.rehatKan(dt);return}}
     const fx=Math.sin(G.kamYaw),fz=Math.cos(G.kamYaw);let mx=fx*inp.y-fz*inp.x,mz=fz*inp.y+fx*inp.x;/* kanan = (-cos, sin) */const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
     const h=lantaiDi(p.x,p.z,p.y+.4),wy=ombakDi(p.x,p.z),dalam=wy-h;const pancing=G.pc.s!='simpan';const berat=G.hidup.tenaga<8?.55:1;
     this.renang=dalam>(this.renang?1.18:1.27)&&p.y<wy-.95||this.selam&&dalam>1;
@@ -66,8 +67,14 @@ export class Pemain{
     const lari=s>2.2;if(!this.jl){this.jauh=0;return}if(!(kena&&this.jauh>(lari?.55:.22)||this.jauh>(lari?1.7:1.0)))return;this.jauh=0;const p=this.p,D=this.jD;const j=this.bahan(D);this.bil=(this.bil||0)+1;G.bunyi.langkah(lari?.95:.38+.2*klem(s/1.4),j,(lari?1.05:1)*(this.bil&1?1.03:.97)*(j=='kocak'?1.1-klem(D)*.3:1));if(D>.05)G.percik(p.x,p.z,.12+s*.05);G.K.bising(p.x,p.z,(D>.05?.34:.10)*(lari?1.8:1)*(s>1.5?1:.5))}
   undur(){const d=Math.atan2(this.v.x,this.v.z)-this.yaw;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>1.9}
   putar(t,dt,k){let d=t-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*(1-Math.exp(-dt*k))}
-  halang(){const p=this.p;for(const o of HALANG){const dx=p.x-o.x,dz=p.z-o.z;if(dx*dx+dz*dz>80)continue;let u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;const a=o.hw+.28,b=o.hl+.28;if(Math.abs(u)<a&&Math.abs(v)<b&&p.y<tinggiDi(o.x,o.z)+2.5){if(a-Math.abs(u)<b-Math.abs(v))u=Math.sign(u)*a;else v=Math.sign(v)*b;p.x=o.x+u*o.c+v*o.s;p.z=o.z-u*o.s+v*o.c}}
+  halang(){const p=this.p;for(const o of HALANG){if(o.k)continue;const dx=p.x-o.x,dz=p.z-o.z;if(dx*dx+dz*dz>80)continue;let u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;const a=o.hw+.28,b=o.hl+.28;if(Math.abs(u)<a&&Math.abs(v)<b&&p.y<tinggiDi(o.x,o.z)+(o.tg||2.5)){if(a-Math.abs(u)<b-Math.abs(v))u=Math.sign(u)*a;else v=Math.sign(v)*b;p.x=o.x+u*o.c+v*o.s;p.z=o.z-u*o.s+v*o.c}}
     const D=this.G.rimba.dekat;for(let i=0;i<D.length;i+=4){const dx=p.x-D[i],dz=p.z-D[i+1],r=D[i+2]+.22,q=dx*dx+dz*dz;if(q<r*r&&q>1e-6){const l=Math.sqrt(q);p.x+=dx/l*(r-l);p.z+=dz/l*(r-l)}}p.x=klem(p.x,-3020,3020);p.z=klem(p.z,-3020,3020)}
+  // duduk atau baring: pinggul diletakkan tepat pada tempat duduk, tangan di atas peha
+  rehatKan(dt){const h=this.rehat,W=this.w,g=W.g,G=this.G,S=W.isi.position,br=h.s.j=='katil',fp=G.mod=='fp';this.p.set(h.x,h.lt,h.z);this.yaw=h.yaw;this.v.set(0,0,0);this.jl=0;this.renang=this.selam=false;this.tanah=true;this.miring=0;W.main(br?'diri':'duduk',.25,br?.35:1);g.visible=true;if(W.topi)W.topi.visible=!br;if(W.tl.Head)W.tl.Head.scale.setScalar(fp?.001:1);
+    const cy=Math.cos(h.yaw),sy=Math.sin(h.yaw);S.set(0,0,0);if(br){g.position.set(h.x,h.y+.13,h.z);g.rotation.set(-Math.PI/2,h.yaw,0,'YXZ')}else{g.position.set(h.x,h.lt,h.z);g.rotation.set(0,h.yaw,0,'YXZ')}
+    W.kira(dt);g.updateMatrixWorld(true);if(br)return;const P=W.tl.Pelvis||W.tl.L_Thigh;P.getWorldPosition(a);const dx=h.x-a.x,dz=h.z-a.z;S.set(dx*cy-dz*sy,h.y+.10-a.y,dx*sy+dz*cy);g.updateMatrixWorld(true);
+    for(const[s,m]of[['R',-1],['L',1]]){W.tl[s+'_Calf'].getWorldPosition(b_);const kx=b_.x,ky=b_.y,kz=b_.z;b_.set(kx-sy*.14,ky+.09,kz-cy*.14);W.ik(s,b_,p_.set(cy*m*.8,-.5,-sy*m*.8))}
+    for(const[s,m]of[['R',-1],['L',1]]){b_.set(h.x+cy*m*.13+sy*.50,h.lt+.09,h.z-sy*m*.13+cy*.50);W.ikKaki(s,b_,p_.set(sy,.6,cy))}}
   naik(dt){const k=this.G.kend,W=this.w;this.p.copy(k.dudukan(a));this.yaw=k.yaw+(this.G.pc.s!='simpan'&&k.bot?this.pusingBot(dt):0);this.renang=this.selam=false;this.miring=0;this.duduk=!(k.berdiri&&this.G.pc.s!='simpan');W.main(this.duduk?'duduk':'diri',.3);this.pasang(dt)}
   pusingBot(dt){const G=this.G;let t=G.kamYaw;if(G.pc.s=='lawan'||G.pc.s=='air')t=Math.atan2(G.pc.p.x-this.p.x,G.pc.p.z-this.p.z);let d=t-G.kend.yaw-(this.yb||0);d=Math.atan2(Math.sin(d),Math.cos(d));return this.yb=(this.yb||0)+d*(1-Math.exp(-dt*6))}
   pasang(dt){const G=this.G,W=this.w,g=W.g,k=G.kend;g.position.copy(this.p);g.rotation.set(0,this.yaw,0,'YXZ');let y0=0;if(k&&this.duduk){y0=k.yDuduk;g.quaternion.copy(k.g.quaternion);if(k.bot&&this.yb&&G.pc.s!='simpan')g.quaternion.multiply(q1.setFromAxisAngle(a.set(0,1,0),this.yb))}W.isi.position.y=y0;if(this.miring>.01){g.rotation.x=this.miring;/* berpusing pada kepala: kepala kekal di atas air walaupun badan condong */g.position.y+=1.50*(1-Math.cos(this.miring));g.position.x-=Math.sin(this.yaw)*.8*Math.sin(this.miring);g.position.z-=Math.cos(this.yaw)*.8*Math.sin(this.miring)}
