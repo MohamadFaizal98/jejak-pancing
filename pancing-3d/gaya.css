@@ -82,3 +82,8 @@ kbd{font:600 13px/1 Barlow,sans-serif;padding:3px 5px;border-radius:4px;backgrou
 .papar #pesan{width:calc(100vw - 24px)}#tangkap{left:12px;right:12px;width:auto}.dp{grid-template-columns:1fr}.pt{position:relative}#kandung{padding:14px 14px 20px}.br{gap:10px}}
 @media (prefers-reduced-motion:reduce){#bUtama.sambar{animation:none}#muat,#tirai{transition:none}}
 [hidden]{display:none!important}
+
+/* tetapan */
+.pilih{margin:0 0 14px;display:grid;gap:6px}.pilih .pl{margin:0}#kandung .pilih p{margin:0}.gel output{min-width:52px}.gel{color:inherit}
+.muatS{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;color:var(--redup);margin:0 0 6px}.muatS.perlu{color:var(--dakwat);font-weight:600;padding:10px 12px;border-radius:9px;background:var(--kertas2)}
+.intai #tabir{background:none}.intai .kad{background:none;box-shadow:none}.intai .kad *{visibility:hidden}.intai #kandung .aktif,.intai #kandung .aktif *{visibility:visible}.intai .aktif{background:var(--kertas);border-radius:10px;padding:2px 12px;margin:0 -12px}

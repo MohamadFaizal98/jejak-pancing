@@ -62,8 +62,9 @@ export const PANDANG={x:0,z:0,fx:0,fz:1,s:1,c:0,semua:true,kemas(k){const e=k.ma
   // r: jejari benda + jidar
   luar(x,z,r){if(this.semua)return false;const a=x-this.x,b=z-this.z;return Math.abs(a*this.fz-b*this.fx)*this.c-(a*this.fx+b*this.fz)*this.s>r}};
 export class Rupa{
-  constructor(kanvas,mutu){
-    this.q={...MUTU[mutu]};this.mutu=mutu;const r=this.r=new T.WebGLRenderer({canvas:kanvas,antialias:false,powerPreference:this.q.semu?'default':'high-performance'});
+  constructor(kanvas,mutu,t={}){
+    const q0=this.q={...MUTU[mutu]};this.mutu=mutu;const N=(x,a,b,d)=>Number.isFinite(x)?klem(x,a,b):d,tb=[0,1,2].includes(t.tumbuh)?t.tumbuh:1,jp=[0,1,2].includes(t.jauh)?t.jauh:1;this.asas={mutu,tumbuh:tb,jauh:jp};/* pilihan yang hanya berkuat kuasa semasa memuat */
+    q0.semak=q0.semak*[.35,1,1.7][tb];q0.jRumput*=[1.35,1,.84][tb];q0.jauh=q0.jauh*[.7,1,1.4][jp]|0;q0.dekat*=[.85,1,1.25][jp];this.N=N;this.res=N(t.res,.5,2,1);const r=this.r=new T.WebGLRenderer({canvas:kanvas,antialias:false,powerPreference:this.q.semu?'default':'high-performance'});
     r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.autoClear=false;r.info.autoReset=false;
     this.ad=new T.Scene();this.ad2=new T.Scene();this.ad.matrixWorldAutoUpdate=this.ad2.matrixWorldAutoUpdate=false;/* dikemas sekali sahaja setiap bingkai dalam lukis() */ // ad: legap. ad2: air, zarah, tali
     this.kam=new T.PerspectiveCamera(62,1,.12,9000);this.kamP=new T.PerspectiveCamera();this.kamP.layers.set(0);this.kam.layers.enable(1);// lapis 1 = tidak dipantulkan
@@ -107,7 +108,7 @@ void main(){vec4 w=texture2D(tW,vU);float z=texture2D(tD,vU).r;vec3 p=dunia(vU,z
 }`,{...U,tW:{value:null},tD:{value:null},uVPi:{value:new T.Matrix4()},uMata:{value:new T.Vector3()},uPantul:{value:0},uPx:{value:new T.Vector2()}},{depthTest:true,depthWrite:true,depthFunc:T.AlwaysDepth,defines:{AO:q.ao,CAHAYA:q.cahaya,AWAN:q.awan,TULISZ:1}});
     this.mTur=sm(`varying vec2 vU;uniform sampler2D tW;uniform vec2 uPx;uniform float uAmb1;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i&1,i>>1)*2.-1.;c+=min(texture2D(tW,vU+o*uPx).rgb,vec3(24.));}c*=.25;if(uAmb1>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(uAmb1,uAmb1*2.6,l);}gl_FragColor=vec4(c,1.);}`,{tW:{value:null},uPx:{value:new T.Vector2()},uAmb1:{value:0}});
     this.mNaik=sm(`varying vec2 vU;uniform sampler2D tW;uniform vec2 uPx;void main(){vec3 c=texture2D(tW,vU).rgb*2.;for(int i=0;i<4;i++){vec2 o=vec2(i&1,i>>1)*2.-1.;c+=texture2D(tW,vU+o*uPx).rgb;}gl_FragColor=vec4(c/6.,1.);}`,{tW:{value:null},uPx:{value:new T.Vector2()}},{blending:T.AdditiveBlending,transparent:true});
-    this.mAkhir=sm(/*glsl*/`varying vec2 vU;uniform sampler2D tW,tB,uHing;uniform float uDed,uT,uSelam,uMalam,uLuka,uHujan,uSonar,uSeram;uniform vec2 uPx;
+    this.mAkhir=sm(/*glsl*/`varying vec2 vU;uniform sampler2D tW,tB,uHing;uniform float uDed,uT,uSelam,uMalam,uLuka,uHujan,uSonar,uSeram,uWarna,uCerah;uniform vec2 uPx;
 vec3 aces(vec3 x){const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=A*x;vec3 a=x*(x+.0245786)-.000090537,b=x*(.983729*x+.4329510)+.238081;return clamp(B*(a/b),0.,1.);}
 void main(){vec2 u=vU;if(uSelam>.5)u+=(texture2D(uHing,vU*.7+uT*.02).ra-.5)*.006;
  if(uHujan>.3&&uSelam<.5){vec2 g=vU*vec2(uPx.x/uPx.y,1.)*7.;vec4 n=texture2D(uHing,floor(g+vec2(0.,uT*.0))*.137);vec2 f=fract(g)-.5-(n.xy-.5)*.6;float l=length(f*vec2(1.,.8));float hd=fract(n.b+uT*.13);u-=f*smoothstep(.09*n.a,.0,l)*step(.72,n.r)*(1.-hd)*uHujan*.9;}
@@ -115,10 +116,10 @@ void main(){vec2 u=vU;if(uSelam>.5)u+=(texture2D(uHing,vU*.7+uT*.02).ra-.5)*.006
  #ifdef TAJAM
  vec3 s=texture2D(tW,u+vec2(1.,0.)/uPx).rgb+texture2D(tW,u-vec2(1.,0.)/uPx).rgb+texture2D(tW,u+vec2(0.,1.)/uPx).rgb+texture2D(tW,u-vec2(0.,1.)/uPx).rgb;c=max(c+(c-s*.25)*.28,c*.5);
  #endif
- c+=texture2D(tB,u).rgb*.085;c*=uDed;c=aces(c*1.18);
- float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10-uMalam*.35);c=mix(c,c*vec3(.86,.97,1.16),uMalam*.6);
+ c+=texture2D(tB,u).rgb*.085;c*=uDed*uCerah;c=aces(c*1.18);
+ float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,(1.10-uMalam*.35)*uWarna),0.);c=mix(c,c*vec3(.86,.97,1.16),uMalam*.6);
  vec2 q=vU-.5;c*=1.-dot(q,q)*(.55+uSeram*1.35);c=mix(c,vec3(l)*vec3(.80,.95,1.02),uSeram*.45);c=mix(c,vec3(.45,.02,.01)*l,uLuka*dot(q,q)*2.);
- c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}`,{...U,tW:{value:null},tB:{value:null},uDed:{value:.8},uLuka:{value:0},uSeram:{value:0},uPx:{value:new T.Vector2()}},{defines:q.ao?{TAJAM:1}:{}})}
+ c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}`,{...U,tW:{value:null},tB:{value:null},uDed:{value:.8},uLuka:{value:0},uSeram:{value:0},uWarna:{value:1},uCerah:{value:1},uPx:{value:new T.Vector2()}},{defines:q.ao?{TAJAM:1}:{}})}
   air(){ // permukaan air: jejaring kutub berpusat kamera
     const S=this.q.ringan?112:160,R=this.q.ringan?60:130,p=[0,0,0],ix=[];for(let i=0;i<R;i++){const r=.6*Math.pow(9500/.6,i/(R-1));for(let k=0;k<S;k++){const a=k/S*6.28318+(i&1)*3.14159/S;p.push(Math.cos(a)*r,0,Math.sin(a)*r)}}
     for(let k=0;k<S;k++)ix.push(0,1+(k+1)%S,1+k);for(let i=0;i<R-1;i++)for(let k=0;k<S;k++){const a=1+i*S+k,b=1+i*S+(k+1)%S,c=a+S,d=b+S;ix.push(a,b,c,b,d,c)}
@@ -173,12 +174,17 @@ void main(){vec3 V=uKam-vW;float t=length(V);V/=t;vec2 u=gl_FragCoord.xy/uPx;
  gl_FragColor=vec4(c,alfa);}`});
     this.airM=new T.Mesh(g,this.mAir);this.airM.frustumCulled=false;this.airM.renderOrder=-10;this.ad2.add(this.airM)}
   rt(w,h,o={}){return new T.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,...o})}
-  saiz(){const W=innerWidth,Hh=innerHeight,had=this.mutu=='ultra'?2:this.mutu=='tinggi'?1.5:this.mutu=='telefon'?1:this.mutu=='sederhana'?1.35:1.25,s=Math.min(devicePixelRatio||1,had)*this.q.skala*(this.dyn||1);this.r.setPixelRatio(1);this.r.setSize(W*s|0,Hh*s|0,false);
+  saiz(){const W=innerWidth,Hh=innerHeight,had=this.mutu=='ultra'?2:this.mutu=='tinggi'?1.5:this.mutu=='telefon'?1:this.mutu=='sederhana'?1.35:1.25,s=Math.min(devicePixelRatio||1,had)*this.q.skala*(this.dyn||1)*(this.res||1);this.r.setPixelRatio(1);this.r.setSize(W*s|0,Hh*s|0,false);
     const w=this.w=W*s|0,h=this.h=Hh*s|0;for(const k of['A','B','P','P2',...'01234'].map(k=>'t'+k))this[k]?.dispose();
     const dt=(a,b)=>{const d=new T.DepthTexture(a,b,T.UnsignedIntType);d.minFilter=d.magFilter=T.NearestFilter;return d};
     this.tA=this.rt(w,h,{depthBuffer:true,depthTexture:dt(w,h),samples:this.q.msaa});this.tB=this.rt(w,h,{depthBuffer:true});const pw=Math.max(2,w*this.q.pantul|0),ph=Math.max(2,h*this.q.pantul|0);
     this.tP=this.rt(pw,ph,{depthBuffer:true,depthTexture:dt(pw,ph)});this.tP2=this.rt(pw,ph);for(let i=0;i<5;i++)this['t'+i]=this.rt(w>>i+1,h>>i+1);
     this.kam.aspect=W/Hh;this.kam.updateProjectionMatrix();this.mAkhir.uniforms.uPx.value.set(w,h);this.mAir.uniforms.uPx.value.set(w,h)}
+  // tetapan yang berkuat kuasa serta-merta
+  atur(t){const N=this.N;this.mAkhir.uniforms.uCerah.value=N(t.cerah,.5,2,1);this.mAkhir.uniforms.uWarna.value=N(t.warna,0,2,1);this.dFov=N(t.fov,45,90,62)-62;
+    const tj=t.tajam??this.q.ao>0,d=this.mAkhir.defines;if(tj!=!!d.TAJAM){if(tj)d.TAJAM=1;else delete d.TAJAM;this.mAkhir.needsUpdate=true}
+    const n=[0,1,2].includes(t.bayang)?t.bayang:1,s=this.suria.shadow,u=Math.min(4096,MUTU[this.mutu].bayang*(n==2?2:1));this.adaBayang=n>0;s.intensity=n?1:0;if(s.mapSize.x!=u){s.mapSize.set(u,u);this.q.bayang=u;s.map?.dispose();s.map=null}this.bil=0;
+    const r=N(t.res,.5,2,1);if(r!=this.res){this.res=r;return true}}
   kuad(m,rt){this.qm.material=m;this.r.setRenderTarget(rt);this.r.render(this.qs,this.qk)}
   envKemas(){const o=this.env;this.env=this.pm.fromScene(this.sEnv,0,.1,100);this.ad.environment=this.env.texture;this.ad2.environment=this.env.texture;o?.dispose()}
   // sediakan semua pelorek semasa memuat supaya tiada hentakan kali pertama sesuatu muncul
@@ -187,7 +193,7 @@ void main(){vec3 V=uKam-vW;float t=length(V);V/=t;vec2 u=gl_FragCoord.xy/uPx;
   lukis(fokus){const r=this.r,k=this.kam,q=this.q;r.info.reset();k.updateMatrixWorld();this.ad.updateMatrixWorld();this.ad2.updateMatrixWorld();U.uKam.value.copy(k.position);
     const selam=U.uSelam.value>.5;
     // bayang mengikut fokus, dilekat pada grid teksel
-    this.bil=(this.bil||0)+1;const kB=this.bil%(q.sB*(this.jimat>1?2:1))==0||this.bil<4,kP=this.bil%q.sP==(q.sP>1?1:0)||!this.adaPantul;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;
+    this.bil=(this.bil||0)+1;const kB=this.adaBayang!==false&&this.bil%(q.sB*(this.jimat>1?2:1))==0||this.bil<4,kP=this.bil%q.sP==(q.sP>1?1:0)||!this.adaPantul;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;
     const s=this.suria,e=q.jBayang,tx=2*e/q.bayang;const L=U.uSuria.value,f=this._f||(this._f=new T.Vector3()),hd=this._h||(this._h=new T.Vector3());k.getWorldDirection(hd);f.copy(fokus).addScaledVector(hd,e*.55);
     if(kB){s.target.position.copy(f);s.position.copy(f).addScaledVector(L,220);s.updateMatrixWorld();s.target.updateMatrixWorld();s.shadow.camera.position.setFromMatrixPosition(s.matrixWorld);
     const lm=this._lm||(this._lm=new T.Matrix4());lm.lookAt(s.position,f,k.up);const inv=this._li||(this._li=new T.Matrix4());inv.copy(lm).invert();f.applyMatrix4(inv);f.x=Math.round(f.x/tx)*tx;f.y=Math.round(f.y/tx)*tx;f.applyMatrix4(lm);s.target.position.copy(f);s.position.copy(f).addScaledVector(L,220);s.updateMatrixWorld();s.target.updateMatrixWorld()}
