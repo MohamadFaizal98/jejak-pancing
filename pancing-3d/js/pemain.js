@@ -33,8 +33,8 @@ export class Watak{
   genggam(s,v=1){for(let k=1;k<5;k++)for(const n of['','1','2']){const o=this.tl[`${s}_Finger${k}${n}`];if(o){o.quaternion.multiply(q1.setFromAxisAngle(f.set(0,0,1),(n==''?.75:.95)*v))}}}
 }
 export class Pemain{
-  constructor(G,glb){this.G=G;this.w=new Watak(glb,G.R.ad);this.p=V();this.v=V();this.yaw=0;this.tanah=true;this.tinggiPinggang=.98;this.renang=false;this.nafas=1;this.langkah=0;this.miring=0}
-  tukar(glb){this.w.g.removeFromParent();this.w=new Watak(glb,this.G.R.ad)}
+  constructor(G,glb){this.G=G;this.w=new Watak(glb,G.R.ad,G.tetap.watak!=3);this.p=V();this.v=V();this.yaw=0;this.tanah=true;this.tinggiPinggang=.98;this.renang=false;this.nafas=1;this.langkah=0;this.miring=0}
+  tukar(glb,k){this.w.g.removeFromParent();/* watak bertudung tidak memakai topi */this.w=new Watak(glb,this.G.R.ad,k!=3)}
   letak(x,z,yaw){if(this.rehat){this.rehat=null;this.w.isi.position.set(0,0,0);this.w.g.rotation.set(0,0,0)}this.p.set(x,lantaiDi(x,z),z);this.v.set(0,0,0);if(yaw!==undefined)this.yaw=yaw}
   kemas(dt,inp){const G=this.G,p=this.p,W=this.w;if(G.kend){this.rehat=null;this.naik(dt);return}
     if(this.rehat){const h=this.rehat;h.t+=dt;if(h.t>.5&&(Math.hypot(inp.x,inp.y)>.55||inp.lompat))G.rumah.bangun();else{this.rehatKan(dt);return}}

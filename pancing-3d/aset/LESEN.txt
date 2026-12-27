@@ -2,7 +2,7 @@ ASET PIHAK KETIGA
 
 Poly Haven (polyhaven.com), CC0: tumbuhan, batu, kayu, peti, jerikan dan tekstur permukaan.
 Khronos glTF Sample Assets, BarramundiFish, CC0: barra.glb.
-Microsoft Rocketbox, lesen MIT: watak1.glb dan watak2.glb. Teks lesen di bawah.
+Microsoft Rocketbox, lesen MIT: watak1.glb, watak2.glb dan watak3.glb (Female_Adult_06, warna diubah serta ditambah cermin mata, tali pinggang dan beg). Teks lesen di bawah.
 
 ----------------------------------------------------------------
 MIT License
