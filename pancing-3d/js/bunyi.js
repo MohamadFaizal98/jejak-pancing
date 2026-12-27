@@ -2,7 +2,7 @@
 import {klem} from './dunia.js';
 export class Bunyi{
   constructor(){this.a=null;this.kuat=.8;this.tb=0;this.tk=0}
-  hidup(){if(this.a){this.a.resume?.();return}try{const A=this.a=new (window.AudioContext||window.webkitAudioContext)();const m=this.m=A.createGain();m.gain.value=this.kuat;const f=this.f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=20000;const c=A.createDynamicsCompressor();m.connect(f).connect(c).connect(A.destination);
+  hidup(){if(this.a){if(this.a.state!='running')this.a.resume?.();this.sentuh?.();return}try{const A=this.a=new (window.AudioContext||window.webkitAudioContext)();const m=this.m=A.createGain();m.gain.value=this.kuat;const f=this.f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=20000;const c=A.createDynamicsCompressor();m.connect(f).connect(c).connect(A.destination);
       const n=A.sampleRate*3,b=this.nb=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const br=this.bb=A.createBuffer(1,n,A.sampleRate),e=br.getChannelData(0);for(let i=0;i<n;i++){p=(p+.02*d[i])/1.02;e[i]=p*3.5}
       const g=(buf,ty,fr,q)=>{const s=A.createBufferSource();s.buffer=buf;s.loop=true;const F=A.createBiquadFilter();F.type=ty;F.frequency.value=fr;F.Q.value=q;const G=A.createGain();G.gain.value=0;s.connect(F).connect(G).connect(m);s.start(0,Math.random()*2);return{F,G}};
       this.angin=g(br,'lowpass',420,.4);this.airL=g(b,'bandpass',620,.6);this.hujanA=g(b,'highpass',1900,.2);this.hujanB=g(br,'lowpass',900,.2);this.ombak=g(br,'lowpass',700,.3);this.apiG=g(br,'bandpass',340,.5);this.selamG=g(br,'lowpass',160,.8);
