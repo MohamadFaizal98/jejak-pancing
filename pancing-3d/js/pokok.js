@@ -108,6 +108,7 @@ export class Rimba{
   susunDekat(p){const R=this.Rn,C=this.J.map(()=>0),M=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),v=new T.Vector3(),s=new T.Vector3();this.dekat.length=0;
     const i0=Math.floor((p.x-R)/128),i1=Math.floor((p.x+R)/128),j0=Math.floor((p.z-R)/128),j1=Math.floor((p.z+R)/128);
     for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=this.ambilSel(i,j);for(let k=0;k<c.length;k+=6){const d=(c[k]-p.x)**2+(c[k+2]-p.z)**2;if(d>=R*R)continue;const t=c[k+4],J=this.J[t];if(C[t]>=J.maks)continue;q.setFromAxisAngle(Y,c[k+5]*6.283);v.set(c[k],c[k+1],c[k+2]);s.setScalar(c[k+3]);M.compose(v,q,s);M.toArray(J.tp.M,C[t]*16);C[t]++;if(d<900)this.dekat.push(c[k],c[k+2],(t==0?.95:t==1?.45:t==3||t==7?.25:t==4?.35:t==2?.28:.6)*c[k+3],t)}}
+    for(const q of this.tiang||[])if((q[0]-p.x)**2+(q[1]-p.z)**2<900)this.dekat.push(q[0],q[1],.09,9);
     this.J.forEach((J,t)=>{J.tp.n=C[t];J.tp.perlu=true})}
   tapis(){for(const J of this.J)J.tp.kemas()}
   susunJauh(p,had){const R=this.Rj,ci=Math.floor(p.x/128),cj=Math.floor(p.z/128),n=Math.ceil(R/128);let c=0;const A=this.aI.array,K=this.aK.array;this.baru=0;this.tunggu=false;

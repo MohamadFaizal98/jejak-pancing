@@ -28,6 +28,8 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 | Kamera orang pertama atau ketiga | V | Ikon kamera |
 | Tindakan berdekatan | E, Z, X | Butang di skrin |
 | Bot jeti (percuma, satu di setiap lokasi) | E untuk naik, kemudian Bawa ke tengah | Butang di skrin |
+| Kedai runcit (kit rawatan, makanan, satu di setiap lokasi) | E di hadapan kedai | Butang di skrin |
+| Radar ikan | Ikon radar | Ikon radar di atas, muncul di tepi air |
 | Menyelam | C | Selam (tahan) |
 | Beg, teknik, peta, misi | I, T, M, J | Ikon atas |
 
@@ -43,6 +45,6 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 | `js/main.js`, `ui.js`, `data.js`, `ramai.js` | Gelung utama, menu, misi, ekonomi dan bermain bersama |
 | `alat/` | Skrip penyediaan model dan tekstur |
 
-Pada telefon, mutu grafik asal ialah Telefon (paling ringan). Butang anak panah boleh dipilih menggantikan kayu ria dalam Tetapan. Mod seram boleh ditukar kepada Ringan atau Mati dalam Tetapan.
+Pada telefon, mutu grafik asal ialah Telefon (paling ringan). Butang anak panah boleh dipilih menggantikan kayu ria dalam Tetapan. Lampu jalan rapat berhampiran kampung dan jarang di dalam hutan, jadi masih ada kawasan gelap. Mod seram boleh ditukar kepada Ringan atau Mati dalam Tetapan.
 
 Peta ialah versi padat bagi lokasi sebenar, bukan salinan ukuran sebenar. Kredit aset berada dalam `aset/LESEN.txt`.
