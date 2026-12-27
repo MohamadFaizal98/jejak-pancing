@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {pemuat} from './pokok.js';
-import {tinggiDi,lantaiDi,klem,campur,licin,topengDi} from './dunia.js';
+import {tinggiDi,lantaiDi,klem,campur,licin,topengDi,jalanDi,LOKASI,lokasiDekat} from './dunia.js';
 import {U,ombakDi} from './rupa.js';
 import {HALANG,Himpun,silinder} from './binaan.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),c=V(),d=V(),e=V(),f=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion();
@@ -46,18 +46,24 @@ export class Pemain{
       else{p.y+=(wy-1.27-p.y)*Math.min(1,dt*6);this.v.y=0}
       p.y=Math.max(p.y,h-.02);
       this.v.x+=(mx*sp-this.v.x)*Math.min(1,dt*2.4);this.v.z+=(mz*sp-this.v.z)*Math.min(1,dt*2.4);p.x+=this.v.x*dt;p.z+=this.v.z*dt;const s=Math.hypot(this.v.x,this.v.z);if(s>.12){this.putar(Math.atan2(this.v.x,this.v.z),dt,4)}
-      const mr=klem(s*1.1+(this.selam?.8:0),0,1.17);this.miring+=(mr-this.miring)*Math.min(1,dt*2.5);W.main(s>.2?'lari':'diri',.4,s>.2?.42:.8);this.fr=(this.fr||0)+dt*(1.6+s*2.4);this.tanah=true;if(s>.4&&Math.random()<dt*2.4&&!this.selam){G.percik(p.x,p.z,.25);G.bunyi.percik(.10)}G.hidup.basah=1;if(this.pegangJ=pancing)G.pc.pegang(false)}
+      const mr=klem(s*1.1+(this.selam?.8:0),0,1.17);this.miring+=(mr-this.miring)*Math.min(1,dt*2.5);W.main(s>.2?'lari':'diri',.4,s>.2?.42:.8);this.fr=(this.fr||0)+dt*(1.6+s*2.4);this.tanah=true;if(s>.4&&Math.random()<dt*2.4&&!this.selam){G.percik(p.x,p.z,.25);if(!G.bunyi.bank)G.bunyi.percik(.10)}G.hidup.basah=1;if(this.pegangJ=pancing)G.pc.pegang(false)}
     else{this.selam=false;this.miring+=(0-this.miring)*Math.min(1,dt*6);const lari=inp.lari&&!pancing&&G.hidup.tenaga>4&&dalam<.5;const sp=(lari?3.1:pancing?1.0:1.4)*berat*(dalam>.25?1-klem(dalam/1.6)*.62:1);
       this.v.x+=(mx*sp-this.v.x)*Math.min(1,dt*(this.tanah?9:1.5));this.v.z+=(mz*sp-this.v.z)*Math.min(1,dt*(this.tanah?9:1.5));
       // cerun curam
       const nx=p.x+this.v.x*dt,nz=p.z+this.v.z*dt,hn=lantaiDi(nx,nz,p.y+.4);const s0=Math.hypot(this.v.x,this.v.z);const cr=s0>.01?(hn-h)/(s0*dt):0;if(this.tanah&&cr>1.35&&hn>p.y+.02){/* terlalu curam: gelongsor di sepanjang cerun, jangan tersekat */const e=.5,gx=lantaiDi(p.x+e,p.z,p.y+.6)-lantaiDi(p.x-e,p.z,p.y+.6),gz=lantaiDi(p.x,p.z+e,p.y+.6)-lantaiDi(p.x,p.z-e,p.y+.6),g2=gx*gx+gz*gz||1,q=Math.max(0,this.v.x*gx+this.v.z*gz)/g2;p.x+=(this.v.x-gx*q*.88)*dt;p.z+=(this.v.z-gz*q*.88)*dt}else{p.x=nx;p.z=nz}
       if(inp.lompat&&this.tanah&&!pancing&&dalam<.6&&!this.lj){this.v.y=4.3;this.tanah=false;G.hidup.tenaga-=.4}this.lj=inp.lompat;
-      const hh=lantaiDi(p.x,p.z,p.y+.4);if(this.tanah){if(hh<p.y-.55){this.tanah=false;this.v.y=0}else p.y+=(hh-p.y)*Math.min(1,dt*16)}else{this.v.y-=9.81*dt;p.y+=this.v.y*dt;if(p.y<=hh){if(this.v.y<-9)G.hidup.cedera(klem((-this.v.y-9)*7,0,60),'Anda jatuh dari tempat tinggi.');p.y=hh;this.tanah=true;this.v.y=0;G.bunyi.langkah(.5,dalam>.05)}}
+      const hh=lantaiDi(p.x,p.z,p.y+.4);if(this.tanah){if(hh<p.y-.55){this.tanah=false;this.v.y=0}else p.y+=(hh-p.y)*Math.min(1,dt*16)}else{this.v.y-=9.81*dt;p.y+=this.v.y*dt;if(p.y<=hh){if(this.v.y<-9)G.hidup.cedera(klem((-this.v.y-9)*7,0,60),'Anda jatuh dari tempat tinggi.');p.y=hh;this.tanah=true;this.v.y=0;const j=this.bahan(dalam);G.bunyi.langkah(1.05,j,.9);G.bunyi.main(j,.7,{d:.05});this.jl=0}}
       const s=Math.hypot(this.v.x,this.v.z);if(pancing&&(G.mod=='fp'||G.pc.s!='siap'||s<.2)){let t=G.kamYaw;if(G.pc.s=='lawan')t=Math.atan2(G.pc.p.x-p.x,G.pc.p.z-p.z);this.putar(t,dt,8)}else if(G.mod=='fp')this.putar(G.kamYaw,dt,14);else if(s>.15)this.putar(Math.atan2(this.v.x,this.v.z),dt,9);
       if(!this.tanah)W.main('lari',.15,.3);else if(this.cangkung>0){this.cangkung-=dt;W.main('cangkung',.25)}else if(s>2.2)W.main('lari',.2,Math.max(.6,s/3.06));else if(s>.18)W.main('jalan',.22,s/1.42*(this.undur()?-1:1));else W.main('diri',.3);
-      this.langkah+=s*dt;if(this.langkah>(s>2.2?1.25:.74)&&this.tanah){this.langkah=0;G.bunyi.langkah(s>2.2?.42:.2,dalam>.04,topengDi(p.x,p.z,1)>.3);if(dalam>.05){G.percik(p.x,p.z,.12+s*.05)}G.K.bising(p.x,p.z,(dalam>.05?.34:.10)*(s>2.2?1.8:1)*(s>1.5?1:.5))}
+      this.jl=this.tanah&&s>.18?1:0;this.jS=s;this.jD=dalam;
       if(dalam>.7)G.hidup.basah=Math.max(G.hidup.basah,klem(dalam))}
-    this.halang();this.pasang(dt)}
+    if(this.renang){this.jl=0;const s=Math.hypot(this.v.x,this.v.z);if(s>.35&&(this.kuak=(this.kuak||0)-dt*(.55+s*.35))<0){this.kuak=1;if(!this.selam)G.bunyi.main('renang',.35+s*.22)}}
+    this.halang();this.pasang(dt);this.tapak()}
+  // permukaan di bawah kaki
+  bahan(dalam){const p=this.p;if(dalam>.04)return'kocak';if(jalanDi(p.x,p.z)?.d<3.5)return'jalan';if(lantaiDi(p.x,p.z,p.y+.4)-tinggiDi(p.x,p.z)>.09){const l=LOKASI[lokasiDekat(p.x,p.z).id];return[l.penjual,l.penjual3].some(q=>q&&Math.hypot(p.x-q.p[0],p.z-q.p[1])<5.5)?'jalan':'papan'}const m=k=>topengDi(p.x,p.z,k);return m(0)>.42?'tanah':m(3)>.55?'jalan':m(2)>.45?'pasir':m(1)>.35?'daun':'rumput'}
+  // langkah berbunyi tepat apabila tapak kaki animasi menyentuh tanah (fasa klip: jalan .25 dan .75, lari .30 dan .80)
+  tapak(){const G=this.G,s=this.jS||0,W=this.w,k=W.kini;this.jauh=(this.jauh||0)+(this.jl?s*G.dtL:0);let kena=0;if(k&&(k==W.ak.jalan||k==W.ak.lari)){const f=k.time/k.getClip().duration,f0=this.fk0??f,o=k==W.ak.lari?.30:.25,n=q=>Math.floor((q-o)*2);let d=f-f0;d-=Math.round(d);if(Math.abs(d)<.3&&n(f0+d)!=n(f0))kena=1;this.fk0=f}else this.fk0=undefined
+    const lari=s>2.2;if(!this.jl){this.jauh=0;return}if(!(kena&&this.jauh>(lari?.55:.22)||this.jauh>(lari?1.7:1.0)))return;this.jauh=0;const p=this.p,D=this.jD;const j=this.bahan(D);this.bil=(this.bil||0)+1;G.bunyi.langkah(lari?.95:.38+.2*klem(s/1.4),j,(lari?1.05:1)*(this.bil&1?1.03:.97)*(j=='kocak'?1.1-klem(D)*.3:1));if(D>.05)G.percik(p.x,p.z,.12+s*.05);G.K.bising(p.x,p.z,(D>.05?.34:.10)*(lari?1.8:1)*(s>1.5?1:.5))}
   undur(){const d=Math.atan2(this.v.x,this.v.z)-this.yaw;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>1.9}
   putar(t,dt,k){let d=t-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*(1-Math.exp(-dt*k))}
   halang(){const p=this.p;for(const o of HALANG){const dx=p.x-o.x,dz=p.z-o.z;if(dx*dx+dz*dz>80)continue;let u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;const a=o.hw+.28,b=o.hl+.28;if(Math.abs(u)<a&&Math.abs(v)<b&&p.y<tinggiDi(o.x,o.z)+2.5){if(a-Math.abs(u)<b-Math.abs(v))u=Math.sign(u)*a;else v=Math.sign(v)*b;p.x=o.x+u*o.c+v*o.s;p.z=o.z-u*o.s+v*o.c}}

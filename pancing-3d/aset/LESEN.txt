@@ -27,5 +27,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Radio kereta (aset/radio/*.mp3): lagu asli, digubah dan dirakam dengan alat/lagu.py.
-Bunyi alat muzik: FluidR3 GM oleh Frank Wen, lesen MIT.
+Bunyi langkah, air dan memancing (aset/bunyi/): diolah dengan alat/bunyi.py daripada rakaman CC0 oleh Kenney (kenney.nl)
+dan pengarang OpenGameArt, melalui pakej npm game-sound-effects 0.2.6.
