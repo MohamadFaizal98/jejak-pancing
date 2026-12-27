@@ -43,6 +43,7 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 | `js/hidup.js`, `pemain.js`, `kenderaan.js` | Kemandirian, watak dan kenderaan |
 | `js/pandu.js`, `hantu.js` | Pandu sendiri mengikut jalan, dan suasana seram waktu malam |
 | `js/rumah.js`, `radio.js` | Rumah yang boleh dimasuki, dan radio kereta dengan siaran langsung penyiar Malaysia |
+| `js/kira.js` | Kiraan pemain tanpa nama (GoatCounter), hanya di laman web |
 | `js/main.js`, `ui.js`, `data.js`, `ramai.js` | Gelung utama, menu, misi, ekonomi dan bermain bersama |
 | `aset/bunyi/` | Bunyi langkah ikut permukaan, lontaran, sambaran, gulungan dan drag |
 | `alat/` | Skrip penyediaan model dan tekstur, dan bank bunyi (`bunyi.py`) |

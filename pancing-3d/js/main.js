@@ -14,7 +14,7 @@ import {Bunyi} from './bunyi.js';
 import {Hidup} from './hidup.js';
 import {UI} from './ui.js';
 import {Ramai} from './ramai.js';
-import {Radio} from './radio.js';import {Rumah,LT as LT_} from './rumah.js';import {Hantu} from './hantu.js';
+import {kiraBuka,kiraMula} from './kira.js';import {Radio} from './radio.js';import {Rumah,LT as LT_} from './rumah.js';import {Hantu} from './hantu.js';
 import {PanduSendiri,BotSendiri} from './pandu.js';
 import {awalan,arasDari,MISI,cabaran,BARANG,hargaKg} from './data.js';
 const {klem,campur,licin,LOKASI,tinggiDi,lantaiDi,jalan}=D;
@@ -201,7 +201,8 @@ class Ukur{constructor(){this.baru=[];this.H=[0,0,0,0,0,0];this.J=[0,0,0,0,0,0];
   laporan(G){let gl='';try{const g=G.R.r.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gl=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)).slice(0,60)}catch{}const q=this.kira();return{v:3,masa:Date.now(),n:this.n,semua:this.H,jalan:this.J,js:+(this.js/Math.max(1,this.n)).toFixed(2),med:q?+q.med.toFixed(1):0,p90:q?+q.p90.toFixed(1):0,teruk:this.teruk.map(t=>t.join('/')),batal:this.batal,sekat:+this.sekat.toFixed(1),di:this.di||null,mutu:G.R.mutu,tahap:G.th||0,res:G.R.res,had30:!!G.tetap.had30,k30:!!G.kunci30,skrin:[innerWidth,innerHeight,devicePixelRatio],lukis:[G.R.w,G.R.h],gl}}
   teks(){const s=this.J.reduce((a,b)=>a+b,0);if(s<60)return'Berjalan kira-kira seminit untuk mendapat bacaan.';const p=(...k)=>Math.round(k.reduce((a,i)=>a+this.J[i],0)/s*100);return`Semasa bergerak: ${p(0)}% bingkai penuh laju, ${p(1,2)}% sederhana, ${p(3,4,5)}% tersentak. Kerja permainan ${(this.js/this.n).toFixed(1)} ms sebingkai.`}}
 const G=window.G=new Permainan();G.ukur=new Ukur();const lp=document.getElementById('lapor'),br=document.getElementById('bar'),bt=document.getElementById('mula');
-async function hidupkan(data){try{if(data&&data.simpanan&&!ambilTempat(KUNCI))simpanTempat(KUNCI,JSON.stringify(data.simpanan));await G.muat((f,t)=>{br.style.transform=`scaleX(${f})`;br.parentElement.setAttribute('aria-valuenow',Math.round(f*100));lp.textContent=t});await G.ramai.muatAwan();document.body.classList.add('sedia');lp.textContent='';bt.hidden=false;bt.textContent=G.inv.stat.lontar?'Sambung bermain':'Mula bermain';bt.focus({preventScroll:true});bt.onclick=()=>{document.getElementById('muat').classList.add('tutup');setTimeout(()=>document.getElementById('muat').hidden=true,700);G.mula()};requestAnimationFrame(t=>G.bingkai(t));window.sedia=1}
+async function hidupkan(data){try{if(data&&data.simpanan&&!ambilTempat(KUNCI))simpanTempat(KUNCI,JSON.stringify(data.simpanan));await G.muat((f,t)=>{br.style.transform=`scaleX(${f})`;br.parentElement.setAttribute('aria-valuenow',Math.round(f*100));lp.textContent=t});await G.ramai.muatAwan();document.body.classList.add('sedia');lp.textContent='';bt.hidden=false;bt.textContent=G.inv.stat.lontar?'Sambung bermain':'Mula bermain';bt.focus({preventScroll:true});bt.onclick=()=>{kiraMula();document.getElementById('muat').classList.add('tutup');setTimeout(()=>document.getElementById('muat').hidden=true,700);G.mula()};requestAnimationFrame(t=>G.bingkai(t));window.sedia=1}
   catch(e){console.error(e);lp.textContent=/WebGL|context/i.test(e.message)?'Peranti atau pelayar ini tidak menyokong WebGL2 yang diperlukan oleh permainan.':'Permainan gagal dimuat: '+e.message;document.body.classList.add('gagal')}}
+kiraBuka();
 try{window.claude?.hot?.snapshot?.(()=>({simpanan:G.pl?G.siapkanSimpan():null}))}catch{}
 if(window.claude?.hot?.ready)window.claude.hot.ready(hidupkan);else hidupkan(window.claude?.hot?.data??{});
