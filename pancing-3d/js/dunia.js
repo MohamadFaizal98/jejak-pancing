@@ -1,4 +1,5 @@
 // dunia.js — bentuk muka bumi: Semenanjung Malaysia dimampatkan kepada 6 km × 6 km.
+// Wilayah kedua, Sabah dan Sarawak, memakai garis pantai dan gunung sebenar (borneo.js). Hanya satu wilayah dimuat pada satu masa supaya telefon kekal lancar.
 // Semua air berada pada aras y = 0 dan bersambung, jadi bot boleh pergi dari tasik ke laut.
 export const SAIZ=6144, SEL=4, N=SAIZ/SEL+1, H=SAIZ/2;
 export const klem=(x,a=0,b=1)=>x<a?a:x>b?b:x, campur=(a,b,t)=>a+(b-a)*t;
@@ -13,22 +14,53 @@ export function hingar(x,z){const xi=Math.floor(x),zi=Math.floor(z),fx=x-xi,fz=z
 export function fbm(x,z,o){let a=.5,s=0;for(let i=0;i<o;i++){s+=a*hingar(x,z);x=x*2.03+17.1;z=z*2.03-9.7;a*=.5}return s}
 function rabung(x,z,o){let a=.5,s=0,p=1;for(let i=0;i<o;i++){const q=hingar(x,z);let n=1.06-Math.sqrt(q*q+.012);n=n>0?n*n:0;s+=a*n*p;p=n;x=x*2.07+5.3;z=z*2.07+11.9;a*=.5}return s}
 
+// --- wilayah: dibaca daripada simpanan pemain ---
+export const WIL=(()=>{try{return JSON.parse(localStorage.getItem('jejak-pancing-v1'))?.wil=='borneo'?'borneo':'semenanjung'}catch{return'semenanjung'}})(),BOR=WIL=='borneo';
+export const UTAMA=BOR?'miri':'chini';// tempat bermula
+// ciri setempat: bakau dan pokok mati [x0,x1,z0,z1], batu tasik (kotak), jeram berbatu dan teratai [x,z,jejari]
+const kotakDi=(L,x,z)=>L.some(k=>x>k[0]&&x<k[1]&&z>k[2]&&z<k[3]);
+const CIRI=BOR?{bakau:[[2380,2860,-1120,-560],[-2150,-1780,1960,2240]],mati:[[-560,220,860,1560],[-1760,-1080,2180,2620]],batu:[[-560,220,860,1560],[-1760,-1080,2180,2620]],jeram:[-1467,2326,420],teratai:null}
+ :{bakau:[[-2720,-1600,-910,210]],mati:[[420,1750,-2420,-1330]],batu:[[420,1750,-2420,-1330],[-1500,-450,-9999,-1600]],jeram:[280,-350,760],teratai:[1050,1120,330]};
+export const bakauDi=(x,z)=>kotakDi(CIRI.bakau,x,z),matiDi=(x,z)=>kotakDi(CIRI.mati,x,z),batuDi=(x,z)=>kotakDi(CIRI.batu,x,z),jeramDi=(x,z)=>Math.hypot(x-CIRI.jeram[0],z-CIRI.jeram[1])<CIRI.jeram[2],TERATAI=CIRI.teratai;
+export const lumpurDi=x=>!BOR&&x<-1500;// air barat Semenanjung berlumpur
 // --- lokasi ---
+// lapangan terbang: c pusat landasan, a arah (darjah). Setempat: v di sepanjang landasan, u ke arah terminal dan jalan masuk.
+export const SEMUA_L={
+ klia:{wil:'semenanjung',nama:'KLIA',kota:'Kuala Lumpur',negeri:'Selangor',c:[-1700,2000],a:-30,teks:'Lapangan terbang utama Malaysia. Naik di sini untuk ke Miri atau Sandakan.'},
+ miriA:{wil:'borneo',nama:'Lapangan Terbang Miri',kota:'Miri',negeri:'Sarawak',c:[-300,610],a:-45,teks:'Pintu masuk ke Laut Miri, Bakun dan Batang Ai. Naik di sini untuk balik ke KLIA.'},
+ sandakan:{wil:'borneo',nama:'Lapangan Terbang Sandakan',kota:'Sandakan',negeri:'Sabah',c:[2050,-950],a:180,teks:'Pintu masuk ke Kinabatangan dan Semporna. Naik di sini untuk balik ke KLIA.'}};
+export const LAP={u:180,v:330};// tapak lapangan terbang: dari -45 hingga u, dan ±v
+export const LAPANGAN=Object.fromEntries(Object.entries(SEMUA_L).filter(e=>e[1].wil==WIL));
+for(const k in LAPANGAN){const l=LAPANGAN[k],t=l.a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);l.id=k;l.th=t;l.cs=[c,s];l.W=(u,v)=>[l.c[0]+u*c+v*s,l.c[1]-u*s+v*c];l.ke=(x,z)=>{const dx=x-l.c[0],dz=z-l.c[1];return[dx*c-dz*s,dx*s+dz*c]};l.pusat=l.W(158,0);l.pinggir=l.W(178,0);l.mula=l.W(146,-6);l.hadap=t+Math.PI/2;l.kaunter=l.W(141.5,0);l.parkir=[l.W(168,16),l.W(168,20.5),l.W(168,25)]}
+const diLap=(x,z,m=0)=>{for(const k in LAPANGAN){const[u,v]=LAPANGAN[k].ke(x,z);if(u>-45-m&&u<LAP.u+m&&Math.abs(v)<LAP.v+m)return LAPANGAN[k]}return null};
+// lapangan terbang yang paling dekat dengan pemain, dan jaraknya dari pintu terminal
+export function lapDekat(x,z){let b=null,bd=1e9;for(const k in LAPANGAN){const l=LAPANGAN[k],d=Math.hypot(x-l.pusat[0],z-l.pusat[1]);if(d<bd){bd=d;b=l}}return{l:b,d:bd}}
 // air: warna serakan (linear) dan jarak nampak (m). w,d: titik di air dan arah ke darat untuk mencari tebing.
-export const LOKASI={
+export const SEMUA={
  chini:{nama:'Tasik Chini',negeri:'Pahang',w:[1010,1000],d:[-.3,-1],suhu:28.5,air:[.030,.052,.018],nampak:7,dalam:4,permit:0,aras:1,teks:'Tasik cetek berteratai. Sarang toman dan haruan.'},
  perak:{nama:'Sungai Perak',negeri:'Perak',w:[-1420,-50],d:[1,-.25],suhu:27,air:[.056,.048,.023],nampak:5.5,dalam:6,permit:60,aras:2,teks:'Sungai lebar dan keruh. Patin, baung dan lampam.'},
  kenyir:{nama:'Tasik Kenyir',negeri:'Terengganu',w:[1150,-1650],d:[.5,1],suhu:26.5,air:[.012,.060,.036],nampak:11,dalam:30,permit:120,aras:3,teks:'Empangan luas dengan pokok mati tenggelam. Kelah, sebarau dan toman.'},
  sepetang:{nama:'Kuala Sepetang',negeri:'Perak',w:[-2050,-385],d:[.6,-1],suhu:29,air:[.060,.052,.031],nampak:4.5,dalam:7,permit:150,aras:4,teks:'Muara paya bakau. Siakap, pari dan jenahak.'},
  tahan:{nama:'Sungai Tahan',negeri:'Taman Negara, Pahang',w:[430,60],d:[1,-.3],suhu:23.5,air:[.012,.044,.034],nampak:17,dalam:3.5,permit:220,aras:5,teks:'Sungai rimba berbatu dan jernih. Kelah dan tengas.'},
  temenggor:{nama:'Tasik Temenggor',negeri:'Perak',w:[-800,-1950],d:[-.8,1],suhu:25,air:[.010,.050,.026],nampak:10,dalam:30,permit:260,aras:6,teks:'Tasik gunung di Banjaran Titiwangsa. Toman gergasi dan peacock bass.'},
- pantai:{nama:'Pantai Timur',negeri:'Pahang',w:[2400,560],d:[-1,-.1],suhu:28,air:[.008,.075,.095],nampak:15,dalam:28,permit:320,aras:7,teks:'Pantai pasir dan laut dalam. Tenggiri, jenahak dan pari.'}
+ pantai:{nama:'Pantai Timur',negeri:'Pahang',w:[2400,560],d:[-1,-.1],suhu:28,air:[.008,.075,.095],nampak:15,dalam:28,permit:320,aras:7,teks:'Pantai pasir dan laut dalam. Tenggiri, jenahak dan pari.'},
+ miri:{wil:'borneo',nama:'Laut Miri',negeri:'Sarawak',w:[-330,110],d:[1,.25],suhu:28,air:[.010,.070,.080],nampak:13,dalam:25,permit:0,aras:1,laut:1,teks:'Laut China Selatan di tepi bandar minyak. Tenggiri, jenahak dan kerapu.'},
+ batangai:{wil:'borneo',nama:'Batang Ai',negeri:'Sarawak',w:[-1467,2326],d:[-.2,-1],suhu:25,air:[.010,.052,.030],nampak:14,dalam:26,permit:60,aras:1,teks:'Tasik hutan berhampiran rumah panjang Iban. Empurau dan semah.'},
+ kinabatangan:{wil:'borneo',nama:'Sungai Kinabatangan',negeri:'Sabah',w:[2262,-700],d:[.35,1],suhu:27,air:[.060,.048,.022],nampak:5,dalam:7,permit:90,aras:2,teks:'Sungai terpanjang di Sabah. Patin, baung dan keli.'},
+ bakun:{wil:'borneo',nama:'Tasik Bakun',negeri:'Sarawak',w:[-203,1238],d:[-1,-.3],suhu:26,air:[.012,.056,.034],nampak:11,dalam:32,permit:120,aras:3,teks:'Empangan terbesar di Malaysia. Sebarau, toman dan empurau.'},
+ semporna:{wil:'borneo',nama:'Semporna',negeri:'Sabah',w:[2640,80],d:[-1,0],suhu:29,air:[.006,.085,.090],nampak:20,dalam:30,permit:180,aras:4,laut:1,teks:'Laut jernih dan pulau karang. Kerapu dan gerepoh besar.'}
 };
-const TASIK=[ // x,z,jejari,dalam,warp
+SEMUA.pantai.laut=1;for(const k in SEMUA){const l=SEMUA[k];l.wil||='semenanjung';l.lap=l.wil=='semenanjung'?'klia':k=='kinabatangan'||k=='semporna'?'sandakan':'miriA'}
+export const LOKASI=Object.fromEntries(Object.entries(SEMUA).filter(e=>e[1].wil==WIL));
+const TASIK=BOR?[[-203,1238,310,32,110],[20,1080,190,28,90],[-400,1370,170,28,80],[-1467,2326,230,28,95],[-1290,2460,180,26,90],[-1230,2290,120,22,70]]:[ // x,z,jejari,dalam,warp
  [-820,-2080,330,34,110],[-1150,-2250,240,30,100],[-520,-2300,250,30,100],[-880,-1800,150,22,70],
  [1050,-1780,360,34,130],[700,-2000,260,28,120],[1420,-1950,280,32,120],[1330,-1580,170,26,80],[780,-1650,170,24,90],
  [1020,1040,125,4.6,46],[1190,1120,95,4.2,40],[900,1170,90,4,40],[1080,1240,80,4,34]];
-export const SUNGAI=[
+export const SUNGAI=BOR?[
+ {n:'Batang Rajang',l:30,d:6.5,t:[[-420,1400],[-560,1580],[-841,1720],[-1180,1610],[-1508,1544],[-1700,1640],[-1870,1700],[-2300,1740]]},
+ {n:'Batang Lupar',l:24,d:6,t:[[-1560,2330],[-1720,2300],[-1860,2190],[-1960,2090],[-2010,1980],[-2040,1700]]},
+ {n:'Batang Baram',l:28,d:6.5,t:[[330,760],[150,430],[-46,276],[-120,90],[-249,-40],[-600,-160]]},
+ {n:'Sungai Kinabatangan',l:28,d:7,t:[[1650,-250],[1850,-430],[2080,-560],[2262,-700],[2450,-760],[2620,-880],[2960,-1010]]}]:[
  {n:'Sungai Perak',l:32,d:6.5,t:[[-870,-1820],[-1010,-1330],[-1260,-900],[-1330,-420],[-1430,20],[-1620,480],[-1960,860],[-2300,980],[-2900,1060]]},
  {n:'Kuala Sepetang',l:26,d:6,t:[[-1690,-470],[-1880,-410],[-2070,-380],[-2300,-300],[-2850,-270]]},
  {n:'Alur bakau utara',l:17,d:4.5,t:[[-2010,-390],[-2130,-560],[-2330,-650],[-2850,-720]]},
@@ -37,7 +69,7 @@ export const SUNGAI=[
  {n:'Sungai Tahan',l:12,d:3.4,t:[[60,-960],[170,-760],[140,-520],[290,-330],[270,-110],[430,60],[540,270]]},
  {n:'Sungai Pahang',l:30,d:6.5,t:[[540,270],[500,560],[640,860],[830,1330],[1180,1470],[1560,1370],[1900,1500],[2250,1540],[2900,1600]]},
  {n:'Sungai Chini',l:13,d:4,t:[[1080,1200],[1120,1330],[1180,1470]]}];
-const JALAN=[['sepetang','perak'],['perak','temenggor'],['temenggor','kenyir'],['kenyir','pantai'],['pantai','chini'],['chini','tahan'],['tahan','perak']];
+const JALAN=BOR?[['batangai','bakun'],['bakun','miri'],['miri','kinabatangan'],['kinabatangan','semporna'],['miriA','miri'],['kinabatangan','sandakan']]:[['sepetang','perak'],['perak','temenggor'],['temenggor','kenyir'],['kenyir','pantai'],['pantai','chini'],['chini','tahan'],['tahan','perak'],['perak','klia'],['klia','chini']];
 
 export const tinggi=new Float32Array(N*N);          // meter
 export const topeng=new Uint8Array(N*N*4);          // R jalan/tanah merah, G rimba, B dasar (0 lumpur,128 batu sungai,255 pasir), A batuan
@@ -49,11 +81,21 @@ export function lengkung(t,langkah){ // Catmull-Rom → titik sekata
   const o=[];for(let i=0;i<t.length-1;i++){const p=t[Math.max(0,i-1)],a=t[i],b=t[i+1],q=t[Math.min(t.length-1,i+2)],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/langkah));
     for(let k=0;k<n;k++){const u=k/n,u2=u*u,u3=u2*u;o.push([0,1].map(j=>.5*(2*a[j]+(b[j]-p[j])*u+(2*p[j]-5*a[j]+4*b[j]-q[j])*u2+(3*a[j]-p[j]-3*b[j]+q[j])*u3)))}}o.push(t[t.length-1].slice());return o}
 const pantaiB=z=>-2330+110*hingar(z/420,3.1)+45*hingar(z/120,8.2), pantaiT=z=>2330+130*hingar(z/520,13.1)+30*hingar(z/150,5.2);
-export function jarakPantai(x,z){return Math.min(x-pantaiB(z),pantaiT(z)-x,2830+70*hingar(x/300,9.1)-Math.abs(z))}
+// data Borneo: jarak pantai dan ketinggian, disampel licin
+let bP=null,bT=null,bN=0;const PULAU=[[2790,330,78],[2860,60,46],[2720,520,60],[2900,470,40],[2850,-190,50]];
+async function muatBorneo(){const B=await import('./borneo.js'),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));bN=B.n;bP=u(B.pantai);bT=u(B.tanah)}
+function sampel(A,x,z){const a=klem((x+H)/SAIZ*(bN-1),0,bN-1.001),b=klem((z+H)/SAIZ*(bN-1),0,bN-1.001),i=a|0,j=b|0,u=licin(0,1,a-i)*.5+(a-i)*.5,v=licin(0,1,b-j)*.5+(b-j)*.5,k=j*bN+i;return campur(campur(A[k],A[k+1],u),campur(A[k+bN],A[k+bN+1],u),v)}
+function pantaiBorneo(x,z){const n=22*hingar(x/130,z/130)+10*hingar(x/45+7,z/45);let d=(sampel(bP,x,z)-128)*4+n;for(const[a,b,R]of PULAU){const q=(x-a)**2+(z-b)**2;if(q<360000)d=Math.max(d,R-Math.sqrt(q)+n*.8)}return Math.min(d,2830+70*hingar(x/300,9.1)-z,2990+40*hingar(z/300,3.1)-Math.abs(x))}
+const KINABALU=[1255,-1020];
+function tanahBorneo(x,z,dc){const e=sampel(bT,x,z)/255,m=e*e*4100,dl=licin(20,260,dc),n=fbm(x/520,z/520,5),r=rabung(x/420,z/420,5);let h=1.6+klem(dc/40)*1.2+dl*(4+20*Math.max(0,n+.25)+Math.pow(m/4100,.72)*430*(.42+1.35*r*r));
+  const a=x-KINABALU[0],b=z-KINABALU[1],q=Math.exp(-(a*a+b*b)/(2*260*260));if(q>.01){const g=rabung(x/300+4,z/300,5);h+=dl*q*(95+190*g*g)}
+  h+=.5*hingar(x/23,z/23)+.22*hingar(x/9,z/9);return Math.max(1.1,h)}
+export function jarakPantai(x,z){return BOR?pantaiBorneo(x,z):Math.min(x-pantaiB(z),pantaiT(z)-x,2830+70*hingar(x/300,9.1)-Math.abs(z))}
 
 function asas(x,z,ds){
-  const dc=jarakPantai(x,z),barat=x<0;let h;
+  const dc=jarakPantai(x,z),barat=x<0&&!BOR;let h;
   if(dc<0){h=barat?Math.max(-10,-.5+dc*.018):Math.max(-30,-.4+dc*.055);h+=(barat?.35:.9)*fbm(x/60,z/60,3)*klem(-dc/30)}
+  else if(BOR)h=tanahBorneo(x,z,dc);
   else{
     const dalam=licin(120,900,dc),gx=x+330-170*Math.sin(z/780),gn=Math.exp(-(gx*gx)/(2*430*430));
     const n=fbm(x/520,z/520,5),r=rabung(x/760,z/760,5);
@@ -87,9 +129,10 @@ export const lantai=[];// {x,z,c,s,hw,hl,y}
 export function lantaiDi(x,z,y=1e9){let h=tinggiDi(x,z);const r=jalanDi(x,z);if(r&&r.d<6.2&&r.p.y<y+1.6){const q=r.p,s=(x-q.x)*(q.tx||0)+(z-q.z)*(q.tz||0),n=s>0?q.lps:q.sbl;let cx=q.x,cz=q.z,cy=q.y;if(n){const f=klem(Math.abs(s)/(Math.hypot(n.x-q.x,n.z-q.z)||1));cx+=(n.x-q.x)*f;cz+=(n.z-q.z)*f;cy+=(n.y-q.y)*f}
     const o=Math.hypot(x-cx,z-cz);if(o<3.4)h=Math.max(h,cy+.10-.05*o/3.4);else if(q.jamb&&o<4.1)h=Math.max(h,cy-.015);else if(o<3.9)h=Math.max(h,cy+.05-.35*(o-3.4)/.5)}
   for(const l of lantai){const dx=x-l.x,dz=z-l.z;if(dx*dx+dz*dz>1600)continue;const u=dx*l.c-dz*l.s,v=dx*l.s+dz*l.c;if(Math.abs(u)<l.hw&&Math.abs(v)<l.hl){const q=l.m?l.y+l.m*v:l.y;/* m: cerun tangga */if(q<y+1.2)h=Math.max(h,q)}}return h}
-export function lokasiDekat(x,z){let b,bd=1e9;for(const k in LOKASI){const l=LOKASI[k],d=l.pusat?Math.hypot(x-l.w[0],z-l.w[1]):1e9;if(d<bd){bd=d;b=k}}return{id:b,d:bd}}
-const JANGKAR=[['temenggor',-820,-2080],['temenggor',-1100,-1500],['perak',-1330,-500],['perak',-1500,200],['perak',-2000,900],['sepetang',-2100,-380],['sepetang',-2600,-300],['sepetang',-2900,900],['sepetang',-2900,-1700],['kenyir',1050,-1800],['kenyir',1900,-1430],['tahan',150,-700],['tahan',430,60],['perak',620,800],['chini',1020,1080],['perak',1560,1370],['perak',2100,1520],['pantai',2650,560],['pantai',2750,-1200],['pantai',2800,1600],['pantai',2900,-300],['sepetang',-1500,2950],['pantai',1500,2950],['pantai',1500,-2950],['sepetang',-1500,-2950]];
-export function airDi(x,z){let s=0;const c=[0,0,0];let v=0,su=0,best='pantai',bw=0;for(const[k,a,b]of JANGKAR){const l=LOKASI[k],w=1/(((x-a)**2+(z-b)**2)/1e4+.4)**2;s+=w;c[0]+=l.air[0]*w;c[1]+=l.air[1]*w;c[2]+=l.air[2]*w;v+=l.nampak*w;su+=l.suhu*w;if(w>bw){bw=w;best=k}}return{warna:c.map(q=>q/s),nampak:v/s,suhu:su/s,id:best}}
+export function lokasiDekat(x,z){let b=UTAMA,bd=1e9;for(const k in LOKASI){const l=LOKASI[k],d=l.pusat?Math.hypot(x-l.w[0],z-l.w[1]):1e9;if(d<bd){bd=d;b=k}}return{id:b,d:bd}}
+const JANGKAR=BOR?[['miri',-330,110],['miri',-300,-60],['miri',-600,60],['miri',-1300,900],['miri',-2700,1300],['miri',-2700,-2500],['miri',100,-2700],['miri',400,-900],['miri',1100,-1800],['bakun',330,760],['bakun',150,430],['bakun',-203,1238],['bakun',-841,1720],['bakun',-1508,1544],['batangai',-1467,2326],['batangai',-1250,2420],['batangai',-1860,2190],['kinabatangan',1750,-330],['kinabatangan',2262,-700],['kinabatangan',2560,-830],['semporna',2640,80],['semporna',2800,420],['semporna',2950,-1300],['semporna',2300,-2300],['semporna',2300,900],['semporna',2700,2500]]:[['temenggor',-820,-2080],['temenggor',-1100,-1500],['perak',-1330,-500],['perak',-1500,200],['perak',-2000,900],['sepetang',-2100,-380],['sepetang',-2600,-300],['sepetang',-2900,900],['sepetang',-2900,-1700],['kenyir',1050,-1800],['kenyir',1900,-1430],['tahan',150,-700],['tahan',430,60],['perak',620,800],['chini',1020,1080],['perak',1560,1370],['perak',2100,1520],['pantai',2650,560],['pantai',2750,-1200],['pantai',2800,1600],['pantai',2900,-300],['sepetang',-1500,2950],['pantai',1500,2950],['pantai',1500,-2950],['sepetang',-1500,-2950]];
+export const NOD={...LOKASI,...LAPANGAN};// semua tempat yang disambung jalan raya
+export function airDi(x,z){let s=0;const c=[0,0,0];let v=0,su=0,best=UTAMA,bw=0;for(const[k,a,b]of JANGKAR){const l=LOKASI[k],w=1/(((x-a)**2+(z-b)**2)/1e4+.4)**2;s+=w;c[0]+=l.air[0]*w;c[1]+=l.air[1]*w;c[2]+=l.air[2]*w;v+=l.nampak*w;su+=l.suhu*w;if(w>bw){bw=w;best=k}}return{warna:c.map(q=>q/s),nampak:v/s,suhu:su/s,id:best}}
 export const lautDi=(x,z)=>klem(-jarakPantai(x,z)/60+.2);
 
 // ---------- tapak binaan kampung ----------
@@ -120,7 +163,7 @@ function aturTapak(dJ){
   }}
 
 export async function binaDunia(kemajuan){
-  const nafas=()=>new Promise(r=>setTimeout(r));
+  const nafas=()=>new Promise(r=>setTimeout(r));if(BOR)await muatBorneo();
   // 1. jarak ke sungai
   const D=jarakSungai,dalamS=new Float32Array(N*N);
   for(const s of SUNGAI){const p=lengkung(s.t,6);s.p=p;p.forEach(([x,z],q)=>{const l=s.l*(.85+.3*hingar(q/22,s.l)),R=l+215,i0=Math.max(0,Math.ceil((x-R+H)/SEL)),i1=Math.min(N-1,(x+R+H)/SEL|0),j0=Math.max(0,Math.ceil((z-R+H)/SEL)),j1=Math.min(N-1,(z+R+H)/SEL|0);
@@ -128,7 +171,7 @@ export async function binaDunia(kemajuan){
     await nafas()}
   kemajuan(.15,'Mengalirkan sungai');await nafas();
   // 2. ketinggian asas
-  for(let j=0;j<N;j++){const z=j*SEL-H;for(let i=0;i<N;i++){const k=j*N+i;sungD=dalamS[k];tinggi[k]=asas(i*SEL-H,z,D[k])}if(j%96==0){kemajuan(.15+.6*j/N,'Mengangkat Banjaran Titiwangsa');await nafas()}}
+  for(let j=0;j<N;j++){const z=j*SEL-H;for(let i=0;i<N;i++){const k=j*N+i;sungD=dalamS[k];tinggi[k]=asas(i*SEL-H,z,D[k])}if(j%96==0){kemajuan(.15+.6*j/N,BOR?'Mengangkat Gunung Kinabalu':'Mengangkat Banjaran Titiwangsa');await nafas()}}
   const T=tinggi,hN=(x,z)=>T[klem(Math.round((z+H)/SEL),0,N-1)*N+klem(Math.round((x+H)/SEL),0,N-1)];
   // 3. perkampungan di tebing
   for(const id in LOKASI){const l=LOKASI[id],q=Math.hypot(...l.d),dx=l.d[0]/q,dz=l.d[1]/q;let[x,z]=l.w,n=0;
@@ -139,16 +182,19 @@ export async function binaDunia(kemajuan){
     for(let j=j0;j<j0+m;j++)for(let i=i0;i<i0+m;i++){if(i<0||j<0||i>=N||j>=N)continue;const px=i*SEL-H,pz=j*SEL-H,u=(px-x)*dx+(pz-z)*dz,v=(px-x)*-dz+(pz-z)*dx,k=j*N+i;
       if(u>=-6){const r=Math.hypot((u-34)/1.15,v),w=1-licin(38,82,r);T[k]=campur(T[k],Math.min(2.3,.15+Math.max(0,u+3)*.3),w);if(w>.5)topeng[k*4+1]=1}
       else if(Math.abs(v)<34&&u>-60){const w=(1-licin(14,34,Math.abs(v)))*(1-licin(40,60,-u));T[k]=campur(T[k],Math.min(T[k],-Math.min(l.dalam*.55,(-u)*.13)),w)}}}
+  // 3b. tapak lapangan terbang: diratakan (termasuk tambakan di tepi laut), memudar di sekeliling
+  for(const id in LAPANGAN){const l=LAPANGAN[id],a=[];for(let u=-40;u<=LAP.u;u+=20)for(let v=-LAP.v;v<=LAP.v;v+=20)a.push(Math.max(2.6,hN(...l.W(u,v))));a.sort((p,q)=>p-q);l.y=klem(a[a.length>>1],3.2,60);const R=LAP.v+LAP.u+150,i0=Math.max(0,Math.floor((l.c[0]-R+H)/SEL)),i1=Math.min(N-1,Math.ceil((l.c[0]+R+H)/SEL)),j0=Math.max(0,Math.floor((l.c[1]-R+H)/SEL)),j1=Math.min(N-1,Math.ceil((l.c[1]+R+H)/SEL));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const[u,v]=l.ke(i*SEL-H,j*SEL-H),d=Math.hypot(Math.max(-45-u,0,u-LAP.u),Math.max(Math.abs(v)-LAP.v,0)),k=j*N+i;if(d>170)continue;const e=T[k]-l.y,w=1-licin(6,e<0?Math.min(150,24-e*3):klem(e*2.6,40,165),d);if(w>0){T[k]=campur(T[k],l.y,w)}if(d<14)topeng[k*4+1]=2}}
   kemajuan(.78,'Membina jalan raya');await nafas();
   // 4. jalan raya: A* pada grid 48 m
   const G=48,M=SAIZ/G|0,kos=new Float32Array(M*M),tg=new Float32Array(M*M);
-  for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x=(i+.5)*G-H,z=(j+.5)*G-H,h=hN(x,z);let air=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(hN(x+a*16,z+b*16)<.6)air++;tg[j*M+i]=h;kos[j*M+i]=air?6+air*3:1}
+  for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x=(i+.5)*G-H,z=(j+.5)*G-H,h=hN(x,z);let air=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(hN(x+a*16,z+b*16)<.6)air++;tg[j*M+i]=h;kos[j*M+i]=diLap(x,z,30)?60:air?6+air*3:1}
   const laluan=(A,B)=>{const s=((A[1]+H)/G|0)*M+((A[0]+H)/G|0),t=((B[1]+H)/G|0)*M+((B[0]+H)/G|0),g=new Float32Array(M*M).fill(1e9),pr=new Int32Array(M*M).fill(-1),done=new Uint8Array(M*M);g[s]=0;const buka=[[0,s]];
     while(buka.length){let bi=0;for(let i=1;i<buka.length;i++)if(buka[i][0]<buka[bi][0])bi=i;const[,c]=buka[bi];buka[bi]=buka[buka.length-1];buka.pop();if(done[c])continue;done[c]=1;if(c==t)break;const cx=c%M,cz=c/M|0;
       for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const nx=cx+a,nz=cz+b;if(nx<1||nz<1||nx>=M-1||nz>=M-1)continue;const q=nz*M+nx,L=a&&b?1.414:1,sl=Math.abs(tg[q]-tg[c])/(G*L),w=g[c]+L*(kos[q]*(kos[c]<2&&kos[q]>2?1.6:1)+sl*sl*220+tg[q]*.004);if(w<g[q]){g[q]=w;pr[q]=c;buka.push([w+Math.hypot(nx-t%M,nz-(t/M|0))*.9,q])}}}
     const o=[];for(let c=t;c!=-1&&c!=s;c=pr[c])o.push([(c%M+.5)*G-H,((c/M|0)+.5)*G-H]);return o.reverse()};
-  const pinggir=l=>[l.pusat[0]+l.arah[0]*34,l.pusat[1]+l.arah[1]*34];
-  for(const[a,b]of JALAN){const A=LOKASI[a],B=LOKASI[b],pa=pinggir(A),pb=pinggir(B);let r=laluan(pa,pb).slice(1,-1);r=[pa,...r,pb];
+  const pinggir=l=>l.pinggir||[l.pusat[0]+l.arah[0]*34,l.pusat[1]+l.arah[1]*34];
+  for(const[a,b]of JALAN){const A=NOD[a],B=NOD[b],pa=pinggir(A),pb=pinggir(B),luarL=l=>l.W(LAP.u+62,0);let r=laluan(A.kota?luarL(A):pa,B.kota?luarL(B):pb).slice(1,-1);r=r.filter(q=>!diLap(...q,40));if(A.kota)r.unshift(A.W(LAP.u+34,0));if(B.kota)r.push(B.W(LAP.u+34,0));r=[pa,...r,pb];
     for(let k=0;k<2;k++)r=r.map((p,i)=>i<1||i>r.length-2?p:[(r[i-1][0]+2*p[0]+r[i+1][0])/4,(r[i-1][1]+2*p[1]+r[i+1][1])/4]);
     const t=lengkung(r,4).map(([x,z])=>({x,z,h:hN(x,z)}));
     let y=t.map(p=>Math.max(2.3,p.h+.1));for(let k=0;k<34;k++){const n=y.slice();for(let i=1;i<y.length-1;i++){let s=0,c=0;for(let w=-7;w<8;w++)if(y[i+w]!==undefined){s+=y[i+w];c++}n[i]=s/c}y=n}
@@ -166,13 +212,14 @@ export async function binaDunia(kemajuan){
   aturTapak(dJ);
   kemajuan(.88,'Menanam hutan hujan');await nafas();
   // 5. topeng permukaan
-  const sp=LOKASI.sepetang.pusat;
-  for(let j=0;j<N;j++){const z=j*SEL-H;for(let i=0;i<N;i++){const k=j*N+i,x=i*SEL-H,h=T[k],k4=k*4,kg=topeng[k4+1];const dc=jarakPantai(x,z),bakau=x<-1600&&x>-2700&&Math.abs(z+350)<560;
+  
+  for(let j=0;j<N;j++){const z=j*SEL-H;for(let i=0;i<N;i++){const k=j*N+i,x=i*SEL-H,h=T[k],k4=k*4,kg=topeng[k4+1];const dc=jarakPantai(x,z),bakau=bakauDi(x,z);
       const l=i&&j&&i<N-1&&j<N-1?Math.hypot(T[k+1]-T[k-1],T[k+N]-T[k-N])/(2*SEL):0;
-      topeng[k4]=255*Math.max(licin(9,5,dJ[k]),kg?.75*licin(-.35,.35,hingar(x/14,z/14)):0);
+      topeng[k4]=255*Math.max(licin(9,5,dJ[k]),kg==1?.75*licin(-.35,.35,hingar(x/14,z/14)):0);
       let f=licin(-.42,-.12,fbm(x/190+7,z/190,3));if(bakau&&h<3.2)f=1;f*=licin(.35,1.1,h)*licin(8,13,dJ[k])*(kg?0:1)*licin(1.7,1.25,l);if(!bakau)f*=licin(12,50,dc);
       topeng[k4+1]=255*f;
-      const tahan=licin(70,20,D[k])*(Math.hypot(x-280,z+350)<760?1:0);
-      topeng[k4+2]=bakau?0:255*Math.max(licin(90,30,Math.abs(dc))*(x>0||Math.abs(z)>1500?1:.3),dc<0?(x>0?1:.25):0,tahan*.5);
+      if(kg==2){const L=diLap(x,z,30),q=L?L.ke(x,z):[0,0],av=Math.abs(q[1]);topeng[k4]=Math.max(topeng[k4],av<304&&q[0]>-19&&q[0]<19||av<88&&q[0]>57&&q[0]<118||av<44&&q[0]>=118&&q[0]<175||av<201&&q[0]>38&&q[0]<54?255:0);topeng[k4+1]=topeng[k4+2]=topeng[k4+3]=0;continue}
+      const tahan=licin(70,20,D[k])*(jeramDi(x,z)?1:0);
+      topeng[k4+2]=bakau?0:255*Math.max(licin(90,30,Math.abs(dc))*(BOR||x>0||Math.abs(z)>1500?1:.3),dc<0?(BOR||x>0?1:.25):0,tahan*.5);
       topeng[k4+3]=255*klem(licin(1.2,1.8,l)+tahan*.3*klem(hingar(x/17,z/17)))}if(j%200==0)await nafas()}
   kemajuan(1,'Dunia siap')}

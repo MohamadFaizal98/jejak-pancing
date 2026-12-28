@@ -29,3 +29,6 @@ SOFTWARE.
 
 Bunyi langkah, air dan memancing (aset/bunyi/): diolah dengan alat/bunyi.py daripada rakaman CC0 oleh Kenney (kenney.nl)
 dan pengarang OpenGameArt, melalui pakej npm game-sound-effects 0.2.6.
+
+Peta Malaysia (aset/peta-*.webp) dan js/borneo.js: dijana daripada data terbuka. Sempadan, sungai dan jalan: Natural Earth (domain awam).
+Ketinggian dan kedalaman laut: Terrain Tiles di AWS Open Data (sumber antaranya SRTM, GMTED2010 dan ETOPO1). Imej satelit: NASA Blue Marble / GIBS.

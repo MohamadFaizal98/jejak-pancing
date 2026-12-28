@@ -37,9 +37,14 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 
 | Fail | Fungsi |
 |---|---|
-| `js/dunia.js`, `bumi.js`, `pokok.js`, `binaan.js` | Peta, rupa bumi, hutan, kampung dan jeti |
+| `js/bumi.js`, `pokok.js`, `binaan.js` | Peta, rupa bumi, hutan, kampung dan jeti |
 | `js/rupa.js`, `alam.js`, `bunyi.js` | Air, cahaya, cuaca dan bunyi |
-| `js/ikan.js`, `pancing.js` | 15 spesies, kelakuan ikan, joran, tali dan lawan |
+| `js/dunia.js`, `borneo.js` | Bentuk muka bumi dua wilayah: Semenanjung, serta Sabah dan Sarawak mengikut garis pantai dan ketinggian sebenar. Satu wilayah dimuat pada satu masa |
+| `js/peta.js` | Peta realistik Malaysia dan pilihan tempat memancing |
+| `js/terbang.js` | Penerbangan antara dua wilayah |
+| `js/lapangan.js` | Lapangan terbang KLIA, Miri dan Sandakan |
+| `js/panggang.js` | Adegan membakar ikan di unggun |
+| `js/ikan.js`, `pancing.js` | 18 spesies, kelakuan ikan, joran, tali dan lawan |
 | `js/hidup.js`, `pemain.js`, `kenderaan.js` | Kemandirian, watak dan kenderaan |
 | `js/pandu.js`, `hantu.js` | Pandu sendiri mengikut jalan, dan suasana seram waktu malam |
 | `js/rumah.js`, `radio.js` | Rumah yang boleh dimasuki, dan radio kereta dengan siaran langsung penyiar Malaysia |

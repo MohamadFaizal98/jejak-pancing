@@ -1,15 +1,15 @@
 // pandu.js — pandu sendiri: kenderaan darat mengikut jalan raya ke kampung atau penanda pilihan.
-import {jalan,LOKASI,klem,jalanDi,tinggiDi,lokasiDekat} from './dunia.js';
+import {jalan,LOKASI,NOD,klem,jalanDi,tinggiDi,lokasiDekat} from './dunia.js';
 import {JENISK} from './kenderaan.js';
 const jrk=(a,b,c,d)=>Math.hypot(a-c,b-d),pj=P=>{let L=0;for(let i=1;i<P.length;i++)L+=jrk(P[i].x,P[i].z,P[i-1].x,P[i-1].z);return L};
 const titikDekat=(x,z)=>{let b=null,bd=1e9;jalan.forEach((r,ri)=>r.p.forEach((q,i)=>{const d=(q.x-x)**2+(q.z-z)**2;if(d<bd){bd=d;b=[ri,i]}}));return{r:b[0],i:b[1],d:Math.sqrt(bd)}};
 // laluan terpendek di sepanjang jalan antara dua titik jalan
 function cariLaluan(A,B){const rA=jalan[A.r],rB=jalan[B.r],pilihan=[];if(A.r==B.r)pilihan.push(A.i<=B.i?rA.p.slice(A.i,B.i+1):rA.p.slice(B.i,A.i+1).reverse());
-  const mula={[rA.a]:rA.p.slice(0,A.i+1).reverse(),[rA.b]:rA.p.slice(A.i)},J={},P={},Q=new Set(Object.keys(LOKASI));for(const k of Q)J[k]=1e9;for(const k in mula){const l=pj(mula[k]);if(l<J[k]){J[k]=l;P[k]=mula[k]}}
+  const mula={[rA.a]:rA.p.slice(0,A.i+1).reverse(),[rA.b]:rA.p.slice(A.i)},J={},P={},Q=new Set(Object.keys(NOD));for(const k of Q)J[k]=1e9;for(const k in mula){const l=pj(mula[k]);if(l<J[k]){J[k]=l;P[k]=mula[k]}}
   while(Q.size){let u=null;for(const k of Q)if(u===null||J[k]<J[u])u=k;Q.delete(u);if(J[u]>=1e9)break;for(const r of jalan){const v=r.a==u?r.b:r.b==u?r.a:null;if(!v||!Q.has(v))continue;const d=J[u]+pj(r.p);if(d<J[v]){J[v]=d;P[v]=P[u].concat(r.a==u?r.p:r.p.slice().reverse())}}}
   if(P[rB.a])pilihan.push(P[rB.a].concat(rB.p.slice(0,B.i+1)));if(P[rB.b])pilihan.push(P[rB.b].concat(rB.p.slice(B.i).reverse()));pilihan.sort((a,b)=>pj(a)-pj(b));return pilihan[0]||null}
 export class PanduSendiri{
-  constructor(G,tuju,nama){const k=G.kend;this.G=G;this.nama=nama;let B;if(typeof tuju=='string'){const l=LOKASI[tuju];B=titikDekat(...l.parkir[1])}else B=titikDekat(tuju[0],tuju[1]);const A=titikDekat(k.p.x,k.p.z);const L=cariLaluan(A,B)||[jalan[A.r].p[A.i]];
+  constructor(G,tuju,nama){const k=G.kend;this.G=G;this.nama=nama;let B;if(typeof tuju=='string'){const l=NOD[tuju];B=titikDekat(...(l.pinggir||l.parkir[1]))}else B=titikDekat(tuju[0],tuju[1]);const A=titikDekat(k.p.x,k.p.z);const L=cariLaluan(A,B)||[jalan[A.r].p[A.i]];
     this.p=L.filter((q,i)=>!i||jrk(q.x,q.z,L[i-1].x,L[i-1].z)>.5);const Lp=typeof tuju=='string'?null:null;this.S=[0];for(let i=1;i<this.p.length;i++)this.S.push(this.S[i-1]+jrk(this.p[i].x,this.p[i].z,this.p[i-1].x,this.p[i-1].z));this.i=0;this.ts=0;this.und=0;this.gagal=0;this.baki=this.S.at(-1)+A.d;k.hb=false;this.siap=false}
   // titik sasaran di lorong kiri (Malaysia memandu di kiri)
   pada(s){const S=this.S,P=this.p;let i=this.i;while(i<S.length-2&&S[i+1]<s)i++;const a=P[i],b=P[Math.min(P.length-1,i+1)],l=S[Math.min(S.length-1,i+1)]-S[i]||1,t=klem((s-S[i])/l),dx=(b.x-a.x)/l,dz=(b.z-a.z)/l;return[a.x+(b.x-a.x)*t+dz*1.45,a.z+(b.z-a.z)*t-dx*1.45,Math.atan2(dx,dz)]}

@@ -4,7 +4,7 @@ import {Watak,muatWatak} from './pemain.js';
 import {JENISK,posPandu} from './kenderaan.js';
 import {modelKereta,modelPacuan,modelMotor,modelBot,modelKayak} from './binaan.js';
 import {SPESIES} from './ikan.js';
-import {LOKASI,klem} from './dunia.js';
+import {LOKASI,BOR,klem} from './dunia.js';
 const nm=(v,d=0)=>typeof v=='number'&&isFinite(v)?v:d,tk=(v,n=18)=>String(typeof v=='string'?v:'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,n);
 export class Ramai{
   constructor(G){this.G=G;this.lain=new Map();this.status='Menyambung…';this.rekod=[];this.sembang=[];this.nama=tk(G.tetap.nama)||'Pemancing '+(100+Math.floor(Math.random()*900));this.tp=0;this.sambung()}
@@ -12,7 +12,7 @@ export class Ramai{
     C.use('user').then(async u=>{this.user=u;this.id=u?await u.id().catch(()=>null):null}).catch(()=>{});
     C.use('db').then(async d=>{this.db=d;if(!d)return;const u=await C.use('user');this.id=this.id||(u?await u.id().catch(()=>null):null);try{d.collection('rekod').orderBy('kg','desc').limit(40).onSnapshot(s=>{this.rekod=s.docs.map(x=>({id:x.id,...x.data()}));this.G.ui?.segarRamai()},()=>{})}catch{}}).catch(()=>{});
     try{const r=this.room=await C.use('room');if(!r){this.status='Mod ramai tidak tersedia untuk akaun ini. Permainan solo berfungsi penuh.';this.G.ui?.segarRamai();return}this.status='Sedia. Tekan Sertai untuk bermain bersama.';this.G.ui?.segarRamai()}catch{this.status='Sambungan ramai gagal.'}}
-  async sertai(kod){const r=this.room;if(!r)return;const nama='kolam-'+(kod||'umum').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);try{this.status='Menyertai…';this.G.ui.segarRamai();if(this.bilik)await this.keluar();this.bilik=await r.join(nama);this.kod=kod||'umum';this.G.bersama=true;this.bilik.onPeers(c=>this.ada(c),()=>this.putus());try{this.bilik.on('kata',m=>{if(m.sameTab)return;const t=tk(m.data?.t,90),n=tk(m.data?.n)||'Pemancing';if(t)this.kata(n,t)})}catch{}this.status='Dalam talian';this.hantar(true);this.G.ui.pesan('Anda kini bermain bersama. Masa dan cuaca dikongsi.')}catch(e){this.bilik=null;this.G.bersama=false;this.status='Tidak dapat menyertai. Cuba sebentar lagi.'}this.G.ui.segarRamai()}
+  async sertai(kod){const r=this.room;if(!r)return;const nama=(BOR?'kolamb-':'kolam-')+(kod||'umum').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);try{this.status='Menyertai…';this.G.ui.segarRamai();if(this.bilik)await this.keluar();this.bilik=await r.join(nama);this.kod=kod||'umum';this.G.bersama=true;this.bilik.onPeers(c=>this.ada(c),()=>this.putus());try{this.bilik.on('kata',m=>{if(m.sameTab)return;const t=tk(m.data?.t,90),n=tk(m.data?.n)||'Pemancing';if(t)this.kata(n,t)})}catch{}this.status='Dalam talian';this.hantar(true);this.G.ui.pesan('Anda kini bermain bersama. Masa dan cuaca dikongsi.')}catch(e){this.bilik=null;this.G.bersama=false;this.status='Tidak dapat menyertai. Cuba sebentar lagi.'}this.G.ui.segarRamai()}
   putus(){this.G.bersama=false;this.bilik=null;for(const k of[...this.lain.keys()])this.buang(k);this.status='Sambungan terputus.';this.G.ui.segarRamai()}
   async keluar(){const b=this.bilik;this.putus();this.status='Sedia. Tekan Sertai untuk bermain bersama.';try{await b?.leave()}catch{}this.G.ui.segarRamai()}
   kata(n,t){this.sembang.push([n,t]);if(this.sembang.length>30)this.sembang.shift();this.G.ui.pesan(`${n}: ${t}`,5);this.G.ui.segarRamai()}

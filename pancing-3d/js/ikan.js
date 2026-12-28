@@ -1,6 +1,6 @@
-// ikan.js — 15 spesies: data, model 3D, corak kulit, dan kelakuan (AI) di dalam air.
+// ikan.js — 18 spesies: data, model 3D, corak kulit, dan kelakuan (AI) di dalam air.
 import * as T from 'three';
-import {tinggiDi,klem,campur,licin,rawak,hingar,lokasiDekat,airDi,jarakPantai,sungaiDi} from './dunia.js';
+import {BOR,LOKASI,tinggiDi,klem,campur,licin,rawak,hingar,lokasiDekat,airDi,jarakPantai,sungaiDi} from './dunia.js';
 import {U,ombakDi} from './rupa.js';
 import {ambil} from './pokok.js';
 /* Medan data:
@@ -21,8 +21,14 @@ export const SPESIES={
  siakap:{nama:'Ikan siakap',sains:'Lates calcarifer',pj:[.32,.95],k:11.8,hab:{sepetang:1.4,pantai:.3},dlm:[.6,6],masa:[.8,1,.7,.4,.8,1],suhu:[25,32],umpan:{udang:1,anakikan:1,gewang:.8,softplastik:.8,popper:.4},kawan:[1,3],laju:1.2,kuasa:30,tahan:1.1,lompat:.75,reba:.8,harga:28,jarang:.35,teks:'Pelompat hebat di celah akar bakau.'},
  jenahak:{nama:'Ikan jenahak',sains:'Lutjanus johnii',pj:[.3,.9],k:14,hab:{pantai:1.1,sepetang:.7},dlm:[2.5,22],masa:[.9,1,.6,.4,.7,1],suhu:[25,31],umpan:{udang:1,sotong:1,anakikan:.7,softplastik:.6},kawan:[2,5],laju:1.1,kuasa:33,tahan:.9,lompat:0,reba:.9,harga:42,jarang:.35,teks:'Penghuni karang dan lubuk. Terus menyelam ke batu selepas menyambar.'},
  pari:{nama:'Ikan pari',sains:'Himantura uarnak',pj:[.45,1.35],k:8,hab:{pantai:.8,sepetang:.8},dlm:[1.5,20],masa:[1,.8,.4,.3,.6,1],suhu:[25,32],umpan:{sotong:1,anakikan:.8,udang:.8,perut:.7},kawan:[1,1],laju:.7,kuasa:36,tahan:2.0,lompat:0,reba:0,harga:16,jarang:.5,teks:'Melekap pada dasar pasir seperti batu. Perlukan tali yang kuat.'},
- tenggiri:{nama:'Ikan tenggiri',sains:'Scomberomorus commerson',pj:[.45,1.2],k:6.6,hab:{pantai:1.2},dlm:[2,16],masa:[.2,1,1,.6,.9,.6],suhu:[25,31],umpan:{sudu:1,gewang:1,anakikan:.9,sotong:.4},kawan:[3,8],laju:2.8,kuasa:38,tahan:1.1,lompat:.3,reba:0,harga:48,jarang:.4,teks:'Peluru laut. Tunda gewang dari bot di perairan dalam.'}
+ tenggiri:{nama:'Ikan tenggiri',sains:'Scomberomorus commerson',pj:[.45,1.2],k:6.6,hab:{pantai:1.2},dlm:[2,16],masa:[.2,1,1,.6,.9,.6],suhu:[25,31],umpan:{sudu:1,gewang:1,anakikan:.9,sotong:.4},kawan:[3,8],laju:2.8,kuasa:38,tahan:1.1,lompat:.3,reba:0,harga:48,jarang:.4,teks:'Peluru laut. Tunda gewang dari bot di perairan dalam.'},
+ semah:{nama:'Ikan semah',sains:'Tor douronensis',pj:[.25,.7],k:12.8,hab:{batangai:1.2,bakun:.8},dlm:[.6,6],masa:[.2,1,.9,.4,.9,.7],suhu:[20,28],umpan:{sawit:1,cengkerik:.8,cacing:.7,sudu:.6,gewang:.4,dedak:.4},kawan:[3,7],laju:1.5,kuasa:34,tahan:1.1,lompat:.05,reba:.5,harga:90,jarang:.4,teks:'Ikan sungai jernih Sarawak dan Sabah. Saudara empurau dengan sirip berwarna gelap.'},
+ kerapu:{nama:'Ikan kerapu',sains:'Epinephelus coioides',pj:[.3,1.0],k:14.5,hab:{semporna:1.3,miri:.7},dlm:[2,24],masa:[.8,1,.7,.5,.8,1],suhu:[25,31],umpan:{anakikan:1,sotong:1,udang:.8,softplastik:.6,gewang:.3},kawan:[1,2],laju:.9,kuasa:38,tahan:.9,lompat:0,reba:1,harga:55,jarang:.35,teks:'Raja lubang karang. Tarik cepat sebelum ia masuk semula ke dalam batu.'},
+ gerepoh:{nama:'Ikan gerepoh',sains:'Caranx ignobilis',pj:[.4,1.25],k:15.5,hab:{semporna:1.1,miri:.6},dlm:[1,18],masa:[.2,1,.9,.5,.9,.8],suhu:[25,31],umpan:{popper:1,gewang:.9,sudu:.8,anakikan:.9,sotong:.4},kawan:[2,6],laju:2.4,kuasa:52,tahan:1.8,lompat:.05,reba:.5,harga:26,jarang:.5,teks:'Dikenali sebagai GT. Larian pertamanya boleh menghabiskan tali.'}
 };
+// kelimpahan spesies sedia ada di Sabah dan Sarawak
+{const B={toman:{bakun:.9,batangai:.7},haruan:{kinabatangan:.5},sebarau:{batangai:1,bakun:1},kelah:{batangai:.7,bakun:.8},patin:{kinabatangan:1.2,bakun:.6},keli:{kinabatangan:.9},lampam:{kinabatangan:1,batangai:.7,bakun:.8},baung:{kinabatangan:1.2,bakun:.8,batangai:.6},tilapia:{bakun:.6,batangai:.6,kinabatangan:.4},tengas:{batangai:.6},siakap:{kinabatangan:.5},jenahak:{miri:1.1,semporna:.7},pari:{miri:.7,semporna:.7},tenggiri:{miri:1.2,semporna:.9}};for(const k in B)Object.assign(SPESIES[k].hab,B[k])}
+if(BOR){SPESIES.kelah.nama='Ikan empurau';SPESIES.kelah.teks='Nama Sarawak bagi ikan kelah. Raja sungai yang paling mahal di Malaysia.'}
 // --- bentuk badan --- a: garis belakang, b: garis perut (pecahan panjang) pada t=0,.08,.2,.35,.5,.65,.8,.9,1 ; w: lebar relatif
 const B0={toman:{a:[.012,.045,.072,.082,.085,.080,.066,.052,.046],b:[.012,.042,.068,.080,.082,.076,.060,.048,.044],w:.92,dor:[.30,.90,.055,1],dub:[.52,.90,.045,1],ek:'bulat',ekL:.15,ekT:.075,mulut:.10},
  haruan:{a:[.012,.040,.066,.074,.076,.072,.060,.048,.042],b:[.012,.038,.062,.074,.076,.070,.056,.044,.040],w:.98,dor:[.28,.91,.055,1],dub:[.50,.90,.045,1],ek:'bulat',ekL:.15,ekT:.07,mulut:.09},
@@ -37,6 +43,9 @@ const B0={toman:{a:[.012,.045,.072,.082,.085,.080,.066,.052,.046],b:[.012,.042,.
  peacock:{a:[.014,.070,.128,.155,.155,.130,.088,.066,.062],b:[.014,.055,.095,.118,.120,.105,.076,.058,.056],w:.56,dor:[.28,.84,.10,.7],dub:[.68,.82,.085,.6],ek:'tegak',ekL:.2,ekT:.12,mulut:.10,bonjol:.03},
  jenahak:{a:[.016,.080,.142,.170,.165,.135,.090,.062,.056],b:[.016,.052,.090,.115,.118,.102,.070,.052,.050],w:.56,dor:[.28,.82,.095,.8],dub:[.66,.80,.085,.7],ek:'tegak',ekL:.21,ekT:.14,mulut:.10},
  tenggiri:{a:[.006,.030,.060,.080,.082,.070,.042,.020,.014],b:[.006,.028,.058,.080,.082,.068,.040,.018,.014],w:.62,dor:[.26,.50,.05,.6],dor2:[.52,.60,.085,.2],dub:[.55,.63,.08,.2],kecil:1,ek:'sabit',ekL:.24,ekT:.19,mulut:.09},
+ semah:{a:[.014,.058,.102,.130,.132,.110,.076,.057,.053],b:[.014,.046,.082,.104,.106,.091,.064,.049,.047],w:.66,dor:[.41,.56,.13,.25],dub:[.70,.78,.10,.3],ek:'cabang',ekL:.22,ekT:.14,mulut:.055,misai:2},
+ kerapu:{a:[.018,.072,.125,.148,.146,.125,.090,.066,.060],b:[.018,.060,.105,.125,.122,.104,.076,.056,.054],w:.74,dor:[.27,.84,.085,.8],dub:[.66,.80,.075,.7],ek:'bulat',ekL:.19,ekT:.12,mulut:.13},
+ gerepoh:{a:[.016,.105,.175,.195,.180,.130,.066,.028,.020],b:[.014,.060,.110,.140,.140,.105,.056,.026,.018],w:.50,dor:[.30,.44,.07,.5],dor2:[.48,.86,.10,.12],dub:[.54,.86,.09,.12],ek:'sabit',ekL:.25,ekT:.19,mulut:.09},
  siakap:{a:[.012,.050,.100,.150,.155,.130,.085,.062,.058],b:[.014,.050,.085,.115,.118,.100,.070,.054,.052],w:.55,dor:[.32,.52,.11,.6],dor2:[.56,.80,.09,.5],dub:[.66,.80,.08,.5],ek:'bulat',ekL:.2,ekT:.11,mulut:.10}};
 // corak kulit: f(t 0..1 kepala→ekor, v -1 perut..1 belakang, n hingar fn) → [r,g,b] 0..255
 const mx=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
@@ -54,6 +63,9 @@ const KULIT={
  tengas:{s:.040,sirip:[128,112,64],sN:1.4,tepiS:.35,f(t,v,n){let c=asas3(v,[70,78,54],[158,158,112],[234,226,196]);return mx(c,[98,96,62],licin(.09,.02,Math.abs(v-.08))*.4)}},
  peacock:{s:.018,sirip:[122,142,62],mata:1,f(t,v,n){let c=asas3(v,[70,86,34],[178,172,56],[236,206,112]);if(v<-.1&&t<.5)c=mx(c,[232,128,48],licin(-.1,-.6,v)*.7);for(const p of[.33,.53,.73])c=mx(c,[28,34,20],licin(.045,.015,Math.abs(t-p+n(v*3,p*9)*.014))*licin(-.55,-.05,v)*.9);return n(t*34,v*9)>.5?mx(c,[240,226,130],.5):c}},
  jenahak:{s:.026,sirip:[186,132,112],sN:1.2,tepiS:.3,f(t,v,n){let c=asas3(v,[146,96,78],[216,166,140],[242,222,206]);const d=Math.hypot((t-.68)*2.2,(v-.52)*.42);return mx(c,[36,26,26],licin(.15,.08,d)*.9)}},
+ semah:{s:.044,sirip:[84,78,62],sN:1.6,tepiS:.42,f(t,v,n){let c=asas3(v,[62,68,46],[156,150,104],[232,222,190]);return mx(c,[84,82,56],licin(.10,.02,Math.abs(v-.06))*.35)}},
+ kerapu:{s:.014,sirip:[104,82,58],f(t,v,n){let c=asas3(v,[88,70,50],[150,126,94],[222,208,184]);const j=licin(.2,.8,Math.sin((t+v*.05)*31+n(t*5,v*2)*1.3));c=mx(c,[78,58,42],j*.45*licin(-.8,-.1,v));return n(t*30,v*10)>.34?mx(c,[196,104,44],.75):c}},
+ gerepoh:{s:.012,sirip:[74,82,88],f(t,v,n){let c=asas3(v,[70,84,92],[176,188,190],[240,242,238]);return n(t*46,v*14)>.6&&v>-.3?mx(c,[40,46,50],.55):c}},
  tenggiri:{s:0,sirip:[70,86,106],f(t,v,n){let c=asas3(v,[36,62,92],[170,186,198],[244,246,246]);const j=Math.sin(t*105+n(t*12,v*3)*2.2+v*2.2);return mx(c,[54,78,104],licin(.45,.85,j)*licin(-.75,-.35,v)*licin(.98,.5,v)*.75)}}
 };
 function lukisKulit(id,kepala){const K=KULIT[id],W=512,H=256,BW=432,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),d=im.data,tg=new Float32Array(W*H),n=(a,b)=>hingar(a+id.length*3.1,b+7.7);
@@ -104,7 +116,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),_a=V(),_b=V(),_c=V(),_q=new T.Quater
 export class Kawanan{
   constructor(O,mutu){this.O=O;this.ikan=[];this.kum=[];this.maks=(mutu=='rendah'||mutu=='telefon')?42:mutu=='sederhana'?52:80;this.t=0;this.bunyi=[]}
   bising(x,z,kuat){this.bunyi.push([x,z,kuat])}
-  pilih(x,z,h,jam,cu){const a=airDi(x,z),o=[];let s=0;const laut=jarakPantai(x,z)<-20;for(const id in SPESIES){const sp=SPESIES[id];let w=sp.hab[a.id]||0;if(a.id=='pantai'&&!laut)w*=.6;if(!w||-h<sp.dlm[0]+.15)continue;w*=(1-sp.jarang*.72)*(.35+aktifMasa(sp,jam));if(-h<sp.dlm[0]*1.6)w*=.5;o.push([id,w]);s+=w}let r=Math.random()*s;for(const[id,w]of o)if((r-=w)<=0)return id;return null}
+  pilih(x,z,h,jam,cu){const a=airDi(x,z),o=[];let s=0;const laut=jarakPantai(x,z)<-20;for(const id in SPESIES){const sp=SPESIES[id];let w=sp.hab[a.id]||0;if(LOKASI[a.id]?.laut&&!laut)w*=.6;if(!w||-h<sp.dlm[0]+.15)continue;w*=(1-sp.jarang*.72)*(.35+aktifMasa(sp,jam));if(-h<sp.dlm[0]*1.6)w*=.5;o.push([id,w]);s+=w}let r=Math.random()*s;for(const[id,w]of o)if((r-=w)<=0)return id;return null}
   lahir(f,jam,cu){for(let c=0;c<10;c++){const a=Math.random()*6.283,d=9+Math.random()*52,x=f.x+Math.cos(a)*d,z=f.z+Math.sin(a)*d,h=tinggiDi(x,z);if(h>-.7)continue;const id=this.pilih(x,z,h,jam,cu);if(!id)continue;const sp=SPESIES[id];const ada=this.ikan.reduce((s,i)=>s+(i.id==id),0);const muat=Math.min(this.O[id].maks,Math.ceil(this.maks*.26))-ada;if(muat<Math.min(3,sp.kawan[0]))continue;
       const n=Math.min(muat,sp.kawan[0]+Math.floor(Math.random()*(sp.kawan[1]-sp.kawan[0]+1))),y0=this.arasD(sp,x,z,h),K={id,p:V(x,y0,z),tuju:V(x,y0,z),t:0,n};this.kum.push(K);const besar=Math.pow(Math.random(),sp.pj[1]>.8?2.9:1.7);
       for(let i=0;i<n;i++){const L=campur(sp.pj[0],sp.pj[1],klem(besar*(.8+.4*Math.random())+(Math.random()<.04?.2:0)));this.ikan.push({id,sp,K,p:V(x+(Math.random()-.5)*2.5,klem(y0+(Math.random()-.5)*.8,h+.12,-.12),z+(Math.random()-.5)*2.5),v:V(),yaw:Math.random()*6.28,pit:0,bank:0,L,kg:sp.k*L*L*L*(.9+.2*Math.random()),fasa:Math.random()*6,amp:.05,bel:0,st:'ronda',ts:0,takut:0,was:.25+.5*sp.jarang+Math.random()*.25,lapar:Math.random(),of:V((Math.random()-.5)*2,(Math.random()-.5)*.8,(Math.random()-.5)*2).multiplyScalar(.5+L*1.6),rnd:Math.random()})}return}}

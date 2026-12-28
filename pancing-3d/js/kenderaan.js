@@ -1,6 +1,6 @@
 // kenderaan.js — kereta, pacuan 4×4, motosikal, bot dan kayak: fizik, apungan, bahan api.
 import * as T from 'three';
-import {tinggiDi,lantaiDi,jalanDi,topengDi,klem,campur,licin,lautDi} from './dunia.js';
+import {tinggiDi,lantaiDi,jalanDi,topengDi,klem,campur,licin,lautDi,lapDekat} from './dunia.js';
 import {U,ombakDi} from './rupa.js';
 import {modelKereta,modelPacuan,modelMotor,modelBot,modelKayak,HALANG} from './binaan.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),c=V(),n=V(),m4=new T.Matrix4(),q=new T.Quaternion();
@@ -22,7 +22,7 @@ export class Kenderaan{
   dudukan(o){const t=this.D.tempat;if(this.berdiri&&this.G.pc.s!='simpan')o.set(0,.10,-.42);else o.set(...t);return this.g.localToWorld(o)}
   kemas(dt,inp,pandu){const D=this.D,p=this.p;const brg=pandu;let gas=brg?inp.y:0,st=brg?-inp.x:0;if(this.bot&&inp.brek)gas=Math.abs(this.v)>.25?-Math.sign(this.v):0;if(D.tangki&&this.api<=0){gas=0;if(brg&&inp.y>.3&&!this.tb){this.tb=1;this.G.ui.pesan('Bahan api habis. Guna jerikan atau isi di jeti.')}}else this.tb=0;this.gas+=(Math.abs(gas)-this.gas)*Math.min(1,dt*4);if(D.guna&&brg&&!this.awam)this.api=Math.max(0,this.api-D.guna*dt*(.12+Math.abs(gas))*.38);
     this.bot?this.air(dt,gas,st,inp):this.darat(dt,gas,st,inp);if(D.tangki&&!this.awam)this.G.inv.api[this.id]=this.api}
-  darat(dt,gas,st,inp){if(this.hb){if(gas>.3&&this==this.G.kend&&!this.th){this.th=1;this.G.ui.pesan('Brek tangan masih ditarik.')}else if(!gas)this.th=0;gas=0}const D=this.D,p=this.p,j=jalanDi(p.x,p.z),jl=j&&j.d<4.6,tn=topengDi(p.x,p.z,0)>.25;let mk=jl?D.maks:tn?Math.max(D.luar,9):D.luar;const hj=U.uHujan.value;const fx=Math.sin(this.yaw),fz=Math.cos(this.yaw);
+  darat(dt,gas,st,inp){if(this.hb){if(gas>.3&&this==this.G.kend&&!this.th){this.th=1;this.G.ui.pesan('Brek tangan masih ditarik.')}else if(!gas)this.th=0;gas=0}const D=this.D,p=this.p,j=jalanDi(p.x,p.z),jl=j&&j.d<4.6||topengDi(p.x,p.z,0)>.99&&lapDekat(p.x,p.z).d<420,tn=topengDi(p.x,p.z,0)>.25;let mk=jl?D.maks:tn?Math.max(D.luar,9):D.luar;const hj=U.uHujan.value;const fx=Math.sin(this.yaw),fz=Math.cos(this.yaw);
     const h=tinggiDi(p.x,p.z);if(!jl&&h<.12)mk=Math.min(mk,this.id=='pacuan'?3:1.2);const brek=inp.brek||inp.lompat&&gas>=0;if(inp.brek)gas=0;if(this.hb)this.v-=Math.sign(this.v)*Math.min(Math.abs(this.v),8.5*dt);if(gas>0)this.v+=D.ac*gas*dt*(1-klem(Math.abs(this.v)/mk)**2);else if(gas<0)this.v+=(this.v>.5?-9:-D.ac*.6)*-gas*dt*(this.v<-4?0:1);if(brek)this.v-=Math.sign(this.v)*Math.min(Math.abs(this.v),11*dt);
     if(this.v>mk)this.v-=(this.v-mk)*Math.min(1,dt*1.8);this.v-=this.v*dt*(gas?.05:.35);if(!gas&&Math.abs(this.v)<.12)this.v=0;this.st+=(st*.62-this.st)*Math.min(1,dt*(this.id=='motor'?5:3.6));const w=klem(this.v/ (1.2+Math.abs(this.v)*.55),-1.6,1.6)*this.st*D.stereng*(1-hj*.12)*(this.hb&&Math.abs(this.v)>4?1.7:1);this.yaw+=w*dt*1.7;
     // cerun menarik kenderaan

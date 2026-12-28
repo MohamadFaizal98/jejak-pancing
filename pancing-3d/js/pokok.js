@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {diTapak,jalanDi,tinggiDi,topengDi,cincang,rawak,H,klem,licin,sungaiDi,hingar,jarakPantai,LOKASI} from './dunia.js';
+import {diTapak,jalanDi,tinggiDi,topengDi,cincang,rawak,H,klem,licin,sungaiDi,hingar,jarakPantai,LOKASI,bakauDi,matiDi,batuDi,jeramDi,lumpurDi,TERATAI,BOR} from './dunia.js';
 import {PANDANG,U} from './rupa.js';
 export const pemuat=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export function keFloat(g){for(const k in g.attributes){const a=g.attributes[k];if(/^skin/.test(k))continue;const n=a.itemSize,o=new Float32Array(a.count*n);for(let i=0;i<a.count;i++)for(let c=0;c<n;c++)o[i*n+c]=a.getComponent(i,c);g.setAttribute(k,new T.BufferAttribute(o,n))}return g}
@@ -90,11 +90,11 @@ export class Rimba{
     const me=this.meP=new T.Mesh(g,m);me.frustumCulled=false;me.receiveShadow=false;rupa.ad.add(me)}
   // jana pokok bagi satu sel 128 m
   jana(ci,cj){const o=[],S=7.4,n=Math.ceil(128/S);for(let a=0;a<n;a++)for(let b=0;b<n;b++){const gi=ci*n+a,gj=cj*n+b,r=k=>cincang(gi,gj,k),x=ci*128+(a+.15+.7*r(1))*128/n,z=cj*128+(b+.15+.7*r(2))*128/n;if(Math.abs(x)>H-20||Math.abs(z)>H-20)continue;const h=tinggiDi(x,z);let j=-1,s=.78+.5*r(3);
-      const bk=x<-1600&&x>-2720&&Math.abs(z+350)<560;const f=topengDi(x,z,1);
-      if(h<.4){if(bk&&h>-.75&&r(4)<.8&&sungaiDi(x,z)>-3)j=r(5)<.86?BAKAU:NIPAH;else if(x>420&&x<1750&&z<-1330&&z>-2420&&h<-1.6&&h>-15&&r(4)<.075){j=MATI;s=.7+.6*r(3)+Math.max(0,-h-6)*.05}else if(h>.1&&r(4)<.12&&jarakPantai(x,z)>160&&!bk&&Math.abs(x)>900&&h<.4)j=NIPAH;if(j<0)continue}
+      const bk=bakauDi(x,z);const f=topengDi(x,z,1);
+      if(h<.4){if(bk&&h>-.75&&r(4)<.8&&sungaiDi(x,z)>-3)j=r(5)<.86?BAKAU:NIPAH;else if(matiDi(x,z)&&h<-1.6&&h>-15&&r(4)<.075){j=MATI;s=.7+.6*r(3)+Math.max(0,-h-6)*.05}else if(h>.1&&r(4)<.12&&jarakPantai(x,z)>160&&!bk&&(BOR||Math.abs(x)>900)&&h<.4)j=NIPAH;if(j<0)continue}
       else{const ps=topengDi(x,z,2);if(f<.02&&h<4.5&&h>.9&&ps>.55&&jarakPantai(x,z)<75){if(r(4)<.2)j=KELAPA}
         else if(f>.02&&r(4)<f*.97){if(bk&&h<3)j=r(5)<.9?BAKAU:NIPAH;else{const q=r(5);j=q<.2?RIMBA:q<.58?SEDERHANA:q<.93?RENDAH:h<70?BULUH:RENDAH;if(sungaiDi(x,z)<22&&q>.8)j=BULUH;if(h>210&&j==RIMBA)j=SEDERHANA}}
-        else if(topengDi(x,z,0)>.02&&f<.02){for(const k in LOKASI){const l=LOKASI[k];if(!l.pusat)continue;const d=Math.hypot(x-l.pusat[0],z-l.pusat[1]);if(d<72&&d>43&&r(4)<.16)j=k=='sepetang'||k=='pantai'||r(5)<.6?KELAPA:RENDAH}}
+        else if(topengDi(x,z,0)>.02&&f<.02){for(const k in LOKASI){const l=LOKASI[k];if(!l.pusat)continue;const d=Math.hypot(x-l.pusat[0],z-l.pusat[1]);if(d<72&&d>43&&r(4)<.16)j=k=='sepetang'||l.laut||r(5)<.6?KELAPA:RENDAH}}
         if(j<0||diTapak(x,z,2.2)||jalanDi(x,z)?.d<5.2)continue}
       if(h>.4&&topengDi(x,z,0)>.01&&jalanDi(x,z)?.d<7.5)continue;
       o.push(x,h-(j==MATI||j==BAKAU?.15:.25),z,s,j,r(6))}
@@ -137,7 +137,7 @@ export async function tanamBawah(rupa,tex,lapor){const q=rupa.q,ad=rupa.ad,L=[],
   const D=(o,kol=0xffffff,g=1.6)=>{const m=o.mat;const n=new T.MeshStandardMaterial({map:m.map,alphaTest:.42,alphaToCoverage:a2c,side:2,roughness:.8,color:kol,vertexColors:true,envMapIntensity:.5});return hidupkan(n,{goyang:g,lut:.8})};
   const W=g=>{const p=g.attributes.position,c=new Float32Array(p.count*3);g.computeBoundingBox();const h=Math.max(.05,g.boundingBox.max.y);for(let i=0;i<p.count;i++){const a=klem(.35+.75*p.getY(i)/h);c[i*3]=c[i*3+1]=c[i*3+2]=a;}g.setAttribute('color',new T.BufferAttribute(c,3));const n=g.attributes.normal;for(let i=0;i<n.count;i++){N3.set(n.getX(i),Math.abs(n.getY(i))+.9,n.getZ(i)).normalize();n.setXYZ(i,N3.x,N3.y,N3.z)}return g};
   const T_=(o,mat,x)=>{if(q.ringan){x.bayang=0;x.pantul=0}const t=new Tabur(ad,o.geo,mat,x);L.push(t);return t};
-  const hutan=(x,z,f0,p,r,s0,s1,w=1)=>{const f=topengDi(x,z,1);if(f<f0||r(0)>p)return;const y=tinggiDi(x,z);if(y<.55)return;if(x<-1600&&x>-2720&&Math.abs(z+350)<560&&y<3)return;return{y:y-.03,s:s0+(s1-s0)*r(1),ry:r(2)*6.28,w:.75+.4*r(3)}};
+  const hutan=(x,z,f0,p,r,s0,s1,w=1)=>{const f=topengDi(x,z,1);if(f<f0||r(0)>p)return;const y=tinggiDi(x,z);if(y<.55)return;if(y<3&&bakauDi(x,z))return;return{y:y-.03,s:s0+(s1-s0)*r(1),ry:r(2)*6.28,w:.75+.4*r(3)}};
   const R=30+18*k;const tompok=(x,z,b)=>hingar(x/11+b,z/11-b);
   T_({geo:W(paku[0].geo)},D(paku[0],0xcfe0b0),{R,jarak:1.9,maks:900,benih:10,syarat:(x,z,r)=>tompok(x,z,1)>-.1?hutan(x,z,.25,.75,r,.9,1.7):null});
   T_({geo:W(paku[2].geo)},D(paku[2],0xcfe0b0),{R:R*.8,jarak:1.6,maks:900,benih:20,syarat:(x,z,r)=>tompok(x,z,4)>-.05?hutan(x,z,.15,.6,r,.9,1.6):null});
@@ -146,11 +146,11 @@ export async function tanamBawah(rupa,tex,lapor){const q=rupa.q,ad=rupa.ad,L=[],
   T_({geo:W(semak[1].geo)},D(semak[1],0x9fc070),{R:R*1.1,jarak:2.3,maks:700,benih:50,syarat:(x,z,r)=>{const f=topengDi(x,z,1);return hutan(x,z,.05,f<.7?.75:.3,r,1.2,2.6)}});
   const gp=palas(3);T_({geo:gp},this_daun(rupa,tex),{R:R*1.5,jarak:4.6,maks:520,benih:60,pantul:0,syarat:(x,z,r)=>hutan(x,z,.3,.55,r,.8,1.9)});
   const grA={geo:W(jarangkan(gabung([rumput[1].geo,rumput[3].geo]),q.helai))};
-  T_(grA,D(rumput[0],0xa9c878),{R:15+9*k,jarak:q.jRumput,maks:Math.ceil(3.2*((15+9*k)/q.jRumput)**2),benih:70,syarat:(x,z,r)=>{const f=topengDi(x,z,1),j=topengDi(x,z,0),y=tinggiDi(x,z);if(y<.35||r(0)>.92||j>.45&&r(5)>.12)return;if(topengDi(x,z,2)>.72&&y<3.4)return;if(f>.55&&r(4)>.25)return;if(x<-1600&&x>-2720&&Math.abs(z+350)<560&&y<2)return;return{y:y-.02,s:(.9+1.3*r(1)*r(1))*(1+Math.max(0,hingar(x/7,z/7))*1.6),ry:r(2)*6.28,w:.8+.4*r(3)}}});
+  T_(grA,D(rumput[0],0xa9c878),{R:15+9*k,jarak:q.jRumput,maks:Math.ceil(3.2*((15+9*k)/q.jRumput)**2),benih:70,syarat:(x,z,r)=>{const f=topengDi(x,z,1),j=topengDi(x,z,0),y=tinggiDi(x,z);if(y<.35||r(0)>.92||j>.45&&r(5)>.12)return;if(topengDi(x,z,2)>.72&&y<3.4)return;if(f>.55&&r(4)>.25)return;if(y<2&&bakauDi(x,z))return;return{y:y-.02,s:(.9+1.3*r(1)*r(1))*(1+Math.max(0,hingar(x/7,z/7))*1.6),ry:r(2)*6.28,w:.8+.4*r(3)}}});
   // batu
   const mB=new T.MeshStandardMaterial({map:batu[0].mat.map,normalMap:batu[0].mat.normalMap,roughness:.85,color:0xc4c8bc});
   const duduk=g=>{g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-(b.min.y*.7+b.max.y*.3),-(b.min.z+b.max.z)/2);const s=1/Math.max(b.max.x-b.min.x,b.max.z-b.min.z);g.scale(s,s,s);return g};
-  batu.slice(0,4).forEach((b,i)=>T_({geo:duduk(b.geo)},mB,{R:i<2?120:70,jarak:i<2?11:6,maks:i<2?420:460,benih:100+i*10,bayang:1,pantul:1,syarat:(x,z,r)=>{const t=sungaiDi(x,z),tahan=Math.hypot(x-280,z+350)<760&&t<26,y=tinggiDi(x,z);let p=tahan?.62:y<-.5?.10:topengDi(x,z,3)>.4?.5:topengDi(x,z,1)>.3?.05:0;const tk=x>420&&x<1750&&z<-1330&&z>-2420||x<-450&&x>-1500&&z<-1600;if(tk&&y<2.5)p=.22;if(x<-1500&&y<1)p*=.15;if(topengDi(x,z,0)>.15&&y>.3)p*=.04;for(const id in LOKASI){const l=LOKASI[id];if(l.tebing&&Math.hypot(x-l.tebing[0],z-l.tebing[1])<26)p=0}if(r(0)>p)return;const s=(i<2?1.2+3.6*r(1)*r(1):.5+1.2*r(1))*(y<-6?1.5:1);return{y:y-.05*s,s,ry:r(2)*6.28,rx:(r(3)-.5)*.35,rz:(r(4)-.5)*.35,w:.7+.4*r(5)}}}));
+  batu.slice(0,4).forEach((b,i)=>T_({geo:duduk(b.geo)},mB,{R:i<2?120:70,jarak:i<2?11:6,maks:i<2?420:460,benih:100+i*10,bayang:1,pantul:1,syarat:(x,z,r)=>{const t=sungaiDi(x,z),tahan=t<26&&jeramDi(x,z),y=tinggiDi(x,z);let p=tahan?.62:y<-.5?.10:topengDi(x,z,3)>.4?.5:topengDi(x,z,1)>.3?.05:0;const tk=batuDi(x,z);if(tk&&y<2.5)p=.22;if(lumpurDi(x)&&y<1)p*=.15;if(topengDi(x,z,0)>.15&&y>.3)p*=.04;for(const id in LOKASI){const l=LOKASI[id];if(l.tebing&&Math.hypot(x-l.tebing[0],z-l.tebing[1])<26)p=0}if(r(0)>p)return;const s=(i<2?1.2+3.6*r(1)*r(1):.5+1.2*r(1))*(y<-6?1.5:1);return{y:y-.05*s,s,ry:r(2)*6.28,rx:(r(3)-.5)*.35,rz:(r(4)-.5)*.35,w:.7+.4*r(5)}}}));
   // kayu tumbang & akar — juga di dasar air
   const pusat=(g,p)=>{g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y-(b.max.y-b.min.y)*p,-(b.min.z+b.max.z)/2);return g};
   const mL=o=>new T.MeshStandardMaterial({map:o.mat.map,normalMap:o.mat.normalMap,roughness:.9,color:0xb0a594});
@@ -161,15 +161,15 @@ export async function tanamBawah(rupa,tex,lapor){const q=rupa.q,ad=rupa.ad,L=[],
   // rumpai air: reben beralun
   const rb=new Bina();{const r=rawak(8);for(let i=0;i<16;i++){const a=r()*6.283,q=r()*.35,h=.7+.9*r(),b=rb.p.length/3;for(let j=0;j<=5;j++){const f=j/5,w=.028*(1-f*.75),x=Math.cos(a)*(q+.22*f*f),z=Math.sin(a)*(q+.22*f*f);rb.p.push(x-Math.sin(a)*w,h*f,z+Math.cos(a)*w,x+Math.sin(a)*w,h*f,z-Math.cos(a)*w);rb.n.push(0,1,0,0,1,0);rb.u.push(0,f,1,f);const c=.35+.75*f;rb.c.push(c,c,c,c,c,c)}for(let j=0;j<5;j++){const k=b+j*2;rb.i.push(k,k+1,k+2,k+1,k+3,k+2)}}}
   const mR=new T.MeshStandardMaterial({color:0x4d7a2a,side:2,roughness:.5,vertexColors:true});mR.onBeforeCompile=s=>{s.uniforms.uT=U.uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;float fz=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;transformed.x+=sin(uT*.9+fz+position.y*1.7)*.16*position.y*position.y;transformed.z+=cos(uT*.7+fz*1.3+position.y*1.4)*.12*position.y*position.y;')};
-  T_({geo:rb.geo()},mR,{R:26+12*k,jarak:.95,maks:k>.6?2200:1000,benih:230,syarat:(x,z,r)=>{const y=tinggiDi(x,z);if(y>-.55||y<-9)return;if(jarakPantai(x,z)<0&&x<0)return;const t=hingar(x/9+3,z/9)+.45*hingar(x/3.5,z/3.5);if(t<.12||r(0)>.85)return;const s=Math.min(-y*.75,.7+1.6*r(1));return{y:y-.02,s,ry:r(2)*6.28,w:.65+.6*r(3)}}});
+  T_({geo:rb.geo()},mR,{R:26+12*k,jarak:.95,maks:k>.6?2200:1000,benih:230,syarat:(x,z,r)=>{const y=tinggiDi(x,z);if(y>-.55||y<-9)return;if(jarakPantai(x,z)<0&&x<0&&!BOR)return;const t=hingar(x/9+3,z/9)+.45*hingar(x/3.5,z/3.5);if(t<.12||r(0)>.85)return;const s=Math.min(-y*.75,.7+1.6*r(1));return{y:y-.02,s,ry:r(2)*6.28,w:.65+.6*r(3)}}});
   // teratai Tasik Chini
   const tr=new Bina();{const r=rawak(5);for(let i=0;i<7;i++){const cx=(r()-.5)*2.4,cz=(r()-.5)*2.4,R=.2+.26*r(),a0=r()*6.283,b=tr.p.length/3;tr.p.push(cx,.03,cz);tr.n.push(0,1,0);tr.u.push(0,0);tr.c.push(.8,.9,.6);for(let k=0;k<=18;k++){const a=a0+.16+k/18*5.96,w=R*(1+.05*Math.sin(k*1.7));tr.p.push(cx+Math.cos(a)*w,.03+.025*(k%3==0),cz+Math.sin(a)*w);tr.n.push(0,1,0);tr.u.push(0,0);tr.c.push(.42,.62,.24);if(k)tr.i.push(b,b+k+1,b+k)}}
     for(let q=0;q<2;q++){const cx=(r()-.5)*1.6,cz=(r()-.5)*1.6;for(let l=0;l<3;l++)for(let k=0;k<8;k++){const a=k/8*6.283+l*.4,b=tr.p.length/3,e=.35+.38*l,w=.16;const X=Math.cos(a),Z=Math.sin(a);tr.p.push(cx,.12,cz,cx+X*w*.6*Math.cos(e)-Z*.035,.12+w*.6*Math.sin(e),cz+Z*w*.6*Math.cos(e)+X*.035,cx+X*w*Math.cos(e),.12+w*1.1*Math.sin(e),cz+Z*w*Math.cos(e),cx+X*w*.6*Math.cos(e)+Z*.035,.12+w*.6*Math.sin(e),cz+Z*w*.6*Math.cos(e)-X*.035);for(let v=0;v<4;v++){tr.n.push(X*.4,.9,Z*.4);tr.u.push(0,0);tr.c.push(2.1,v==2?.75:1.3,1.55)}tr.i.push(b,b+1,b+2,b,b+2,b+3)}}}
-  T_({geo:tr.geo()},new T.MeshStandardMaterial({color:0x7d9a55,side:2,roughness:.35,vertexColors:true}),{R:130,jarak:2.7,maks:1600,benih:240,pantul:1,syarat:(x,z,r)=>{if(Math.hypot(x-1050,z-1120)>330)return;const y=tinggiDi(x,z);if(y>-.35||y<-2.9)return;const l=LOKASI.chini.tebing;if(Math.hypot(x-l[0],z-l[1])<24)return;const t=hingar(x/26+3,z/26);if(t<.02||r(0)>.75)return;return{y:0,s:.8+.5*r(1),ry:r(2)*6.28,w:.8+.35*r(3)}}});
+  T_({geo:tr.geo()},new T.MeshStandardMaterial({color:0x7d9a55,side:2,roughness:.35,vertexColors:true}),{R:130,jarak:2.7,maks:1600,benih:240,pantul:1,syarat:(x,z,r)=>{if(!TERATAI||Math.hypot(x-TERATAI[0],z-TERATAI[1])>TERATAI[2])return;const y=tinggiDi(x,z);if(y>-.35||y<-2.9)return;const l=LOKASI.chini.tebing;if(Math.hypot(x-l[0],z-l[1])<24)return;const t=hingar(x/26+3,z/26);if(t<.02||r(0)>.75)return;return{y:0,s:.8+.5*r(1),ry:r(2)*6.28,w:.8+.35*r(3)}}});
   // ranting kayu api (boleh dikutip)
   const kr=new Bina(),rk=rawak(4);for(let i=0;i<5;i++){const a=rk()*3.14,l=.35+.25*rk(),x=(rk()-.5)*.25,z=(rk()-.5)*.25;kr.tiub([[x-Math.cos(a)*l,.03+i*.012,z-Math.sin(a)*l,.012],[x,.05+i*.014,z,.02],[x+Math.cos(a)*l,.03+i*.012,z+Math.sin(a)*l,.01]],5)}
   const mK=new T.MeshStandardMaterial({map:tex.kulit,color:0xb79a78,roughness:.95,vertexColors:true});
-  const kayu=T_({geo:kr.geo()},mK,{R:46,jarak:8,maks:200,benih:250,simpan:1,bayang:1,syarat:(x,z,r)=>{const y=tinggiDi(x,z),f=topengDi(x,z,1);if(y<.5||f<.12&&!(topengDi(x,z,0)>.02&&r(4)<.25)||r(0)>.55)return;return{y:y+.0,s:.9+.5*r(1),ry:r(2)*6.28}}});
+  const kayu=T_({geo:kr.geo()},mK,{R:46,jarak:8,maks:200,benih:250,simpan:1,bayang:1,syarat:(x,z,r)=>{const y=tinggiDi(x,z),f=topengDi(x,z,1);if(y<.5||topengDi(x,z,0)>.35||f<.12&&!(topengDi(x,z,0)>.02&&r(4)<.25)||r(0)>.55)return;return{y:y+.0,s:.9+.5*r(1),ry:r(2)*6.28}}});
   return{senarai:L,kayu,batuMat:mB,Bina}}
 let _md;function this_daun(rupa,tex){return _md||(_md=hidupkan(new T.MeshStandardMaterial({map:tex.daun,alphaTest:.42,alphaToCoverage:rupa.q.msaa>0,side:2,roughness:.58,vertexColors:true,color:0xdfeccf}),{goyang:1.6,lut:.9}))}
 export {Bina};
