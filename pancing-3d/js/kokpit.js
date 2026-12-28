@@ -1,4 +1,4 @@
-// kokpit.js — dalaman Saga dan pacuan, meter motor dan bot: papan pemuka dua warna, panel meter hidup, radio berpaparan, gear, cermin dan wau kecil yang berayun.
+// kokpit.js — dalaman Saga dan pacuan, meter motor dan radar bot: papan pemuka dua warna, panel meter hidup, radio berpaparan, gear, cermin dan wau kecil yang berayun.
 import * as T from 'three';
 import {kotak,silinder} from './binaan.js';
 import {klem,tinggiDi} from './dunia.js';
@@ -131,20 +131,27 @@ export function meterMotor(F_,st){const{hitam,kr}=bahan(),R=.068,q=new T.Group()
   // tangkai kecil dari kepala motor
   for(const s of[-1,1])F_.t(kr,silinder(.006,.006,.12,s*.030,1.115,.055,.12,0,8));
   return{kemas(dt,k,nm){const l=Math.abs(k.v)*3.6;jL.rotation.z=-LAJUM(l);jA.rotation.z=-APIM(k.api/k.D.tangki);const t=.14+.42*nm;mM.emissiveIntensity=t;jM.emissiveIntensity=.5+.7*nm;lN.emissiveIntensity=l<1?1.3:0;lU.emissiveIntensity=nm>.3?1.3:0}}}
-// ---- bot: kotak meter di atas tiang kecil: laju, pusingan enjin, minyak, kedalaman air dan kompas
-const LAJUB=k=>PI*.78+klem(k/60)*PI*1.44;
-function mukaBot(){const[c,g]=kanvas(1024,400);g.fillStyle='#0b0f13';g.fillRect(0,0,1024,400);g.textAlign='center';g.textBaseline='middle';const cr='#f4f0de';
-  const besar=(x,maks,lk,lb,merah,unit,sd)=>{g.fillStyle='#12181d';g.beginPath();g.arc(x,200,176,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#a9b0b2';g.stroke();for(let i=0;i<=maks/lk;i++){const v=i*lk,a=sd(v),b=i%Math.round(lb/lk)==0,X=Math.cos(a),Y=Math.sin(a);g.strokeStyle=v>=merah?'#ff5a36':cr;g.lineWidth=b?9:4;g.beginPath();g.moveTo(x+X*163,200+Y*163);g.lineTo(x+X*(b?134:148),200+Y*(b?134:148));g.stroke();if(b){g.fillStyle=v>=merah?'#ff7a55':cr;g.font=`700 42px ${F}`;g.fillText(v,x+X*104,200+Y*104)}}g.fillStyle='#c9c4b1';g.font=`600 28px ${F}`;g.fillText(unit,x,268)};
-  besar(196,60,5,10,50,'km/j',LAJUB);besar(828,6,.5,1,5,'x1000',PUT);
-  for(let i=0;i<=8;i++){const a=ATAS(i/8),b=i%4==0,X=Math.cos(a),Y=Math.sin(a);g.strokeStyle=i<2?'#ff5a36':cr;g.lineWidth=b?8:5;g.beginPath();g.moveTo(512+X*112,165+Y*112);g.lineTo(512+X*(b?86:97),165+Y*(b?86:97));g.stroke()}g.fillStyle=cr;g.font=`700 36px ${F}`;g.fillText('K',410,158);g.fillText('P',614,158);g.fillStyle='#c9c4b1';g.font=`600 26px ${F}`;g.fillText('MINYAK',512,206);g.fillText('DALAM AIR',512,250);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
-export function meterBot(H,g){const{gelap,hitam,kr}=bahan(),z=.06,y=.70,rx=-.42,L=.50,T_=L*400/1024,mirip=(m,w,h,d,dy,dz)=>{const o=kotak(w,h,d,0,dy,dz);o.rotateX(-rx);o.translate(0,y,z);H.t(m,o)};
-  // tiang, tapak dan kotak
-  H.t(kr,silinder(.026,.026,.50,0,.35,z+.06,0,0,16));H.t(hitam,silinder(.075,.085,.02,0,.112,z+.06,0,0,20),silinder(.040,.050,.06,0,.585,z+.06,0,0,16));
-  mirip(gelap,L+.05,T_+.05,.075,0,.044);mirip(hitam,L+.02,T_+.02,.02,0,.012);mirip(gelap,L+.07,.016,.13,T_/2+.030,.012);for(const s of[-1,1]){const o=kotak(.014,T_+.05,.10,s*(L/2+.028),0,.026);o.rotateX(-rx);o.translate(0,y,z);H.t(gelap,o)}
-  const{jr,mM,jM}=panelMeter(g,mukaBot(),0,y,z-.001,rx,hitam,L,T_),Y=v=>v*.8,jL=jr(196,Y(200),.078),jP=jr(828,Y(200),.078),jA=jr(512,Y(165),.050);
-  const n=new T.Vector3(0,Math.sin(-rx),-Math.cos(rx)),u=new T.Vector3(0,Math.cos(rx),Math.sin(-rx)),lcd=new T.Vector3(0,y,z).addScaledVector(n,.004).addScaledVector(u,-.052),{radio:papar,rM}=paparRadio(g,lcd.x,lcd.y,lcd.z-.001,rx,.125);
-  // kompas di atas kotak
-  const ky=y+.175,kz=z+.085;{const o=new T.CylinderGeometry(.058,.066,.06,28);o.rotateX(PI/2+.55);o.translate(0,ky-.0172,kz+.0281);H.t(hitam,o)}const q=new T.Group();q.position.set(0,ky,kz);q.rotation.set(-.55,PI,0,'YXZ');const t=kad('kompas'),kM=new T.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.14,roughness:1,color:0x6a6a6a,envMapIntensity:.3,transparent:true}),kp=new T.Mesh(new T.CircleGeometry(.054,32),kM);kp.position.z=.002;const gl=new T.Mesh(new T.TorusGeometry(.056,.004,8,32),kr),tn=new T.Mesh(new T.ConeGeometry(.006,.015,3),jM);tn.rotation.z=PI;tn.position.set(0,.049,.005);q.add(kp,gl,tn);g.add(q);
-  let pm=.8,tk=0;return{kemas(dt,k,nm){const l=Math.abs(k.v)*3.6,ps=k.api>0?.8+klem(l/44)*3.9+Math.abs(k.gas||0)*.6:0;pm+=(ps-pm)*(1-Math.exp(-dt*4));jL.rotation.z=-LAJUB(l);jP.rotation.z=-PUT(pm);jA.rotation.z=-ATAS(k.api/k.D.tangki);kp.rotation.z=PI-k.yaw;const e=.16+.34*nm;mM.emissiveIntensity=e;kM.emissiveIntensity=e+.2;/* lampu bot terang: muka meter digelapkan supaya tidak silau */mM.color.setScalar(1-.55*nm);kM.color.setScalar(.42-.32*nm);jM.emissiveIntensity=.5+.7*nm;rM.emissiveIntensity=.85+.4*nm;
-    tk-=dt;if(tk<0){tk=.4;papar(Math.max(0,-tinggiDi(k.p.x,k.p.z)).toFixed(1)+' m')}}}}
+// ---- bot: skrin radar ikan di atas tiang kecil. Hadapan bot di atas; warna ikut saiz ikan. Di sebelahnya: dalam air, laju dan minyak
+const JR=32,NR=26;
+export function radarBot(H,g){const{gelap,hitam,kr}=bahan(),z=.06,y=.745,rx=-.42,W=640,T0=432,L=.50,T_=L*T0/W,mirip=(m,w,h,d,dx,dy,dz)=>{const o=kotak(w,h,d,dx,dy,dz);o.rotateX(-rx);o.translate(0,y,z);H.t(m,o)};
+  // tiang, tapak, kotak kalis air, pelindung matahari dan tombol
+  H.t(kr,silinder(.026,.026,.50,0,.35,z+.06,0,0,16));H.t(hitam,silinder(.075,.085,.02,0,.112,z+.06,0,0,20),silinder(.040,.050,.08,0,.590,z+.07,0,0,16));
+  mirip(gelap,L+.05,T_+.085,.075,0,-.018,.044);mirip(hitam,L+.02,T_+.02,.02,0,0,.012);mirip(gelap,L+.07,.016,.12,0,T_/2+.030,.010);for(const s of[-1,1])mirip(gelap,.014,T_+.05,.09,s*(L/2+.028),0,.022);
+  for(let i=0;i<4;i++)mirip(i?kr:S(0xc8401f,.5),.034,.012,.012,.12-i*.055,-T_/2-.034,.004);
+  const[c,q]=kanvas(W,T0),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;const M=new T.MeshBasicMaterial({map:t}),sk=new T.Mesh(new T.PlaneGeometry(L,T_),M);sk.position.set(0,y,z-.001);sk.rotation.set(rx,PI,0,'YXZ');g.add(sk);
+  const[dc,dg]=kanvas(NR,NR),dm=dg.createImageData(NR,NR);let td=0,tl=0,sp=0,senarai=[],bil=0,dalam=0;
+  const cx=212,cy=216,R=196;
+  const tulis=(x,yy,s,w,u,al='left')=>{q.fillStyle=w;q.font=`700 ${s}px ${F}`;q.textAlign=al;q.fillText(u,x,yy)};
+  const lukis=k=>{const G=k.G,p=k.p,fx=Math.sin(k.yaw),fz=Math.cos(k.yaw),Q=(x,zz)=>{const dx=x-p.x,dz=zz-p.z;return[cx+(-dx*fz+dz*fx)/JR*R,cy-(dx*fx+dz*fz)/JR*R]};
+    q.fillStyle='#07141a';q.fillRect(0,0,W,T0);q.textBaseline='middle';q.save();q.beginPath();q.arc(cx,cy,R,0,7);q.clip();q.imageSmoothingEnabled=true;q.drawImage(dc,cx-R,cy-R,R*2,R*2);
+    for(let i=0;i<14;i++){q.fillStyle=`rgba(120,255,190,${.17*(1-i/14)})`;q.beginPath();q.moveTo(cx,cy);q.arc(cx,cy,R,sp-(i+1)*.07,sp-i*.07);q.fill()}
+    q.strokeStyle='rgba(170,255,214,.40)';q.lineWidth=2.5;for(const r of[.333,.666]){q.beginPath();q.arc(cx,cy,R*r,0,7);q.stroke()}q.beginPath();q.moveTo(cx-R,cy);q.lineTo(cx+R,cy);q.moveTo(cx,cy-R);q.lineTo(cx,cy+R);q.stroke();
+    const K=new Map();bil=0;for(const i of G.K.ikan){const d=Math.hypot(i.p.x-p.x,i.p.z-p.z);if(d>JR)continue;bil++;const[x,v]=Q(i.p.x,i.p.z);let sd=(Math.atan2(v-cy,x-cx)-sp)%(PI*2);if(sd>0)sd-=PI*2;q.globalAlpha=1+sd/(PI*2)*.5;q.fillStyle=i.L>.7?'#ff6a48':i.L>.35?'#ffd257':'#b6ffe2';q.beginPath();q.arc(x,v,7+Math.min(9,i.L*9),0,7);q.fill();const o=K.get(i.id);if(!o||d<o.d)K.set(i.id,{d,s:i.sp,b:Math.max(o?.b||0,i.L)})}q.globalAlpha=1;
+    if(G.kend==k&&['air','lawan'].includes(G.pc.s)){const[x,v]=Q(G.pc.p.x,G.pc.p.z);q.strokeStyle='#fff';q.lineWidth=5;q.beginPath();q.arc(x,v,13,0,7);q.stroke()}
+    q.fillStyle='#fff';q.beginPath();q.moveTo(cx,cy-22);q.lineTo(cx+15,cy+17);q.lineTo(cx,cy+8);q.lineTo(cx-15,cy+17);q.fill();q.restore();q.strokeStyle='#dfe8df';q.lineWidth=5;q.beginPath();q.arc(cx,cy,R,0,7);q.stroke();
+    {const x=cx-fx*(R-24),v=cy+fz*(R-24);q.fillStyle='#07141a';q.beginPath();q.arc(x,v,19,0,7);q.fill();tulis(x,v+1,30,'#ff6a48','U','center')}
+    // lajur maklumat
+    const X=436;tulis(X,32,34,'#a9cfc4','DALAM AIR');tulis(X,84,66,'#b6ffe2',dalam.toFixed(1)+' m');tulis(X,140,34,'#a9cfc4','LAJU');tulis(X,186,50,'#f4f0de',Math.round(Math.abs(k.v)*3.6)+' km/j');tulis(X,234,34,'#a9cfc4','MINYAK');const f=klem(k.api/k.D.tangki);q.fillStyle='#22363a';q.fillRect(X,258,180,20);q.fillStyle=f<.2?'#ff6a48':'#4fd08a';q.fillRect(X,258,180*f,20);
+    tulis(X,312,38,'#f4f0de',bil?bil+' ikan':'Tiada ikan');senarai=[...K.values()].sort((a,b)=>a.d-b.d).slice(0,2);senarai.forEach((a,i)=>{q.fillStyle=a.b>.7?'#ff8a6c':a.b>.35?'#ffd257':'#b6ffe2';q.font=`700 36px ${F}`;q.textAlign='left';const nm=a.s.nama.replace(/^Ikan /i,'');q.fillText(`${nm[0].toUpperCase()+nm.slice(1)} ${Math.round(a.d)} m`,X,355+i*42,196)});t.needsUpdate=true};
+  return{kemas(dt,k,nm){M.color.setScalar(1-.25*nm);sp=(sp+dt/2.4*PI*2)%(PI*2);if((td-=dt)<0){td=.3;dalam=Math.max(0,-tinggiDi(k.p.x,k.p.z));const fx=Math.sin(k.yaw),fz=Math.cos(k.yaw),d=dm.data;for(let j=0;j<NR;j++)for(let i=0;i<NR;i++){const a=(i+.5-NR/2)/NR*2*JR,b=(NR/2-j-.5)/NR*2*JR,h=tinggiDi(k.p.x-fz*a+fx*b,k.p.z+fx*a+fz*b),o=(j*NR+i)*4;if(h<-.25){const v=klem(-h/9);d[o]=16-8*v;d[o+1]=92-46*v;d[o+2]=104-40*v}else{d[o]=38;d[o+1]=52;d[o+2]=36}d[o+3]=255}dg.putImageData(dm,0,0)}
+    if((tl-=dt)<0){tl=k.G.mod=='fp'?.07:.25;lukis(k)}}}}
