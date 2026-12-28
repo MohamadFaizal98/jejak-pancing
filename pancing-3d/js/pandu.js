@@ -17,7 +17,8 @@ export class PanduSendiri{
     const v=k.v,jauh=jr>8,T=this.pada(Math.min(S[n-1],Math.max(0,s)+5+Math.abs(v)*.8));if(jauh&&b==0){T[0]=a.x;T[1]=a.z}
     let e=Math.atan2(T[0]-x,T[1]-z)-k.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));let bl=0,y0=null;for(let q=0;q<=48;q+=8){const y=this.pada(Math.min(S[n-1],s+q))[2];if(y0!==null)bl+=Math.abs(Math.atan2(Math.sin(y-y0),Math.cos(y-y0)));y0=y}
     const maks={motor:12.5,kereta:15.5,pacuan:14}[k.id]||12;let vt=klem(maks-bl*7.5,5.5,maks);if(jauh)vt=Math.min(vt,4.5);if(Math.abs(e)>.6)vt=Math.min(vt,3.2);vt=Math.min(vt,Math.sqrt(3.4*Math.max(0,this.baki-3))+.4);
-    const o={x:klem(-e*2.1,-1,1),y:0,brek:false,lompat:false};if(this.baki<6&&b>=n-3){o.brek=true;if(Math.abs(v)<.4){this.siap=true;k.hb=true}return o}
+    const o={x:klem(-e*2.1,-1,1),y:0,brek:false,lompat:false};/* sudah sampai di sisi titik akhir (contoh selepas simpang tajam): berhenti, jangan berpusing mencarinya */if(this.baki<6&&b>=n-3||this.baki<20&&jrk(x,z,P[n-1].x,P[n-1].z)<8){o.brek=true;if(Math.abs(v)<.4){this.siap=true;k.hb=true}return o}
+    /* sasaran berada di dalam bulatan pusingan: undur dan betulkan arah */if(Math.abs(e)>1&&v>1&&!this.und)this.pu=(this.pu||0)+dt;else if(Math.abs(e)<.6)this.pu=0;if(this.pu>3.5){this.pu=0;this.und=1.6}
     if(this.und>0){this.und-=dt;o.y=-1;o.x=-o.x;return o}
     if(v<vt-.25)o.y=klem((vt-v)*.55,.22,1);else if(v>vt+1.2)o.brek=true;
     if(Math.abs(v)<.55){this.ts+=dt;if(this.ts>2.2){this.ts=0;this.und=1.5;if(++this.gagal>=3){this.gagal=0;const j=Math.min(n-1,b+(b?2:0)),q=P[j],w=P[Math.min(n-1,j+1)];this.und=0;this.letak={x:q.x,z:q.z,yaw:Math.atan2(w.x-q.x,w.z-q.z)}}}}else if(v>2){this.ts=0;if(v>5)this.gagal=0}
