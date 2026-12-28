@@ -102,10 +102,9 @@ export function binaKokpitPacuan(B,H,g,stir,C){
   H.t(hitam,kotak(.028,.028,.26,.075,.950,.20,-.30));
   // panel pintu, pemegang, pemutar tingkap, pembesar suara
   for(const s of[-1,1]){H.t(besi,kotak(.012,.40,1.16,s*.846,.965,.30));H.t(gelap,kotak(.030,.034,1.18,s*.842,1.180,.30),kotak(.016,.17,.80,s*.840,.885,.34));H.t(lembut,kotak(.06,.05,.38,s*.815,1.030,.22));H.t(kr,kotak(.010,.018,.085,s*.834,1.120,.55),silinder(.017,.017,.022,s*.828,.995,.60,0,PI/2,14),kotak(.010,.010,.10,s*.818,.995,.555));H.t(hitam,silinder(.030,.030,.012,s*.834,.995,.60,0,PI/2,16),silinder(.080,.080,.012,s*.832,.885,.64,0,PI/2,22));
-    // tiang cermin depan, tiang tengah dan pelindung matahari
-    const tiang=(a,b,t,m)=>{const v=new T.Vector3().subVectors(b,a),o=new T.BoxGeometry(t,t*.8,v.length()+.03);o.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),v.clone().normalize()));o.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);H.t(m,o)},V=(x,y,z)=>new T.Vector3(s*x,y,z);tiang(V(.645,1.835,.55),V(.690,1.455,1.02),.050,C);tiang(V(.690,1.455,1.02),V(.765,1.155,1.33),.050,C);tiang(V(.645,1.840,-.52),V(.645,1.840,.55),.050,C);tiang(V(.655,1.825,-.16),V(.850,1.190,-.16),.060,C);
+    // pelindung matahari dan cermin sisi
     H.t(kelabu,kotak(.40,.014,.13,s*.31,1.825,.475,.22));H.t(S(0x8b9da6,.18,{metalness:.15}),kotak(.150,.125,.004,s*1.02,1.30,.868))}
-  H.t(C,kotak(1.26,.035,.05,0,1.855,.555));H.t(kelabu,kotak(1.04,.010,1.00,0,1.866,-.02));
+  H.t(kelabu,kotak(1.04,.010,1.00,0,1.866,-.02));
   // cermin pandang belakang dan umpan ikan kecil yang berayun
   H.t(hitam,silinder(.007,.007,.07,0,1.800,.570,.5,0,8),kotak(.210,.056,.020,.02,1.752,.545,0,.16));H.t(S(0x4d5a62,.16,{metalness:.8}),kotak(.194,.044,.004,.0218,1.752,.5335,0,.16));
   const um=new T.Group();um.position.set(.02,1.725,.545);{const W=new T.Group(),t=(ge,m)=>{const o=new T.Mesh(ge,m);W.add(o);return o},hj=S(0x2f8f5b,.35,{metalness:.3}),pr=S(0xe6e2d2,.35,{metalness:.3}),mr=S(0xd2391f,.45,{side:2});t(new T.CylinderGeometry(.0009,.0009,.05,4),pr).position.y=-.025;

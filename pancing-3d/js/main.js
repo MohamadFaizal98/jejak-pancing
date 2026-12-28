@@ -64,7 +64,7 @@ class Permainan{
   getar(ms){if(sentuh&&this.tetap.getar!==false)try{navigator.vibrate?.(ms)}catch{}}
   arahPandang(o){const p=Math.cos(this.kamPitch);return o.set(Math.sin(this.kamYaw)*p,Math.sin(this.kamPitch),Math.cos(this.kamYaw)*p)}
   berteduh(p){{const q=D.lapDekat(p.x,p.z);if(q.d<60){const[u,v]=q.l.ke(p.x,p.z);if(u>139&&u<153&&Math.abs(v)<30)return true}}const y=lantaiDi(p.x,p.z,p.y+.5);if(y-tinggiDi(p.x,p.z)<.12)return false;const l=LOKASI[D.lokasiDekat(p.x,p.z).id];if(this.rumah?.di)return true;for(const[n,j]of[['wakaf',2.2],['kedai',4.4],['runcit',4]]){const w=l.W(...l.tapak[n]),q=[0,0,j];if(Math.hypot(p.x-w[0],p.z-w[1])<q[2])return true}return false}
-  bolehPancing(){const id=D.airDi(this.pl.p.x,this.pl.p.z).id;if(this.inv.permit[id])return true;this.ui.pesan(`Perlu permit memancing ${LOKASI[id].nama} (RM${LOKASI[id].permit}). Beli di peta GPS.`,5);return false}
+  bolehPancing(){const id=D.airDi(this.pl.p.x,this.pl.p.z).id;if(this.inv.permit[id])return true;this.ui.pesan(`Perlu permit memancing ${LOKASI[id].nama} (RM${LOKASI[id].permit}). Beli di Peta.`,5);return false}
   stat(k,n=1){const s=this.inv.stat;s[k]=(s[k]||0)+n;if(k=='hari'){this.cab={...cabaran(this,this.alam.hari),ada:0};this.ui?.pesan('Hari baharu. Cabaran harian telah bertukar.')}this.semakMisi()}
   xp(n){const I=this.inv,a0=arasDari(I.xp);I.xp+=Math.round(n);const a1=arasDari(I.xp);if(a1>a0){this.bunyi.berjaya();const bk=Object.values(D.SEMUA).filter(l=>l.aras==a1).map(l=>'permit '+l.nama);this.ui.pesan(`Naik ke aras ${a1}.`+(bk.length?` Kini boleh membeli ${bk.join(', ')}.`:' Peralatan baharu mungkin tersedia di kedai.'),7)}this.ui.segar()}
   get aras(){return arasDari(this.inv.xp)}
