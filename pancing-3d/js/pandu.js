@@ -27,7 +27,7 @@ export class PanduSendiri{
 
 // bot pandu sendiri: cari laluan air yang cukup dalam dan jauh dari tebing, ke tengah perairan atau balik ke jeti
 export class BotSendiri{
-  constructor(G,jenis){const k=G.kend,id=lokasiDekat(k.p.x,k.p.z).id,l=LOKASI[id],J=l.botJ;this.G=G;this.jenis=jenis;this.l=l;this.nama=jenis=='jeti'?'jeti '+l.nama:'tengah '+l.nama;this.i=0;this.ts=this.und=this.gagal=0;this.siap=false;
+  constructor(G,jenis){const k=G.kend,id=lokasiDekat(k.p.x,k.p.z).id,l=LOKASI[id],J=l[k.id+'J'];this.J=J;this.G=G;this.jenis=jenis;this.l=l;this.nama=jenis=='jeti'?'jeti '+l.nama:'tengah '+l.nama;this.i=0;this.ts=this.und=this.gagal=0;this.siap=false;
     const x0=Math.min(k.p.x,J[0],l.pusat[0])-110,x1=Math.max(k.p.x,J[0],l.pusat[0])+110,z0=Math.min(k.p.z,J[1],l.pusat[1])-110,z1=Math.max(k.p.z,J[1],l.pusat[1])+110,S=Math.max(4,Math.max(x1-x0,z1-z0)/130),W=Math.ceil((x1-x0)/S),T=Math.ceil((z1-z0)/S),n=W*T;
     const jr=new Float32Array(n).fill(1e9);for(let j=0;j<T;j++)for(let i=0;i<W;i++){const x=x0+i*S,z=z0+j*S;if(tinggiDi(x,z)>-.75||!i||!j||i==W-1||j==T-1)jr[j*W+i]=0}
     for(const q of G.jetiKaki){const i=Math.round((q[0]-x0)/S),j=Math.round((q[1]-z0)/S);if(i>=0&&j>=0&&i<W&&j<T)jr[j*W+i]=0}
@@ -43,7 +43,7 @@ export class BotSendiri{
     const P=[o[0]];for(let i=0;i<o.length-1;){let j=o.length-1;while(j>i+1&&!nampak(o[i],o[j]))j--;P.push(o[j]);i=j}this.p=P;if(P.length>1)P.shift();this.kiraBaki()}
   kiraBaki(){const k=this.G.kend;let L=0,x=k.p.x,z=k.p.z;for(let i=this.i;i<this.p.length;i++){L+=jrk(x,z,this.p[i][0],this.p[i][1]);x=this.p[i][0];z=this.p[i][1]}return this.baki=L}
   kemas(dt){const k=this.G.kend,P=this.p,x=k.p.x,z=k.p.z,v=k.v;while(this.i<P.length-1&&jrk(x,z,P[this.i][0],P[this.i][1])<7)this.i++;const T=P[this.i],o={x:0,y:0,brek:false,lompat:false};this.kiraBaki();
-    if(this.jenis=='jeti'&&(this.baki<9||jrk(x,z,...this.l.botJ)<11)){this.siap=true;this.tambat=true;return o}
+    if(this.jenis=='jeti'&&(this.baki<9||jrk(x,z,...this.J)<11)){this.siap=true;this.tambat=true;return o}
     if(this.baki<5+Math.max(0,v)*1.2){o.brek=true;if(Math.abs(v)<.5)this.siap=true;return o}
     let e=Math.atan2(T[0]-x,T[1]-z)-k.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));o.x=klem(-e*1.9,-1,1);if(this.und>0){this.und-=dt;o.y=-1;o.x=-o.x;return o}
     let vt=Math.min(8,1.8+this.baki*.22);if(Math.abs(e)>.5)vt=Math.min(vt,2.4);if(this.i<P.length-1)vt=Math.min(vt,2.6+jrk(x,z,T[0],T[1])*.25);if(v<vt)o.y=klem((vt-v)*.6,.2,1);else if(v>vt+1.5)o.y=-.5;
