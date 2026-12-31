@@ -138,7 +138,7 @@ export const lautDi=(x,z)=>klem(-jarakPantai(x,z)/60+.2);
 // ---------- tapak binaan kampung ----------
 // Setiap binaan: tempat pilihan (x,z setempat; +z ke air), kotak [x0,x1,z0,z1] termasuk ruang berdiri di hadapannya, dan jidar.
 // Tempat sebenar dicari pada tanah yang rata, jauh dari jalan raya dan tidak bertindih, kemudian tanahnya diratakan.
-const BINAAN=[['minyak',9,-9,[-1,1.4,-.9,2.4],.8],['kedai',-17,-33,[-4.4,6.4,-3.6,5.2],1.2],['runcit',-29.5,-33,[-4,4,-3.4,5.2],1.2],['pasar',15,-31,[-3.2,5,-2.4,3.2],1.2],['wakaf',-9,-14,[-2.6,2.6,-2.6,2.6],1],['parkir',0,-46,[-7,7,-3.4,3.4],1],['khemah',22,-10,[-1.8,1.8,-1.8,1.8],.6],['rumah1',-37,-52,[-5.2,5.2,-5.2,5.2],1.5],['rumah2',35,-54,[-5.2,5.2,-5.2,5.2],1.5],['rumah3',-30,-12,[-5.2,5.2,-5.2,5.2],1.5],['tiang1',-9,-26,[-.4,1.2,-.4,.4],.4],['tiang2',9,-26,[-.4,1.2,-.4,.4],.4]];
+const BINAAN=[['minyak',9,-9,[-1,1.4,-.9,2.4],.8],['kedai',-17,-33,[-4.4,6.4,-3.6,5.2],1.2],['runcit',-29.5,-33,[-4,4,-3.4,5.2],1.2],['pasar',15,-31,[-3.2,5,-2.4,3.2],1.2],['wakaf',-9,-14,[-2.6,2.6,-2.6,2.6],1],['parkir',0,-46,[-7,7,-3.4,3.4],1],['khemah',22,-10,[-1.8,1.8,-1.8,1.8],.6],['rumah1',-37,-52,[-5.2,5.2,-5.2,5.2],1.5],['rumah2',35,-54,[-5.2,5.2,-5.2,5.2],1.5],['rumah3',-30,-12,[-5.2,5.2,-5.2,5.2],1.5],['tiang1',-9,-26,[-.4,1.2,-.4,.4],.4],['tiang2',9,-26,[-.4,1.2,-.4,.4],.4],['gerai',7.2,-20,[-1.7,1.7,-1.6,2.2],.7]];
 const kotakT=[];// {x,z,c,s,u0,u1,v0,v1}
 export function diTapak(x,z,m=.35){for(const t of kotakT){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz>200)continue;const u=dx*t.c-dz*t.s,v=dx*t.s+dz*t.c;if(u>t.u0-m&&u<t.u1+m&&v>t.v0-m&&v<t.v1+m)return true}return false}
 function aturTapak(dJ){
