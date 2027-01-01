@@ -16,7 +16,7 @@ function mukaMeter(nm=['SAGA','1.3 S']){const[c,g]=kanvas(1024,320);g.fillStyle=
   g.font=`700 24px ${F}`;for(const[x,t,k]of[[512,'◀  ▶','#37d067'],[512,'BATERI','#ff5a36'],[512,'BREK','#ff5a36'],[512,'LAMPU','#4aa8ff']].map((v,i)=>[v[0],v[1],v[2],i])){}
   [['◀   ▶','#2f9a52'],['BATERI','#7d3a2c'],['BREK','#7d3a2c'],['LAMPU','#2f5f8f']].forEach(([t,k],i)=>{g.fillStyle=k;g.fillText(t,512,84+i*52)});
   g.font=`700 26px ${F}`;g.fillStyle='#b9bdb8';g.fillText('E',82,232);g.fillText('H',82,98);g.strokeStyle='#f1ecd9';g.lineWidth=5;g.beginPath();g.arc(170,165,88,PI*.78,PI*1.22);g.stroke();g.fillStyle='#c9c4b1';g.font=`600 20px ${F}`;g.fillText('SUHU',118,166);
-  g.strokeStyle='#4b4f4d';g.lineWidth=3;g.strokeRect(880,92,112,146);g.fillStyle='#c9c4b1';g.fillText(nm[0],936,128);g.font=`700 34px ${F}`;g.fillStyle='#f1ecd9';g.fillText(nm[1],936,172);g.font=`600 20px ${F}`;g.fillStyle='#c9c4b1';g.fillText('1985',936,212);
+  g.strokeStyle='#4b4f4d';g.lineWidth=3;g.strokeRect(880,92,112,146);g.fillStyle='#c9c4b1';g.fillText(nm[0],936,128);g.font=`700 34px ${F}`;g.fillStyle='#f1ecd9';g.fillText(nm[1],936,172);g.font=`600 20px ${F}`;g.fillStyle='#c9c4b1';g.fillText(nm[2]??'1985',936,212);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 // pembantu yang dikongsi: bahan, keratan papan pemuka, corong angin, panel meter, paparan radio dan benda berayun
 const S=(c,r=.8,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,...o});

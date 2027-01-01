@@ -7,7 +7,7 @@ export const STESEN=[
   {id:'zayan',nama:'ZAYAN',f:'104.9',u:RV+'7ww2a4tbv4uvv'},{id:'kedah',nama:'KEDAH',f:'97.5',u:ST('KEDAH_FM')},{id:'hot',nama:'HOT FM',f:'97.6',u:RV+'drakdf8mtd3vv'},{id:'molek',nama:'MOLEK FM',f:'93.6',u:RV+'z56xa78mtd3vv'},
   {id:'sinar',nama:'SINAR',f:'96.7',u:RV+'azatk0tbv4uvv'},{id:'melody',nama:'MELODY',f:'103.0',u:RV+'2u1n6dtbv4uvv'},{id:'nasional',nama:'NASIONAL',f:'88.5',u:ST('NASIONAL_FM')},{id:'my',nama:'MY',f:'101.8',u:RV+'hc3unrtbv4uvv'}];
 export const LAMAN='https://mohamadfaizal98.github.io/jejak-pancing/';
-const KERETA=k=>k&&(k.id=='kereta'||k.id=='preve'||k.id=='pacuan');
+const KERETA=k=>k&&(k.id=='kereta'||k.id=='preve'||k.id=='myvi'||k.id=='pacuan');
 /* Cara main, dicuba mengikut turutan:
    0 melalui enjin bunyi permainan (kelantangan boleh dilaras di iPhone)
    1 terus daripada pemain audio pelayar

@@ -77,7 +77,7 @@ export async function binaKampung(ad,B){const peti=await ambil('aset/model/woode
     for(let i=0;i<5;i++)peti.forEach(t=>{const m=new T.Mesh(t.geo,mp);const a=i<3?kx+[5.4,4.8,5.3][i]:px+[3.6,4][i-3],b=i<3?kz+[.8,1.3,.9][i]:pz+[-1.6,-.6][i-3];m.position.set(a,Y(a,b)+(i==2?.36:0),b);m.rotation.y=i*.7;m.castShadow=m.receiveShadow=true;G.add(m)});
     // papan nama lokasi
     for(const o of l.papan){const S=new Himpun();for(const a of[-1,1])S.t(B.besi,silinder(.05,.05,3.8,a*1.7,1,0));const sg=S.siap(),pn=new T.Mesh(new T.BoxGeometry(4.2,1.3,.07),teksPapan([l.nama,l.negeri],{w:640,h:200,bg:'#0b5d3b',saiz:[80,40]}));pn.position.set(0,2.3,.06);const pn2=pn.clone();pn2.rotation.y=Math.PI;pn2.position.z=-.06;sg.add(pn,pn2);const dx=o.x-l.tebing[0],dz=o.z-l.tebing[1];sg.position.set(dx*c-dz*s,o.y,dx*s+dz*c);sg.rotation.y=o.yaw-th;G.add(sg);HALANG.push({x:o.x,z:o.z,c:Math.cos(o.yaw),s:Math.sin(o.yaw),hw:1.8,hl:.12})}
-    {const[a,b]=A.parkir;l.parkir=[[a-5.4,b],[a-1.8,b],[a+5.4,b],[a+1.8,b]].map(q=>W(...q))}l.bot=[[2.6,11],[-2.4,12]].map(q=>W(...q));l.khemah=W(...(A.khemah||[22,-10]));l.mula=W(-3,-10);satuKampung(G)}
+    {const[a,b]=A.parkir;l.parkir=[[a-6.4,b],[a,b],[a+6.9,b],[a-3.2,b],[a+3.2,b]].map(q=>W(...q))}l.bot=[[2.6,11],[-2.4,12]].map(q=>W(...q));l.khemah=W(...(A.khemah||[22,-10]));l.mula=W(-3,-10);satuKampung(G)}
   jalanRaya(ad,B);return{lampu,jalan:new LampuJalan(ad,B,lampu)}}
 // lampu jalan: rapat berhampiran kampung, jarang di dalam hutan supaya masih ada kawasan gelap. Hanya yang berdekatan dilukis.
 class LampuJalan{constructor(ad,B,lampu){this.t=[];const ada=[];for(const r of jalan){const P=r.p,n=P.length;let L=0,s=14,sisi=1;const Lj=[0];for(let i=1;i<n;i++)Lj.push(Lj[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));
