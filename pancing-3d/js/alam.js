@@ -1,4 +1,5 @@
 // alam.js — masa, cuaca, cahaya matahari/bulan, hujan, kilat dan zarah.
+import {jamMalaysia} from './solat.js';
 import * as T from 'three';
 import {klem,campur,licin,cincang,airDi,lautDi,sungaiDi,tinggiDi} from './dunia.js';
 import {U,ombakDi} from './rupa.js';
@@ -21,7 +22,7 @@ export class Alam{
   tukar(n){this.cuaca=n;this.tempoh=({cerah:300,mendung:130,hujan:170,ribut:120,kabus:150}[n])*(.6+.9*Math.random())}
   sasaran(){return CUACA[this.cuaca]}
   tukarRawak(){const jam=this.jam;const P=TURUT[this.cuaca];let r=Math.random()*P.reduce((s,p)=>s+p[1]*(p[0]=='hujan'&&jam>13&&jam<20?1.7:p[0]=='kabus'&&(jam>9||jam<4)?0:1),0);for(const p of P){r-=p[1]*(p[0]=='hujan'&&jam>13&&jam<20?1.7:p[0]=='kabus'&&(jam>9||jam<4)?0:1);if(r<=0){this.tukar(p[0]);break}}if(this.tempoh<=0)this.tukar('cerah')}
-  kemas(dt,sasaran){const G=this.G;if(sasaran!==undefined)this.jam=sasaran;this.jam+=dt/60*this.laju;if(this.jam>=24){this.jam-=24;this.hari++;G.stat('hari')}const jam=this.jam;
+  kemas(dt,sasaran){const G=this.G;if(sasaran!==undefined)this.jam=sasaran;this.jam+=dt/60*this.laju;if(G.tetap.jamMY&&!G.bersama){const j=jamMalaysia();if(j<this.jam-12)this.jam=24;else this.jam=j}if(this.jam>=24){this.jam-=24;this.hari++;G.stat('hari')}const jam=this.jam;
     if(G.bersama){const t=Date.now()/1000;this.jam=(t/60)%24;this.hari=1+Math.floor(t/1440)%9999;const sl=Math.floor(t/210),r=cincang(sl,11,4);this.cuaca=r<.46?'cerah':r<.68?'mendung':r<.86?'hujan':r<.94?'ribut':this.jam<9?'kabus':'mendung'}
     else{this.tempoh-=dt*this.laju;if(this.tempoh<=0)this.tukarRawak()}
     const S=CUACA[this.cuaca],c=this.c,k=1-Math.exp(-dt*this.laju/11);for(const q of['awan','gelap','hujan','kabus','angin'])c[q]+=(S[q]-c[q])*k;this.arahA+=dt*.004*Math.sin(jam*1.3);const tiup=c.angin*(1+.28*Math.sin(U.uT.value*.21)+.14*Math.sin(U.uT.value*.83));U.uAngin.value.set(Math.cos(this.arahA)*tiup,Math.sin(this.arahA)*tiup);

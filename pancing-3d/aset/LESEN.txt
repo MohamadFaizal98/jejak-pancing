@@ -32,3 +32,20 @@ dan pengarang OpenGameArt, melalui pakej npm game-sound-effects 0.2.6.
 
 Peta Malaysia (aset/peta-*.webp) dan js/borneo.js: dijana daripada data terbuka. Sempadan, sungai dan jalan: Natural Earth (domain awam).
 Ketinggian dan kedalaman laut: Terrain Tiles di AWS Open Data (sumber antaranya SRTM, GMTED2010 dan ETOPO1). Imej satelit: NASA Blue Marble / GIBS.
+
+Model haiwan (aset/haiwan/): lesen Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Diubah suai untuk permainan ini: bilangan segi tiga dan saiz tekstur dikurangkan, rangka dan pergerakan disesuaikan, sebahagian diwarnakan semula.
+- Gajah: "Elephant CYCLE" oleh exegetpro, https://sketchfab.com/3d-models/50e17ba5c2dc4e3d9ed0effc7d2f9fd5
+- Harimau: "Running Tiger" oleh francescolima74, https://sketchfab.com/3d-models/fc2c7fd74dd04e39935803b884c77258
+- Enggang: "Rhinoceros hornbill" oleh giunjay, https://sketchfab.com/3d-models/935d000754a74fd38796d7628696f943
+- Lembu: "Cow frame test" oleh Nyilonelycompany, https://sketchfab.com/3d-models/c5782e43dcf442718a25b49bed00f582
+- Biawak: "Monitor Lizard" oleh Julian Johnson-Mortimer, https://sketchfab.com/3d-models/a5a85a3f48da456fb61c9a3f432943aa
+- Ayam: "Chicken" oleh pooiloui2, https://sketchfab.com/3d-models/98830a78e8c54354a7fbe5ca8346fbf9
+- Kucing: "3d modelling my cat: Fripouille" oleh guillaume bolis, https://sketchfab.com/3d-models/0ab14bf98e754f8d90fe1bf1c84ca66c
+- Kera: "Japanese Monkey" oleh seirogan, https://sketchfab.com/3d-models/6805de96391f4ad7b1933c041d756d27
+- Kerbau: "Carabao" oleh salarchana55, https://sketchfab.com/3d-models/a36a1abfa5ff4fb8b6131e821d94dff2
+- Orang utan: "Orangutan" oleh chaitanyak, https://sketchfab.com/3d-models/fe8845228fb347fdbc9a6aa99a36a162
+- Buaya: "Crocodile" oleh sevketkabatas, https://sketchfab.com/3d-models/978bf8d30a3b467bbf9681a5f5e35a8b
+Tapir ialah model buatan sendiri.
+
+Azan (aset/bunyi/azan/): "Azan Zhur, Masjid KLCC", CC0 1.0, https://archive.org/details/AzanZhurMasjidKlcc. Dibahagi kepada sembilan bahagian dan dimampatkan.

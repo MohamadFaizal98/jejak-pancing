@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {diTapak,jalanDi,tinggiDi,topengDi,cincang,rawak,H,klem,licin,sungaiDi,hingar,jarakPantai,LOKASI,bakauDi,matiDi,batuDi,jeramDi,lumpurDi,TERATAI,BOR} from './dunia.js';
+import {TANAM,diTapak,jalanDi,tinggiDi,topengDi,cincang,rawak,H,klem,licin,sungaiDi,hingar,jarakPantai,LOKASI,bakauDi,matiDi,batuDi,jeramDi,lumpurDi,TERATAI,BOR} from './dunia.js';
 import {PANDANG,U} from './rupa.js';
 export const pemuat=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export function keFloat(g){for(const k in g.attributes){const a=g.attributes[k];if(/^skin/.test(k))continue;const n=a.itemSize,o=new Float32Array(a.count*n);for(let i=0;i<a.count;i++)for(let c=0;c<n;c++)o[i*n+c]=a.getComponent(i,c);g.setAttribute(k,new T.BufferAttribute(o,n))}return g}
@@ -98,7 +98,7 @@ export class Rimba{
         if(j<0||diTapak(x,z,2.2)||jalanDi(x,z)?.d<5.2)continue}
       if(h>.4&&topengDi(x,z,0)>.01&&jalanDi(x,z)?.d<7.5)continue;
       o.push(x,h-(j==MATI||j==BAKAU?.15:.25),z,s,j,r(6))}
-    return new Float32Array(o)}
+    for(const[x,z,j,s]of TANAM)if(Math.floor(x/128)==ci&&Math.floor(z/128)==cj)o.push(x,tinggiDi(x,z)-.15,z,s,j,cincang(x,z,6));return new Float32Array(o)}
   ambilSel(i,j){const k=i*8192+j;let c=this.sel.get(k);if(!c){c=this.jana(i,j);this.sel.set(k,c);this.baru=(this.baru||0)+1}return c}
   kemas(p,paksa){
     const dx=p.x-this.pusat.x,dz=p.z-this.pusat.z;if(!paksa&&dx*dx+dz*dz<49&&!this.tunggu)return;

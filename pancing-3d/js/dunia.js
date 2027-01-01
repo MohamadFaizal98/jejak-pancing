@@ -31,7 +31,7 @@ export const SEMUA_L={
  sandakan:{wil:'borneo',nama:'Lapangan Terbang Sandakan',kota:'Sandakan',negeri:'Sabah',c:[2050,-950],a:180,teks:'Pintu masuk ke Kinabatangan dan Semporna. Naik di sini untuk balik ke KLIA.'}};
 export const LAP={u:180,v:330};// tapak lapangan terbang: dari -45 hingga u, dan ±v
 export const LAPANGAN=Object.fromEntries(Object.entries(SEMUA_L).filter(e=>e[1].wil==WIL));
-for(const k in LAPANGAN){const l=LAPANGAN[k],t=l.a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);l.id=k;l.th=t;l.cs=[c,s];l.W=(u,v)=>[l.c[0]+u*c+v*s,l.c[1]-u*s+v*c];l.ke=(x,z)=>{const dx=x-l.c[0],dz=z-l.c[1];return[dx*c-dz*s,dx*s+dz*c]};l.pusat=l.W(158,0);l.pinggir=l.W(178,0);l.mula=l.W(146,-6);l.hadap=t+Math.PI/2;l.kaunter=l.W(141.5,0);l.parkir=[l.W(168,14.1),l.W(168,18.3),l.W(168,22.5)];l.percuma=[['kereta',-14.1,0xd9dcdc],['kereta',-18.3,0x1f4f8f],['motor',-21.6,0xb3202a],['motor',-23.4,0x1d7a4a]].map(([id,v,w])=>({id,w,q:l.W(168,v)}))}
+for(const k in LAPANGAN){const l=LAPANGAN[k],t=l.a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);l.id=k;l.th=t;l.cs=[c,s];l.W=(u,v)=>[l.c[0]+u*c+v*s,l.c[1]-u*s+v*c];l.ke=(x,z)=>{const dx=x-l.c[0],dz=z-l.c[1];return[dx*c-dz*s,dx*s+dz*c]};l.pusat=l.W(158,0);l.pinggir=l.W(178,0);l.mula=l.W(146,-6);l.hadap=t+Math.PI/2;l.kaunter=l.W(141.5,0);l.parkir=[l.W(168,14.1),l.W(168,18.3),l.W(168,22.5),l.W(168,26.7)];l.percuma=[['kereta',-14.1,0xd9dcdc],['kereta',-18.3,0x1f4f8f],['motor',-21.6,0xb3202a],['motor',-23.4,0x1d7a4a]].map(([id,v,w])=>({id,w,q:l.W(168,v)}))}
 const diLap=(x,z,m=0)=>{for(const k in LAPANGAN){const[u,v]=LAPANGAN[k].ke(x,z);if(u>-45-m&&u<LAP.u+m&&Math.abs(v)<LAP.v+m)return LAPANGAN[k]}return null};
 // lapangan terbang yang paling dekat dengan pemain, dan jaraknya dari pintu terminal
 export function lapDekat(x,z){let b=null,bd=1e9;for(const k in LAPANGAN){const l=LAPANGAN[k],d=Math.hypot(x-l.pusat[0],z-l.pusat[1]);if(d<bd){bd=d;b=l}}return{l:b,d:bd}}
@@ -138,9 +138,9 @@ export const lautDi=(x,z)=>klem(-jarakPantai(x,z)/60+.2);
 // ---------- tapak binaan kampung ----------
 // Setiap binaan: tempat pilihan (x,z setempat; +z ke air), kotak [x0,x1,z0,z1] termasuk ruang berdiri di hadapannya, dan jidar.
 // Tempat sebenar dicari pada tanah yang rata, jauh dari jalan raya dan tidak bertindih, kemudian tanahnya diratakan.
-const BINAAN=[['minyak',9,-9,[-1,1.4,-.9,2.4],.8],['kedai',-17,-33,[-4.4,6.4,-3.6,5.2],1.2],['runcit',-29.5,-33,[-4,4,-3.4,5.2],1.2],['pasar',15,-31,[-3.2,5,-2.4,3.2],1.2],['wakaf',-9,-14,[-2.6,2.6,-2.6,2.6],1],['parkir',0,-46,[-7,7,-3.4,3.4],1],['khemah',22,-10,[-1.8,1.8,-1.8,1.8],.6],['rumah1',-37,-52,[-5.2,5.2,-5.2,5.2],1.5],['rumah2',35,-54,[-5.2,5.2,-5.2,5.2],1.5],['rumah3',-30,-12,[-5.2,5.2,-5.2,5.2],1.5],['tiang1',-9,-26,[-.4,1.2,-.4,.4],.4],['tiang2',9,-26,[-.4,1.2,-.4,.4],.4],['gerai',7.2,-20,[-1.7,1.7,-1.6,2.2],.7]];
+const BINAAN=[['minyak',9,-9,[-1,1.4,-.9,2.4],.8],['kedai',-17,-33,[-4.4,6.4,-3.6,5.2],1.2],['runcit',-29.5,-33,[-4,4,-3.4,5.2],1.2],['pasar',15,-31,[-3.2,5,-2.4,3.2],1.2],['wakaf',-9,-14,[-2.6,2.6,-2.6,2.6],1],['parkir',0,-46,[-7,7,-3.4,3.4],1],['khemah',22,-10,[-1.8,1.8,-1.8,1.8],.6],['rumah1',-37,-52,[-5.2,5.2,-5.2,5.2],1.5],['rumah2',35,-54,[-5.2,5.2,-5.2,5.2],1.5],['rumah3',-30,-12,[-5.2,5.2,-5.2,5.2],1.5],['tiang1',-9,-26,[-.4,1.2,-.4,.4],.4],['tiang2',9,-26,[-.4,1.2,-.4,.4],.4],['gerai',7.2,-20,[-1.7,1.7,-1.6,2.2],.7],['budaya',-20,-22,[-5.4,5.4,-4.4,4.8],1]];
 const kotakT=[];// {x,z,c,s,u0,u1,v0,v1}
-export function diTapak(x,z,m=.35){for(const t of kotakT){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz>200)continue;const u=dx*t.c-dz*t.s,v=dx*t.s+dz*t.c;if(u>t.u0-m&&u<t.u1+m&&v>t.v0-m&&v<t.v1+m)return true}return false}
+export function diTapak(x,z,m=.35){for(const t of KERAS){const dx=x-t.x,dz=z-t.z,R=t.hw+t.hl;if(dx>R||dx<-R||dz>R||dz<-R)continue;if(Math.abs(dx*t.c-dz*t.s)<t.hw&&Math.abs(dx*t.s+dz*t.c)<t.hl)return true}for(const t of kotakT){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz>200)continue;const u=dx*t.c-dz*t.s,v=dx*t.s+dz*t.c;if(u>t.u0-m&&u<t.u1+m&&v>t.v0-m&&v<t.v1+m)return true}return false}
 function aturTapak(dJ){
   for(const id in LOKASI){const l=LOKASI[id],th=Math.atan2(-l.arah[0],-l.arah[1]),c=Math.cos(th),s=Math.sin(th),W=(x,z)=>[l.tebing[0]+x*c+z*s,l.tebing[1]-x*s+z*c];l.th=th;l.W=W;l.tapak={};kotakT.push({x:l.tebing[0],z:l.tebing[1],c,s,u0:-1.6,u1:1.6,v0:-12,v1:1});
     const J=[];for(const r of jalan)for(const p of r.p){const dx=p.x-l.tebing[0],dz=p.z-l.tebing[1],u=dx*c-dz*s,v=dx*s+dz*c;if(Math.abs(u)<75&&v>-115&&v<30)J.push([u,v])}
@@ -149,9 +149,9 @@ function aturTapak(dJ){
     const nilai=(x,z,K,m)=>{const x0=x+K[0],x1=x+K[1],z0=z+K[2],z1=z+K[3];if(z1>-5&&z<-6)return null;for(const a of ada)if(x0<a[1]+m&&x1>a[0]-m&&z0<a[3]+m&&z1>a[2]-m)return null;
       let a=1e9,b=-1e9,n=0,j=0;const nx=Math.max(1,Math.ceil((x1-x0)/2.5)),nz=Math.max(1,Math.ceil((z1-z0)/2.5));for(let i=0;i<=nx;i++)for(let q=0;q<=nz;q++){const h=tg(x0+(x1-x0)*i/nx,z0+(z1-z0)*q/nz);if(h<a)a=h;if(h>b)b=h;n++;j+=h}if(a<1.5)return null;
       for(const p of J){const dx=Math.max(x0-p[0],0,p[0]-x1),dz=Math.max(z0-p[1],0,p[1]-z1);if(dx*dx+dz*dz<33)return null}return{beza:b-a,y:j/n}};
-    const D=[];for(const[n,px,pz,K,m]of BINAAN){let t=null,ts=1e9;for(let z=-60;z<=-6;z++)for(let x=-46;x<=46;x++){const d=Math.hypot(x-px,z-pz);if(d>=ts||n=='rumah2'&&x<8)continue;const q=nilai(x,z,K,m);if(!q)continue;const e=d+Math.max(0,q.beza-.12)*16;if(e<ts){ts=e;t={x,z,...q}}}
+    const D=[];for(const[n,px,pz,K,m]of id=='batangai'?[...BINAAN.slice(0,-1),['budayaL',-20,-24,[-9.3,9.3,-4.4,5],1],BINAAN[BINAAN.length-1]]:BINAAN){let t=null,ts=1e9;if(n=='budaya'&&l.tapak.budaya)continue;for(let z=-60;z<=-6;z++)for(let x=-46;x<=46;x++){const d=n=='budaya'?Math.min(Math.hypot(x-px,z-pz),Math.hypot(x-25,z+24)+4):Math.hypot(x-px,z-pz);if(d>=ts||n=='rumah2'&&x<8)continue;const q=nilai(x,z,K,m);if(!q)continue;const e=d+Math.max(0,q.beza-.12)*16;if(e<ts){ts=e;t={x,z,...q}}}
       if(n=='khemah'||n=='minyak'){const q=nilai(px,pz,K,m);if(q&&q.beza<.2)t={x:px,z:pz,...q}}
-      if(!t||n.startsWith('rumah')&&t.beza>1.6)continue;l.tapak[n]=[t.x,t.z];const B=[t.x+K[0],t.x+K[1],t.z+K[2],t.z+K[3]];ada.push(B);const w=W(t.x,t.z);kotakT.push({x:w[0],z:w[1],c,s,u0:K[0],u1:K[1],v0:K[2],v1:K[3]});if(t.beza>.1)D.push([B,Math.max(2.1,t.y)]);
+      if(!t||n.startsWith('rumah')&&t.beza>1.6)continue;l.tapak[n]=[t.x,t.z];if(n=='budayaL'){l.tapak.budaya=l.tapak[n];l.tapakL=true}const B=[t.x+K[0],t.x+K[1],t.z+K[2],t.z+K[3]];ada.push(B);const w=W(t.x,t.z);kotakT.push({x:w[0],z:w[1],c,s,u0:K[0],u1:K[1],v0:K[2],v1:K[3]});if(t.beza>.1)D.push([B,Math.max(2.1,t.y)]);
       // laluan masuk dari jalan raya ke tempat letak kenderaan dibiarkan kosong
       if(n=='parkir'){let b=null,bd=1e9;for(const p of J){const d=Math.hypot(p[0]-t.x,p[1]-t.z);if(d<bd){bd=d;b=p}}if(b)for(let k=0;k<=bd;k+=2.5){const x=t.x+(b[0]-t.x)*k/bd,z=t.z+(b[1]-t.z)*k/bd;ada.push([x-2,x+2,z-2,z+2])}}}
     // ratakan tanah di bawah binaan, memudar di sekelilingnya dan tidak menyentuh jalan raya
@@ -161,6 +161,16 @@ function aturTapak(dJ){
         for(const e of[1,-1]){/* e=1: sebelah kiri bagi yang datang menuju kampung */const x=p.x-tz*7.3*e,z=p.z+tx*7.3*e,h=tinggiDi(x,z);let ok=h>1&&Math.abs(h-p.y)<1.3&&!diTapak(x,z,3.2);for(const f of[-2.4,0,2.4]){const X=x-tz*f,Z=z+tx*f;if(!ok)break;if(Math.abs(tinggiDi(X,Z)-h)>.7)ok=false;for(const g of jalan)for(const w of g.p)if((w.x-X)**2+(w.z-Z)**2<4.6*4.6){ok=false;break}}
           if(!ok||l.papan.some(o=>Math.hypot(o.x-x,o.z-z)<30))continue;const v=L+Math.abs(h-p.y)*14+(e<0?14:0);if(v<ts){ts=v;t={x,z,y:h,yaw:Math.atan2(tx,tz)}}}}if(t){l.papan.push(t);kotakT.push({x:t.x,z:t.z,c:Math.cos(t.yaw),s:Math.sin(t.yaw),u0:-2.2,u1:2.2,v0:-.4,v1:.4})}}
   }}
+
+// ---------- taman perumahan dan pekan: tapak rata dicari di tepi jalan raya berhampiran kampung
+export const PEKAN=[],TANAM=[],KERAS=[];// TANAM: pokok yang ditanam [x,z,jenis,skala]
+const RANCANG=BOR?[['miri','taman',74,62],['semporna','kampung',78,58],['bakun','pekan',78,62]]:[['pantai','taman',74,62],['chini','kampung',78,58],['perak','pekan',78,62],['sepetang','kampung',78,58]];
+const MASUK={taman:w=>[[w/2-8,w/2-2]],pekan:()=>[[-27,-20],[24,31]],kampung:()=>[[-4,2]]};
+function aturBandar(dJ){const jarak=5;for(const[id,jenis,w,d]of RANCANG){const l=LOKASI[id];let b=null,bs=1e9;for(const q of jalan){if(q.a!=id&&q.b!=id)continue;const P=q.a==id?q.p:q.p.slice().reverse();let L=0;for(let i=1;i<P.length-12;i++){const p=P[i];L+=Math.hypot(p.x-P[i-1].x,p.z-P[i-1].z);if(L<30)continue;if(L>430)break;if(p.jamb||p.naik)continue;const a=P[Math.min(P.length-1,i+8)],c=P[Math.max(0,i-8)],n=Math.hypot(a.x-c.x,a.z-c.z),tx=(a.x-c.x)/n,tz=(a.z-c.z)/n;
+      let bk=0;for(let k=-9;k<10;k++){const o=P[i+k];if(o)bk=Math.max(bk,Math.abs((o.x-p.x)*-tz+(o.z-p.z)*tx))}if(bk>2.2)continue;
+      for(const s of[1,-1]){const nx=-tz*s,nz=tx*s;let lo=1e9,hi=-1e9,ok=1;for(let u=-w/2-2;u<=w/2+2&&ok;u+=4)for(let v=3.4+jarak;v<=d+10;v+=4){const x=p.x+tx*u+nx*v,z=p.z+tz*u+nz*v,h=tinggiDi(x,z),j=jalanDi(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h);if(h<1.2||j&&j.d<6||Math.hypot(x-l.tebing[0],z-l.tebing[1])<82||diLap(x,z,30)||LOKASI[id].papan.some(o=>Math.hypot(o.x-x,o.z-z)<5)){ok=0;break}}if(!ok)continue;const e=hi-lo+Math.abs(a.y-c.y)*1.5+L*.012+bk;if(e<bs){bs=e;b={p,nx,nz,y:p.y,beza:hi-lo,L}}}}}
+    if(!b)continue;const R=3.4+jarak+d/2,x=b.p.x+b.nx*R,z=b.p.z+b.nz*R,th=Math.atan2(-b.nx,-b.nz),c=Math.cos(th),s=Math.sin(th);const o={id,jenis,w,d,jarak,x,z,th,c,s,y:b.y-.02,beza:b.beza,L:b.L,nama:l.nama.replace(/^(Tasik|Sungai|Laut|Kuala) /,'').toUpperCase(),masuk:MASUK[jenis](w),W:(u,v)=>[x+u*c+v*s,z-u*s+v*c]};PEKAN.push(o);
+    const Q=Math.hypot(w,d)/2+44;for(let j=Math.floor((z-Q+H)/SEL);j<(z+Q+H)/SEL;j++)for(let i=Math.floor((x-Q+H)/SEL);i<(x+Q+H)/SEL;i++){if(i<0||j<0||i>=N||j>=N)continue;const dx=i*SEL-H-x,dz=j*SEL-H-z,u=dx*c-dz*s,v=dx*s+dz*c,k=j*N+i,e=Math.hypot(Math.max(Math.abs(u)-w/2,0),Math.max(Math.abs(v)-d/2,0)),q=Math.abs(tinggi[k]-o.y),g=1-licin(5,Math.min(40,12+q*2.4),e);if(g<=0)continue;tinggi[k]=campur(tinggi[k],o.y-.03,g*licin(3.5,7,dJ[k]));if(e<7)topeng[k*4+1]=3}}}
 
 export async function binaDunia(kemajuan){
   const nafas=()=>new Promise(r=>setTimeout(r));if(BOR)await muatBorneo();
@@ -210,7 +220,7 @@ export async function binaDunia(kemajuan){
   // tempat dua jalan bertindih: ikut aras tanah yang telah diratakan supaya jalan tidak terapung
   for(const r of jalan){const P=r.p;for(const p of P)if(!p.jamb&&!p.naik){const h=tinggiDi(p.x,p.z)+.12;if(Math.abs(p.y-h)>.12)p.y=h}for(let k=0;k<2;k++){const n=P.map((p,i)=>i&&i<P.length-1&&!p.jamb?(P[i-1].y+2*p.y+P[i+1].y)/4:p.y);P.forEach((p,i)=>p.y=Math.max(n[i],p.jamb?p.y:p.naik?Math.max(p.y,tinggiDi(p.x,p.z)+.06):tinggiDi(p.x,p.z)+.06))}}
   for(const r of jalan)r.p.forEach((p,i)=>{const a=r.p[Math.max(0,i-1)],b=r.p[Math.min(r.p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;p.gy=(b.y-a.y)/l;p.sbl=r.p[i-1];p.lps=r.p[i+1]});
-  aturTapak(dJ);
+  aturTapak(dJ);aturBandar(dJ);
   kemajuan(.88,'Menanam hutan hujan');await nafas();
   // 5. topeng permukaan
   

@@ -77,7 +77,7 @@ export async function binaKampung(ad,B){const peti=await ambil('aset/model/woode
     for(let i=0;i<5;i++)peti.forEach(t=>{const m=new T.Mesh(t.geo,mp);const a=i<3?kx+[5.4,4.8,5.3][i]:px+[3.6,4][i-3],b=i<3?kz+[.8,1.3,.9][i]:pz+[-1.6,-.6][i-3];m.position.set(a,Y(a,b)+(i==2?.36:0),b);m.rotation.y=i*.7;m.castShadow=m.receiveShadow=true;G.add(m)});
     // papan nama lokasi
     for(const o of l.papan){const S=new Himpun();for(const a of[-1,1])S.t(B.besi,silinder(.05,.05,3.8,a*1.7,1,0));const sg=S.siap(),pn=new T.Mesh(new T.BoxGeometry(4.2,1.3,.07),teksPapan([l.nama,l.negeri],{w:640,h:200,bg:'#0b5d3b',saiz:[80,40]}));pn.position.set(0,2.3,.06);const pn2=pn.clone();pn2.rotation.y=Math.PI;pn2.position.z=-.06;sg.add(pn,pn2);const dx=o.x-l.tebing[0],dz=o.z-l.tebing[1];sg.position.set(dx*c-dz*s,o.y,dx*s+dz*c);sg.rotation.y=o.yaw-th;G.add(sg);HALANG.push({x:o.x,z:o.z,c:Math.cos(o.yaw),s:Math.sin(o.yaw),hw:1.8,hl:.12})}
-    {const[a,b]=A.parkir;l.parkir=[[a-5,b],[a,b],[a+5,b]].map(q=>W(...q))}l.bot=[[2.6,11],[-2.4,12]].map(q=>W(...q));l.khemah=W(...(A.khemah||[22,-10]));l.mula=W(-3,-10);satuKampung(G)}
+    {const[a,b]=A.parkir;l.parkir=[[a-5.4,b],[a-1.8,b],[a+5.4,b],[a+1.8,b]].map(q=>W(...q))}l.bot=[[2.6,11],[-2.4,12]].map(q=>W(...q));l.khemah=W(...(A.khemah||[22,-10]));l.mula=W(-3,-10);satuKampung(G)}
   jalanRaya(ad,B);return{lampu,jalan:new LampuJalan(ad,B,lampu)}}
 // lampu jalan: rapat berhampiran kampung, jarang di dalam hutan supaya masih ada kawasan gelap. Hanya yang berdekatan dilukis.
 class LampuJalan{constructor(ad,B,lampu){this.t=[];const ada=[];for(const r of jalan){const P=r.p,n=P.length;let L=0,s=14,sisi=1;const Lj=[0];for(let i=1;i<n;i++)Lj.push(Lj[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));
@@ -104,28 +104,28 @@ function jalanRaya(ad,B){for(const r of jalan){const P=r.p,n=P.length,p=[],u=[],
 
 // ---------- kenderaan ----------
 function roda(B,r,w,s=20){const g=new Himpun();const t=new T.TorusGeometry(r-w*.42,w*.5,10,s);t.scale(1,1,1.15);t.rotateY(Math.PI/2);g.t(B.getah,t);g.t(B.krom,silinder(r*.6,r*.6,w*.55,0,0,0,0,Math.PI/2,18));for(let i=0;i<5;i++)g.t(B.hitam,kotak(w*.6,r*.42,r*.13,0,Math.cos(i*1.2566)*r*.36,Math.sin(i*1.2566)*r*.36,i*1.2566,0,0));return g.siap()}
-const cat=(c)=>new T.MeshPhysicalMaterial({color:c,roughness:.38,metalness:.25,clearcoat:1,clearcoatRoughness:.08});
+export const cat=(c)=>new T.MeshPhysicalMaterial({color:c,roughness:.38,metalness:.25,clearcoat:1,clearcoatRoughness:.08});
 const KS=(z,b,s,w,r,rw)=>({z,p:[[0,b],[w*.86,b],[w*.985,b+.1],[w,b+(s-b)*.5],[w*.985,s-.06],[w*.94,s],[rw+(w*.94-rw)*.35,s+(r-s)*.6],[rw,r-.05],[rw*.82,r],[0,r+.02]]});
 const licinT=(g,a=.55)=>toCreasedNormals(g,a); // sisi tajam, permukaan licin
-const paip=(t,r,s=6,n=14)=>new T.TubeGeometry(new T.CatmullRomCurve3(t.map(q=>new T.Vector3(...q))),n,r,s,false);
+export const paip=(t,r,s=6,n=14)=>new T.TubeGeometry(new T.CatmullRomCurve3(t.map(q=>new T.Vector3(...q))),n,r,s,false);
 const klemu=t=>Math.max(0,Math.min(1,t)),silTali=(a,b,q)=>{const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length(),o=new T.CylinderGeometry(q,q,L,6);o.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.divideScalar(L)));o.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);return o};
 const segi=(...q)=>{const g=new T.BufferGeometry(),n=q.length;g.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(n*2),2));const I=[];for(let i=1;i<n-1;i++)I.push(0,i,i+1);g.setIndex(I);g.computeVertexNormals();return g};
 let plat_={};const platNo=(t)=>plat_[t]||(plat_[t]=teksPapan([t],{w:256,h:64,bg:'#0c0d0e',fg:'#f4f4f0',tepi:'#0c0d0e',saiz:[52]}));
 const sisi2=(m,tk)=>[1,-1].map(s=>{const q=tk.map(([x,y,z])=>[x*s,y,z]);return segi(...(s>0?q:q.reverse()))});
 // Proton Saga 1985: sedan berkotak, gril hitam mendatar, lampu segi empat, bampar gelap penuh
 const cincin=(o,i)=>o.map((_,k)=>{const n=(k+1)%o.length;return segi(o[k],o[n],i[n],i[k])});
-const kacaTelus=B=>B.kacaT||(B.kacaT=new T.MeshStandardMaterial({color:0x10191b,roughness:.06,metalness:0,transparent:true,opacity:.30,side:2,depthWrite:false}));
-const dalaman=B=>B.dalam||(B.dalam={jam:new T.MeshStandardMaterial({color:0xcfcab8,roughness:.6}),lantai:new T.MeshStandardMaterial({color:0x1d1c1b,roughness:.95,side:2}),panel:new T.MeshStandardMaterial({color:0x3a3733,roughness:.8}),kain:new T.MeshStandardMaterial({color:0x5d5850,roughness:.95})});
-function kerusi(H,dl,x,y,z){H.t(dl.kain,kotak(.47,.15,.48,x,y,z+.04,-.10),kotak(.45,.56,.12,x,y+.33,z-.225,-.20),kotak(.25,.15,.08,x,y+.71,z-.300,-.16));H.t(dl.panel,kotak(.40,y-.30,.40,x,.24+(y-.30)/2,z+.02))}
+export const kacaTelus=B=>B.kacaT||(B.kacaT=new T.MeshStandardMaterial({color:0x10191b,roughness:.06,metalness:0,transparent:true,opacity:.30,side:2,depthWrite:false}));
+export const dalaman=B=>B.dalam||(B.dalam={jam:new T.MeshStandardMaterial({color:0xcfcab8,roughness:.6}),lantai:new T.MeshStandardMaterial({color:0x1d1c1b,roughness:.95,side:2}),panel:new T.MeshStandardMaterial({color:0x3a3733,roughness:.8}),kain:new T.MeshStandardMaterial({color:0x5d5850,roughness:.95})});
+export function kerusi(H,dl,x,y,z){H.t(dl.kain,kotak(.47,.15,.48,x,y,z+.04,-.10),kotak(.45,.56,.12,x,y+.33,z-.225,-.20),kotak(.25,.15,.08,x,y+.71,z-.300,-.16));H.t(dl.panel,kotak(.40,y-.30,.40,x,.24+(y-.30)/2,z+.02))}
 // roda stereng: kumpulan yang boleh dipusing; tiang stereng statik
-function stereng(B,H,x,y,z,sd,pj){const F=new Himpun(),t=new T.TorusGeometry(.185,.013,8,30);F.t(B.hitam,t,silinder(.050,.055,.03,0,0,.02,Math.PI/2,0,16),kotak(.35,.022,.012,0,0,.012),kotak(.022,.18,.012,0,-.09,.012));const g=new T.Group(),o=F.siap();g.add(o);g.position.set(x,y,z);g.rotation.order='YXZ';g.rotation.x=sd;const a=-sd;H.t(B.hitam,silinder(.024,.028,pj*.7,x,y-Math.sin(a)*pj*.35+0,z+Math.cos(a)*pj*.35,Math.PI/2+a,0,10));return g}
+export function stereng(B,H,x,y,z,sd,pj){const F=new Himpun(),t=new T.TorusGeometry(.185,.013,8,30);F.t(B.hitam,t,silinder(.050,.055,.03,0,0,.02,Math.PI/2,0,16),kotak(.35,.022,.012,0,0,.012),kotak(.022,.18,.012,0,-.09,.012));const g=new T.Group(),o=F.siap();g.add(o);g.position.set(x,y,z);g.rotation.order='YXZ';g.rotation.x=sd;const a=-sd;H.t(B.hitam,silinder(.024,.028,pj*.7,x,y-Math.sin(a)*pj*.35+0,z+Math.cos(a)*pj*.35,Math.PI/2+a,0,10));return g}
 // grid permukaan: P[baris][lajur], arah luar ditentukan oleh `balik`
-const jaring=(P,balik)=>{const m=P[0].length,g=new T.BufferGeometry(),I=[];for(let i=0;i<P.length-1;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+1,c=a+m,d=c+1;balik?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c)}g.setAttribute('position',new T.Float32BufferAttribute(P.flat(2),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length*m*2),2));g.setIndex(I);g.computeVertexNormals();return g};
-const lr=(a,b,t)=>a+(b-a)*t,deret=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
-const celah=B=>B.celah||(B.celah=new T.MeshBasicMaterial({color:0x08090a,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
+export const jaring=(P,balik)=>{const m=P[0].length,g=new T.BufferGeometry(),I=[];for(let i=0;i<P.length-1;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+1,c=a+m,d=c+1;balik?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c)}g.setAttribute('position',new T.Float32BufferAttribute(P.flat(2),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length*m*2),2));g.setIndex(I);g.computeVertexNormals();return g};
+export const lr=(a,b,t)=>a+(b-a)*t,deret=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+export const celah=B=>B.celah||(B.celah=new T.MeshBasicMaterial({color:0x08090a,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
 /* kabin kereta: cermin melengkung, tiang bulat yang bersambung terus dari bingkai cermin ke bingkai pintu, dan bumbung yang menindih tiang. Tiada celah di antara bahagian.
    o: tapak yT,xT  bumbung yR,xR  cermin depan zA→zA2  cermin belakang zB→zB2  jejari tiang r  tingkap [[z belakang(v), z depan(v)],…]  garis pintu z(v) */
-function kabinKereta(H,B,C,kt,o){const{yT,xT,yR,xR,zA,zA2,zB,zB2,r=.07,lengkung=.05}=o,CL=celah(B),xs=v=>lr(xT,xR,v)+.012*Math.sin(Math.PI*Math.max(0,Math.min(1,v))),ys=v=>lr(yT,yR,v),za=v=>lr(zA,zA2,v),zb=v=>lr(zB,zB2,v),vb=.095,vt=.905;
+export function kabinKereta(H,B,C,kt,o){const{yT,xT,yR,xR,zA,zA2,zB,zB2,r=.07,lengkung=.05}=o,CL=celah(B),xs=v=>lr(xT,xR,v)+.012*Math.sin(Math.PI*Math.max(0,Math.min(1,v))),ys=v=>lr(yT,yR,v),za=v=>lr(zA,zA2,v),zb=v=>lr(zB,zB2,v),vb=.095,vt=.905;
   for(const w of[1,-1]){/* cermin depan dan belakang */const zz=w>0?za:zb,F=(u,v,d=0)=>[u*(xs(v)-r),ys(v),zz(v)+w*(lengkung*(1-u*u)+d)],t=(m,u0,u1,v0,v1,nu,d=0)=>H.t(m,jaring(deret(v0,v1,3).map(v=>deret(u0,u1,nu).map(u=>F(u,v,d))),w<0)),m=.022,k=.045,b0=.075,b1=.925;
     /* bertindih sedikit dengan tiang supaya tiada lubang jarum */t(C,-1.012,-1+m,-.06,1,1);t(C,1-m,1.012,-.06,1,1);t(C,-1+m,1-m,-.06,b0-.025,8);t(C,-1+m,1-m,b1+.025,1,8);
     t(B.hitam,-1+m,-1+k,b0-.025,b1+.025,1);t(B.hitam,1-k,1-m,b0-.025,b1+.025,1);t(B.hitam,-1+k,1-k,b0-.025,b0,8);t(B.hitam,-1+k,1-k,b1,b1+.025,8);t(kt,-1+k,1-k,b0,b1,8,-.003);
