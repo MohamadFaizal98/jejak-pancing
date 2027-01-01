@@ -14,7 +14,7 @@ import {Bunyi} from './bunyi.js';
 import {Hidup} from './hidup.js';
 import {UI,tekan} from './ui.js';
 import {Ramai} from './ramai.js';
-import {kiraBuka,kiraMula} from './kira.js';import {Radio} from './radio.js';import {Rumah,LT as LT_} from './rumah.js';import {Hantu} from './hantu.js';import {Orang} from './orang.js';
+import {kiraBuka,kiraMula} from './kira.js';import {Radio} from './radio.js';import {Rumah,LT as LT_} from './rumah.js';import {Hantu} from './hantu.js';import {Orang} from './orang.js';import {pakaiHujan} from './hujan.js';
 import {PanduSendiri,BotSendiri} from './pandu.js';
 import {binaLapangan} from './lapangan.js';import {Penerbangan,layarTerbang} from './terbang.js';import {Panggang} from './panggang.js';import {TAMBANG} from './peta.js';
 import {awalan,arasDari,MISI,cabaran,BARANG,hargaKg} from './data.js';
@@ -49,6 +49,10 @@ class Permainan{
   glbDari(k){return this.glbW[k]}
   // tukar watak pemain: model yang belum dimuat diambil dahulu
   async tukarWatak(k){if(this.tetap.watak==k)return true;const asal=this.tetap.watak;this.tetap.watak=k;try{const q=this.glbW[k]||(this.glbW[k]=await muatWatak(k));if(this.tetap.watak!=k)return true;this.pl.tukar(q,k);this.simpanTetapan();return true}catch(e){console.error(e);if(this.tetap.watak==k)this.tetap.watak=asal;return false}}
+  // baju hujan: dipakai atau ditanggalkan oleh pemain sendiri
+  bajuHujan(ya){const I=this.inv;if(!I.alat.baju)return;I.hujan=ya?1:0;this.bunyi.klik(.25);this.ui.pesan(ya?'Baju hujan dipakai. Badan kekal kering.':'Baju hujan ditanggalkan dan disimpan dalam beg.');this.ui.segar();this.simpan()}
+  // kereta dan motosikal sendiri menunggu di tempat letak kenderaan kampung yang anda tiba, supaya tidak tertinggal di kawasan lain
+  ikutKend(){const p=this.pl.p;if(this.babak||this.pindah)return;const q=D.lokasiDekat(p.x,p.z),l=LOKASI[q.id];if(D.lapDekat(p.x,p.z).d<260||Math.hypot(l.pusat[0]-p.x,l.pusat[1]-p.z)>170){this.ikutId=null;return}if(this.ikutId==q.id)return;this.ikutId=q.id;let n=0;for(const k of this.kends){if(k.awam||k.bot||k==this.kend||Math.hypot(k.p.x-p.x,k.p.z-p.z)<220||Math.hypot(k.p.x-l.parkir[1][0],k.p.z-l.parkir[1][1])<120)continue;const S=l.parkir,u={motor:2,kereta:0,pacuan:1}[k.id],T_=[S[u],...S.filter((_,i)=>i!=u)].find(s=>!this.kends.some(o=>o!=k&&!o.bot&&Math.hypot(o.p.x-s[0],o.p.z-s[1])<3.4));if(!T_)continue;k.p.set(T_[0],0,T_[1]);k.yaw=l.th+.35;k.v=0;k.vel.set(0,0,0);k.letak();n++}return n}
   kendOf(id){return this.kends.find(k=>k.id==id&&!k.awam)}
   botJeti(id,j='bot'){return this.kends.find(k=>k.awam==id&&k.id==j)}
   // tempat tambat bot atau kayak percuma, dan jaraknya sekarang
@@ -121,6 +125,7 @@ class Permainan{
         if(dk(l.parkir[1],8)){t('Naik van ke lokasi lain',()=>G.ui.buka('peta',{van:1}),'van')}
         for(const q of this.kends)if(!q.awam)if(!q.bot&&dk(l.parkir[1],8)||q.bot&&dk(l.hujungJeti,6))if(Math.hypot(q.p.x-p.x,q.p.z-p.z)>45)t(`Hantar ${JENISK[q.id].nama} ke sini RM8`,()=>G.panggil(q.id,l),'naik')}}
     if(this.hidup.sihat<50&&this.pc.s=='simpan'&&!(k&&Math.abs(k.v)>3)){const u=I.barang.ubat?'ubat':I.barang.plaster?'plaster':null;if(u)t(u=='ubat'?'Guna kit rawatan':'Guna ubat luka',()=>{G.hidup.guna(u);G.ui.pesan('Luka dirawat. Kesihatan '+Math.round(G.hidup.sihat)+'.')},'sihat')}
+    if(I.alat.baju&&!this.pl.renang&&!(k&&JENISK[k.id].tutup)){const hj=U.uHujan.value;if(!I.hujan&&hj>.08&&!this.hidup.teduh)t('Pakai baju hujan',()=>this.bajuHujan(true),'baju');else if(I.hujan&&hj<.03)t('Tanggal baju hujan',()=>this.bajuHujan(false),'baju')}
     this.orang.banyak=A.length>2&&A.some(q=>q.org);this.aksi=A;return A}
   isiMinyak(k){const J=JENISK[k.id],l=J.tangki-k.api,h=+(l*2.05).toFixed(2),b=Math.min(h,this.inv.wang);if(b<.5)return this.ui.pesan('Wang tidak mencukupi.');this.beli(+b.toFixed(2));k.api+=b/2.05;this.ui.pesan(`Minyak diisi RM${b.toFixed(2)}.`)}
   guna(i=0){const x=this.aksi[i];if(x&&!this.menuBuka){x.fn();this.cariAksi();this.ui.segar()}}
@@ -176,7 +181,7 @@ class Permainan{
   dunia(paksa){const k=this.R.kam;k.updateMatrixWorld();PANDANG.kemas(k);this.bumi.kemas(k);this.rimba.kemas(k.position,paksa);this.rimba.tapis();this.lapT?.kemas(k.position);if(this.babak&&!this.babak.t)return;if(this.babak?.atas)return;const S=this.TB.senarai,n=S.length;let had=paksa?1e9:2;for(let i=0;i<n;i++){const t=S[(i+(this.gT||0))%n];if(had>0&&t.kemas(k.position,paksa)&&--had==0)this.gT=(i+(this.gT||0)+1)%n;t.tp.kemas()}}
   npcKemas(dt){const p=this.pl.p,LP=D.lapDekat(p.x,p.z),diL=LP.d<130,d=diL?{id:LP.l.id,d:LP.d-50}:D.lokasiDekat(p.x,p.z),l=diL?{penjual:LP.l.penjual,th:LP.l.hadap}:LOKASI[d.id],ada=d.d<(this.R.q.ringan?70:130);[l.penjual,l.penjual2,l.penjual3].forEach((q,i)=>{const w=this.npc[i];w.g.visible=ada&&!!q&&!this.babak;if(!ada||!q)return;const y=Math.max(q.y,tinggiDi(...q.p));if(this.npcId!=d.id)w.g.position.set(q.p[0],y,q.p[1]);const j=Math.hypot(p.x-q.p[0],p.z-q.p[1]);const t=j<7?Math.atan2(p.x-q.p[0],p.z-q.p[1]):l.th;let e=t-w.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));w.g.rotation.y+=e*Math.min(1,dt*2.5);w.main(j<14&&i!=1?'tengok':'diri',.5);if(j<45)w.kira(dt)});this.npcId=d.id}
   // ---------- langkah permainan
-  langkah(dt){this.dtL=dt;const G=this,inp=this.bacaInp(),A=this.alam,pl=this.pl,pc=this.pc;U.uT.value+=dt;A.kemas(dt);if(this.babak){pc.g.visible=pc.tali.visible=false;this.babak.kemas(dt);return}if(this.bakar)this.bakar.kemas(dt);
+  langkah(dt){this.dtL=dt;const G=this,inp=this.bacaInp(),A=this.alam,pl=this.pl,pc=this.pc;U.uT.value+=dt;A.kemas(dt);if(this.babak){pc.g.visible=pc.tali.visible=false;this.babak.kemas(dt);return}if(this.bakar)this.bakar.kemas(dt);this.ikutKend();pakaiHujan(pl.w,this.tetap.watak,!!(this.inv.alat.baju&&this.inv.hujan));
     for(const k of this.kends){const pandu=k==this.kend;if(!pandu&&Math.hypot(k.p.x-pl.p.x,k.p.z-pl.p.z)>220){k.g.visible=false;/* bot jeti yang ditinggalkan balik sendiri */if(k.petak){/* yang ditinggalkan jauh dihantar balik ke petaknya apabila anda kembali ke terminal */if((D.lapDekat(pl.p.x,pl.p.z).l.id==k.awam&&D.lapDekat(pl.p.x,pl.p.z).d<150)&&Math.hypot(k.p.x-k.petak[0],k.p.z-k.petak[1])>3){k.p.set(k.petak[0],0,k.petak[1]);k.yaw=k.petak[2];k.v=0;k.api=JENISK[k.id].tangki;k.letak()}}else if(k.awam&&this.jauhTambat(k)>3){this.tambatBot(k);k.g.visible=false}continue}k.g.visible=true;const ip=pandu?(this.auto?this.autoInp(dt,k):pc.s=='lawan'||pc.s=='ayun'?{x:0,y:0}:pc.s=='air'&&k.bot?{x:inp.x,y:inp.y*(k.id=='bot'?.11:.3)}:inp):{x:0,y:0};k.kemas(dt,ip,pandu)}
     pl.kemas(dt,inp);if(!this.kend&&inp.px&&pc.s=='simpan'&&this.mod!='umpan'&&performance.now()-(this.akhirPandang||0)>500)this.kamYaw-=inp.px*dt*(inp.py?.85:1.15);/* satu ibu jari: pandangan ikut membelok */if(!this.kend&&inp.jx&&this.mod=='tp'&&pc.s=='simpan'&&performance.now()-(this.akhirPandang||0)>500)this.kamYaw-=inp.jx*dt*.75;if(this.kend&&this.mod!='fp'&&pc.s=='simpan'&&!this.inp.jx&&Math.abs(this.kend.v)>1.2&&performance.now()-(this.akhirPandang||0)>1600){let d=this.kend.yaw-this.kamYaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.kamYaw+=d*(1-Math.exp(-dt*2.8))}
     if(this.kend&&this.mod=='fp'&&pc.s=='simpan'){const d=this.kend.yaw-(this.yk0??this.kend.yaw);this.kamYaw+=d}this.yk0=this.kend?.yaw;
