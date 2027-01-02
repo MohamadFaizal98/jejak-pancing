@@ -1,6 +1,6 @@
 // bumi.js — paparan muka bumi: petak bertingkat (CDLOD) yang mencantum tanpa sambungan, tekstur imbasan foto.
 import * as T from 'three';
-import {tinggi,topeng,N,H,SEL,SAIZ,tinggiDi} from './dunia.js';
+import {tinggi,topeng,N,H,SEL,SAIZ,tinggiDi,UTR} from './dunia.js';
 import {U,PANDANG} from './rupa.js';
 export const muatImej=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Gagal memuat '+u));i.src=u});
 export function susunTekstur(im,px,srgb){const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(px*px*4*im.length);im.forEach((x,i)=>{g.drawImage(x,0,0,px,px);d.set(g.getImageData(0,0,px,px).data,i*px*px*4)});
@@ -42,6 +42,7 @@ void lap(float l,float w,vec2 uv,float sk,float jauh){if(w<.02)return;vec2 a=uv*
  lap(7.,jt,P2,.3,jauh);lap(0.,dr*r1*smoothstep(.62,.42,ns),P2,.42,jauh);lap(1.,dr*r1*smoothstep(.42,.62,ns),P2,.4,jauh);lap(4.,dr*(1.-r1),P2,.38,jauh);
  if(wR>.02){vec3 an=abs(nG);vec2 q=an.x>an.z?vWp.zy:vWp.xy;lap(5.,wR,mix(q,P2,smoothstep(.7,.9,an.y)),.19,jauh*.7);}
  gC/=gW;gN.xy/=gW;gR/=gW;vec3 kol=gC;kol=mix(kol,kol*vec3(.50,.60,.42),dr*(1.-r1));
+${UTR?` {float pv=smoothstep(.93,.995,tp.r)*darat*bw;if(pv>.01){vec2 k=fract(P2/1.2),e=smoothstep(vec2(.06),vec2(.0),min(k,1.-k));float g=max(e.x,e.y)*smoothstep(60.,12.,dk);vec3 bt=mix(vec3(.20,.195,.185),vec3(.27,.26,.245),vn(P2*.19)*.6+vn(P2*1.7)*.4);kol=mix(kol,bt*(1.-.25*g)/(.82+.36*ns),pv);gR=mix(gR,.9,pv);gN.xy*=1.-pv*.8;}}`:''}
  float lbp=smoothstep(.1,.9,f);kol*=mix(1.,.62,lbp*smoothstep(1.,2.,h));kol*=.82+.36*ns;
  // kanopi hutan dari jauh
  float kj=smoothstep(KJ0,KJ1,dk)*smoothstep(.3,.6,f);if(kj>0.){float cn=vn(P2*.11)*.6+vn(P2*.31)*.4;vec3 kan=mix(vec3(.012,.026,.008),vec3(.05,.085,.022),cn);kan=mix(kan,vec3(.075,.095,.03),step(.88,vn(P2*.07+3.))*.6);kol=mix(kol,kan,kj);nG.xz+=(vec2(vn(P2*.11+1.7),vn(P2*.11+9.2))-.5)*1.3*kj;gN.xy*=1.-kj;}
@@ -60,12 +61,12 @@ void lap(float l,float w,vec2 uv,float sk,float jauh){if(w<.02)return;vec2 a=uv*
     const me=this.mesh=new T.Mesh(g,m);me.frustumCulled=false;me.receiveShadow=true;
     this.fr=new T.Frustum();this.mt=new T.Matrix4();this.kotak=new T.Box3();
     // min/maks tinggi setiap petak
-    this.mm=[];for(let l=0;l<7;l++){const s=32<<l,c=SAIZ/s|0,a=new Float32Array(Math.ceil(SAIZ/s)**2*2);this.mm.push({c:Math.ceil(SAIZ/s),a})}
+    this.mm=[];for(let l=0;l<7;l++){const s=8*SEL<<l,a=new Float32Array(Math.ceil(SAIZ/s)**2*2);this.mm.push({c:Math.ceil(SAIZ/s),a})}
     const m0=this.mm[0];for(let j=0;j<m0.c;j++)for(let i=0;i<m0.c;i++){let a=1e9,b=-1e9;for(let y=0;y<=8;y++)for(let x=0;x<=8;x++){const v=tinggi[(j*8+y)*N+i*8+x];a=Math.min(a,v);b=Math.max(b,v)}m0.a[(j*m0.c+i)*2]=a;m0.a[(j*m0.c+i)*2+1]=b}
     for(let l=1;l<7;l++){const q=this.mm[l],w=this.mm[l-1];for(let j=0;j<q.c;j++)for(let i=0;i<q.c;i++){let a=1e9,b=-1e9;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const ii=i*2+x,jj=j*2+y;if(ii<w.c&&jj<w.c){a=Math.min(a,w.a[(jj*w.c+ii)*2]);b=Math.max(b,w.a[(jj*w.c+ii)*2+1])}}q.a[(j*q.c+i)*2]=a;q.a[(j*q.c+i)*2+1]=b}}
   }
-  kemas(kam){const p=kam.position;let n=0;const A=this.aP.array,J=l=>(32<<l)*2.6;
-    const pil=(l,i,j)=>{const s=32<<l,x=i*s-H,z=j*s-H,q=this.mm[l];if(i>=q.c||j>=q.c)return;const a=q.a[(j*q.c+i)*2],b=q.a[(j*q.c+i)*2+1];if(b<-31)return;
+  kemas(kam){const p=kam.position;let n=0;const A=this.aP.array,J=l=>(8*SEL<<l)*2.6;
+    const pil=(l,i,j)=>{const s=8*SEL<<l,x=i*s-H,z=j*s-H,q=this.mm[l];if(i>=q.c||j>=q.c)return;const a=q.a[(j*q.c+i)*2],b=q.a[(j*q.c+i)*2+1];if(b<-31)return;
       const dx=Math.max(x-p.x,0,p.x-x-s),dz=Math.max(z-p.z,0,p.z-z-s),d=Math.hypot(dx,dz);
       if(PANDANG.luar(x+s/2,z+s/2,s*.72+12))return;
       if(l>0&&d<J(l-1)){for(let y=0;y<2;y++)for(let w=0;w<2;w++)pil(l-1,i*2+w,j*2+y);return}

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {TANAM,diTapak,jalanDi,tinggiDi,topengDi,cincang,rawak,H,klem,licin,sungaiDi,hingar,jarakPantai,LOKASI,bakauDi,matiDi,batuDi,jeramDi,lumpurDi,TERATAI,BOR} from './dunia.js';
+import {TANAM,diTapak,jalanDi,tinggiDi,topengDi,cincang,rawak,H,klem,licin,sungaiDi,hingar,jarakPantai,LOKASI,bakauDi,matiDi,batuDi,jeramDi,lumpurDi,TERATAI,BOR,diBandar,diTurap} from './dunia.js';
 import {PANDANG,U} from './rupa.js';
 export const pemuat=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export function keFloat(g){for(const k in g.attributes){const a=g.attributes[k];if(/^skin/.test(k))continue;const n=a.itemSize,o=new Float32Array(a.count*n);for(let i=0;i<a.count;i++)for(let c=0;c<n;c++)o[i*n+c]=a.getComponent(i,c);g.setAttribute(k,new T.BufferAttribute(o,n))}return g}
@@ -96,9 +96,10 @@ export class Rimba{
         else if(f>.02&&r(4)<f*.97){if(bk&&h<3)j=r(5)<.9?BAKAU:NIPAH;else{const q=r(5);j=q<.2?RIMBA:q<.58?SEDERHANA:q<.93?RENDAH:h<70?BULUH:RENDAH;if(sungaiDi(x,z)<22&&q>.8)j=BULUH;if(h>210&&j==RIMBA)j=SEDERHANA}}
         else if(topengDi(x,z,0)>.02&&f<.02){for(const k in LOKASI){const l=LOKASI[k];if(!l.pusat)continue;const d=Math.hypot(x-l.pusat[0],z-l.pusat[1]);if(d<72&&d>43&&r(4)<.16)j=k=='sepetang'||l.laut||r(5)<.6?KELAPA:RENDAH}}
         if(j<0||diTapak(x,z,2.2)||jalanDi(x,z)?.d<5.2)continue}
-      if(h>.4&&topengDi(x,z,0)>.01&&jalanDi(x,z)?.d<7.5)continue;
+      if(h>.4&&topengDi(x,z,0)>.01&&jalanDi(x,z)?.d<7.5||diBandar(x,z,4))continue;
       o.push(x,h-(j==MATI||j==BAKAU?.15:.25),z,s,j,r(6))}
-    for(const[x,z,j,s]of TANAM)if(Math.floor(x/128)==ci&&Math.floor(z/128)==cj)o.push(x,tinggiDi(x,z)-.15,z,s,j,cincang(x,z,6));return new Float32Array(o)}
+    if(!this.tanamP||this.tanamN!=TANAM.length){this.tanamN=TANAM.length;this.tanamP=new Map();for(const t of TANAM){const k=Math.floor(t[0]/128)*8192+Math.floor(t[1]/128);(this.tanamP.get(k)||this.tanamP.set(k,[]).get(k)).push(t)}}
+    for(const[x,z,j,s]of this.tanamP.get(ci*8192+cj)||[])o.push(x,tinggiDi(x,z)-.15,z,s,j,cincang(x,z,6));return new Float32Array(o)}
   ambilSel(i,j){const k=i*8192+j;let c=this.sel.get(k);if(!c){c=this.jana(i,j);this.sel.set(k,c);this.baru=(this.baru||0)+1}return c}
   kemas(p,paksa){
     const dx=p.x-this.pusat.x,dz=p.z-this.pusat.z;if(!paksa&&dx*dx+dz*dz<49&&!this.tunggu)return;
@@ -127,7 +128,7 @@ export function jarangkan(geo,bah){if(bah>=1)return geo;const I=geo.index.array,
 export class Tabur{
   constructor(ad,geo,mat,o){this.o=o;this.m=new T.InstancedMesh(geo,mat,o.maks);this.m.frustumCulled=false;this.m.receiveShadow=true;this.m.castShadow=!!o.bayang;this.m.count=0;if(!o.pantul)this.m.layers.set(1);if(o.lapis!==undefined)this.m.layers.set(o.lapis);this.m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(o.maks*3).fill(1),3);ad.add(this.m);this.tp=new Tapis([this.m],o.maks,o.bayang?3:1.5);this.tp.W=new Float32Array(o.maks);this.cx=this.cz=1e9;this.sel=new Map();this.D=new T.Object3D();this.D.rotation.order='YXZ';this.titik=[]}
   kemas(p,paksa){const o=this.o,s=o.jarak,L=Math.max(o.R*.12,2);if(!paksa&&Math.hypot(p.x-this.cx,p.z-this.cz)<L)return false;this.cx=p.x;this.cz=p.z;const n=Math.ceil(o.R/s),ci=Math.floor(p.x/s),cj=Math.floor(p.z/s),D=this.D;let c=0;this.titik.length=0;if(this.sel.size>26000)this.sel.clear();
-    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const a=ci+i,b=cj+j,k=a*65536+b;let v=this.sel.get(k);if(v===undefined){const x=(a+cincang(a,b,o.benih))*s,z=(b+cincang(a,b,o.benih+1))*s;v=!diTapak(x,z)&&o.syarat(x,z,q=>cincang(a,b,o.benih+2+q))||null;if(v){v.x=x;v.z=z}this.sel.set(k,v)}
+    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const a=ci+i,b=cj+j,k=a*65536+b;let v=this.sel.get(k);if(v===undefined){const x=(a+cincang(a,b,o.benih))*s,z=(b+cincang(a,b,o.benih+1))*s;v=!diTapak(x,z)&&!diTurap(x,z)&&o.syarat(x,z,q=>cincang(a,b,o.benih+2+q))||null;if(v){v.x=x;v.z=z}this.sel.set(k,v)}
       if(!v||v.sembunyi)continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d>o.R||c>=o.maks)continue;const pd=klem((o.R-d)/(o.R*.15));D.position.set(v.x,v.y,v.z);D.rotation.set(v.rx||0,v.ry||0,v.rz||0);const sc=v.s*pd;D.scale.set(sc*(v.sx||1),sc*(v.sy||1),sc);D.updateMatrix();D.matrix.toArray(this.tp.M,c*16);this.tp.W[c]=v.w||1;if(o.simpan)this.titik.push(v);c++}
     this.tp.n=c;this.tp.perlu=true;return true}
 }

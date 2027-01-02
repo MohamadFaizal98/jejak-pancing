@@ -28,6 +28,8 @@ export const SPESIES={
 };
 // kelimpahan spesies sedia ada di Sabah dan Sarawak
 {const B={toman:{bakun:.9,batangai:.7},haruan:{kinabatangan:.5},sebarau:{batangai:1,bakun:1},kelah:{batangai:1,bakun:1},patin:{kinabatangan:1.2,bakun:.6},keli:{kinabatangan:.9},lampam:{kinabatangan:1,batangai:.7,bakun:.8},baung:{kinabatangan:1.2,bakun:.8,batangai:.6},tilapia:{bakun:.6,batangai:.6,kinabatangan:.4},tengas:{batangai:.6},siakap:{kinabatangan:.5},jenahak:{miri:1.1,semporna:.7},pari:{miri:.7,semporna:.7},tenggiri:{miri:1.2,semporna:.9}};for(const k in B)Object.assign(SPESIES[k].hab,B[k])}
+// tasik lombong Ipoh dan laut Pulau Pinang
+{const B={toman:{kinta:1.1},haruan:{kinta:1},sebarau:{kinta:.4},keli:{kinta:.8},lampam:{kinta:1},baung:{kinta:.5},tilapia:{kinta:1.1},peacock:{kinta:.6},siakap:{batumaung:1.2},jenahak:{batumaung:1},pari:{batumaung:.8},tenggiri:{batumaung:.5},kerapu:{batumaung:.8},gerepoh:{batumaung:.3}};for(const k in B)Object.assign(SPESIES[k].hab,B[k])}
 if(BOR){SPESIES.kelah.nama='Ikan empurau';SPESIES.kelah.teks='Nama Sarawak bagi ikan kelah. Raja sungai yang paling mahal di Malaysia.'}
 // --- bentuk badan --- a: garis belakang, b: garis perut (pecahan panjang) pada t=0,.08,.2,.35,.5,.65,.8,.9,1 ; w: lebar relatif
 const B0={toman:{a:[.012,.045,.072,.082,.085,.080,.066,.052,.046],b:[.012,.042,.068,.080,.082,.076,.060,.048,.044],w:.92,dor:[.30,.90,.055,1],dub:[.52,.90,.045,1],ek:'bulat',ekL:.15,ekT:.075,mulut:.10},

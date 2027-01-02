@@ -38,6 +38,7 @@ export class Bunyi{
   ketuk(v=.3){this.nada({f:210,f2:120,t:.07,v:v*.6,ty:'triangle',at:.002})}
   putus(){if(this.main('putus',1))return;this.hingus({f:5200,f2:1200,q:1,t:.09,v:.6,at:.001});this.nada({f:900,f2:140,t:.16,v:.22,ty:'triangle'})}
   langkah(v,j='tanah',r=1){if(this.main(j,j=='papan'?v*.78:v,{r})){if(j=='papan'&&Math.random()<.10)this.main('keriut',.35+v*.4,{d:.06});return}const air=j=='kocak',hutan=j=='daun';v*=.45;air?this.hingus({f:720,f2:380,q:.8,t:.2,v:v*.55}):this.hingus({buf:hutan?'nb':'bb',f:hutan?1500:380,f2:hutan?800:170,q:.7,t:hutan?.12:.09,v:v*(hutan?.22:1)})}
+  hon(j='k'){const b=j=='L'||j=='B',f=b?215:395,t=b?.55:.3;for(const k of[1,1.26])this.nada({f:f*k,f2:f*k,t,v:.05,ty:'sawtooth',at:.02})}
   langgar(v){this.hingus({buf:'bb',f:420,f2:90,q:.6,t:.35,v:.4+v,ty:'lowpass'});this.hingus({f:1800,f2:500,q:1,t:.18,v:v*.4})}
   guruh(j){const v=klem(1.3-j/2600,.15,1.1);for(let i=0;i<5;i++)this.hingus({buf:'bb',f:260-i*20,f2:46,q:.4,t:1.6+i*.8,v:v*(.9-i*.13),ty:'lowpass',at:.03+i*.15,d:j/340*.35+i*.28*Math.random()})}
   wang(){[1318,1760,2093].forEach((f,i)=>this.nada({f,t:.28,v:.09,d:i*.075,ty:'triangle'}))}

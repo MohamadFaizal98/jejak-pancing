@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {pemuat} from './pokok.js';
-import {tinggiDi,lantaiDi,klem,campur,licin,topengDi,jalanDi,LOKASI,lokasiDekat,lapDekat} from './dunia.js';
+import {tinggiDi,lantaiDi,klem,campur,licin,topengDi,jalanDi,LOKASI,lokasiDekat,lapDekat,RY,diTurap,TEPI} from './dunia.js';
 import {U,ombakDi} from './rupa.js';
 import {HALANG,Himpun,silinder} from './binaan.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),c=V(),d=V(),e=V(),f=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion();
@@ -48,7 +48,7 @@ export function bersila(W,h,dt,nf){const g=W.g,S=W.isi.position,cy=Math.cos(h.ya
 export class Pemain{
   constructor(G,glb){this.G=G;this.w=new Watak(glb,G.R.ad,G.tetap.watak!=3);this.p=V();this.v=V();this.yaw=0;this.tanah=true;this.tinggiPinggang=.98;this.renang=false;this.nafas=1;this.langkah=0;this.miring=0}
   tukar(glb,k){this.w.g.removeFromParent();/* watak bertudung tidak memakai topi */this.w=new Watak(glb,this.G.R.ad,k!=3)}
-  letak(x,z,yaw){if(this.rehat){this.rehat=null;this.w.isi.position.set(0,0,0);this.w.g.rotation.set(0,0,0)}this.p.set(x,lantaiDi(x,z),z);this.v.set(0,0,0);if(yaw!==undefined)this.yaw=yaw}
+  letak(x,z,yaw,y){if(this.rehat){this.rehat=null;this.w.isi.position.set(0,0,0);this.w.g.rotation.set(0,0,0)}this.p.set(x,lantaiDi(x,z,y),z);this.px0=undefined;this.v.set(0,0,0);if(yaw!==undefined)this.yaw=yaw}
   kemas(dt,inp){const G=this.G,p=this.p,W=this.w;if(G.kend){this.rehat=null;this.naik(dt);return}
     if(this.rehat){const h=this.rehat;h.t+=dt;if(h.t>.5&&!h.gerak&&(Math.hypot(inp.x,inp.y)>.55||inp.lompat))G.rumah.bangun();else{this.rehatKan(dt);return}}
     const fx=Math.sin(G.kamYaw),fz=Math.cos(G.kamYaw);let mx=fx*inp.y-fz*inp.x,mz=fz*inp.y+fx*inp.x;/* kanan = (-cos, sin) */const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
@@ -72,16 +72,17 @@ export class Pemain{
       this.jl=this.tanah&&s>.18?1:0;this.jS=s;this.jD=dalam;
       if(dalam>.7)G.hidup.basah=Math.max(G.hidup.basah,klem(dalam))}
     if(this.renang){this.jl=0;const s=Math.hypot(this.v.x,this.v.z);if(s>.35&&(this.kuak=(this.kuak||0)-dt*(.55+s*.35))<0){this.kuak=1;if(!this.selam)G.bunyi.main('renang',.35+s*.22)}}
+    if(RY){/* dinding bangunan dan tembok jejambat */const x0=this.px0??p.x,z0=this.pz0??p.z;if(Math.hypot(p.x-x0,p.z-z0)<3){const H_=(x,z)=>RY.halangDi(x,z,p.y+.4),T_=(x,z)=>{const t=RY.terhalang(x0,z0,x,z,p.y);return t&&p.y-tinggiDi(x,z)>1.6},S=(x,z)=>H_(x,z)||T_(x,z);if(S(p.x,p.z)&&!H_(x0,z0)){if(!S(p.x,z0))p.z=z0;else if(!S(x0,p.z))p.x=x0;else{p.x=x0;p.z=z0}}}this.px0=p.x;this.pz0=p.z}
     this.halang();this.pasang(dt);this.tapak()}
   // permukaan di bawah kaki
-  bahan(dalam){const p=this.p;if(dalam>.04)return'kocak';const mj=this.G.masjid?.dk;if(mj&&p.y>mj.y-.3&&Math.hypot(p.x-mj.x,p.z-mj.z)<mj.w*1.1)return this.G.masjid.di?'tanah':'jalan';if(jalanDi(p.x,p.z)?.d<3.5||topengDi(p.x,p.z,0)>.99&&lapDekat(p.x,p.z).d<420)return'jalan';if(lantaiDi(p.x,p.z,p.y+.4)-tinggiDi(p.x,p.z)>.09){const l=LOKASI[lokasiDekat(p.x,p.z).id];return[l.penjual,l.penjual3].some(q=>q&&Math.hypot(p.x-q.p[0],p.z-q.p[1])<5.5)?'jalan':'papan'}const m=k=>topengDi(p.x,p.z,k);return m(0)>.42?'tanah':m(3)>.55?'jalan':m(2)>.45?'pasir':m(1)>.35?'daun':'rumput'}
+  bahan(dalam){const p=this.p;if(dalam>.04)return'kocak';const mj=this.G.masjid?.dk;if(mj&&p.y>mj.y-.3&&Math.hypot(p.x-mj.x,p.z-mj.z)<mj.w*1.1)return this.G.masjid.di?'tanah':'jalan';if(jalanDi(p.x,p.z)?.d<3.5||topengDi(p.x,p.z,0)>.99&&lapDekat(p.x,p.z).d<420||RY&&diTurap(p.x,p.z,p.y+.3))return'jalan';if(lantaiDi(p.x,p.z,p.y+.4)-tinggiDi(p.x,p.z)>.09){const l=LOKASI[lokasiDekat(p.x,p.z).id];return[l.penjual,l.penjual3].some(q=>q&&Math.hypot(p.x-q.p[0],p.z-q.p[1])<5.5)?'jalan':'papan'}const m=k=>topengDi(p.x,p.z,k);return m(0)>.42?'tanah':m(3)>.55?'jalan':m(2)>.45?'pasir':m(1)>.35?'daun':'rumput'}
   // langkah berbunyi tepat apabila tapak kaki animasi menyentuh tanah (fasa klip: jalan .25 dan .75, lari .30 dan .80)
   tapak(){const G=this.G,s=this.jS||0,W=this.w,k=W.kini;this.jauh=(this.jauh||0)+(this.jl?s*G.dtL:0);let kena=0;if(k&&(k==W.ak.jalan||k==W.ak.lari)){const f=k.time/k.getClip().duration,f0=this.fk0??f,o=k==W.ak.lari?.30:.25,n=q=>Math.floor((q-o)*2);let d=f-f0;d-=Math.round(d);if(Math.abs(d)<.3&&n(f0+d)!=n(f0))kena=1;this.fk0=f}else this.fk0=undefined
     const lari=s>2.2;if(!this.jl){this.jauh=0;return}if(!(kena&&this.jauh>(lari?.55:.22)||this.jauh>(lari?1.7:1.0)))return;this.jauh=0;const p=this.p,D=this.jD;const j=this.bahan(D);this.bil=(this.bil||0)+1;G.bunyi.langkah(lari?.95:.38+.2*klem(s/1.4),j,(lari?1.05:1)*(this.bil&1?1.03:.97)*(j=='kocak'?1.1-klem(D)*.3:1));if(D>.05)G.percik(p.x,p.z,.12+s*.05);G.K.bising(p.x,p.z,(D>.05?.34:.10)*(lari?1.8:1)*(s>1.5?1:.5))}
   undur(){const d=Math.atan2(this.v.x,this.v.z)-this.yaw;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>1.9}
   putar(t,dt,k){let d=t-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*(1-Math.exp(-dt*k))}
   halang(){const p=this.p;for(const o of HALANG){if(o.k)continue;const dx=p.x-o.x,dz=p.z-o.z;if(dx*dx+dz*dz>80)continue;let u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;const a=o.hw+.28,b=o.hl+.28;if(Math.abs(u)<a&&Math.abs(v)<b&&p.y<tinggiDi(o.x,o.z)+(o.tg||2.5)){if(a-Math.abs(u)<b-Math.abs(v))u=Math.sign(u)*a;else v=Math.sign(v)*b;p.x=o.x+u*o.c+v*o.s;p.z=o.z-u*o.s+v*o.c}}
-    const D=this.G.rimba.dekat;for(let i=0;i<D.length;i+=4){const dx=p.x-D[i],dz=p.z-D[i+1],r=D[i+2]+.22,q=dx*dx+dz*dz;if(q<r*r&&q>1e-6){const l=Math.sqrt(q);p.x+=dx/l*(r-l);p.z+=dz/l*(r-l)}}p.x=klem(p.x,-3020,3020);p.z=klem(p.z,-3020,3020)}
+    const D=this.G.rimba.dekat;for(let i=0;i<D.length;i+=4){const dx=p.x-D[i],dz=p.z-D[i+1],r=D[i+2]+.22,q=dx*dx+dz*dz;if(q<r*r&&q>1e-6){const l=Math.sqrt(q);p.x+=dx/l*(r-l);p.z+=dz/l*(r-l)}}p.x=klem(p.x,-TEPI+20,TEPI-20);p.z=klem(p.z,-TEPI+20,TEPI-20)}
   // duduk atau baring: pinggul diletakkan tepat pada tempat duduk, tangan di atas peha
   rehatKan(dt){if(this.rehat.gerak){const h=this.rehat;this.p.set(h.x,h.lt,h.z);this.yaw=h.yaw;this.v.set(0,0,0);this.jl=0;this.miring=0;this.tanah=true;this.renang=this.selam=false;this.w.g.visible=true;h.gerak(this.w,dt);return}const h=this.rehat,W=this.w,g=W.g,G=this.G,S=W.isi.position,br=h.s.j=='katil'||h.s.j=='baring',sila=h.s.j=='sila',fp=G.mod=='fp';this.p.set(h.x,h.lt,h.z);this.yaw=h.yaw;this.v.set(0,0,0);this.jl=0;this.renang=this.selam=false;this.tanah=true;this.miring=0;W.main(br?'diri':'duduk',.25,br?.35:1);g.visible=true;if(W.topi)W.topi.visible=!br;if(W.tl.Head)W.tl.Head.scale.setScalar(fp?.001:1);
     const cy=Math.cos(h.yaw),sy=Math.sin(h.yaw);S.set(0,0,0);if(br){g.position.set(h.x,h.y+.13,h.z);g.rotation.set(-Math.PI/2,h.yaw,0,'YXZ')}else{g.position.set(h.x,h.lt,h.z);g.rotation.set(0,h.yaw,0,'YXZ')}
