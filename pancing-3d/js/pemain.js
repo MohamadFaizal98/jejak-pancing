@@ -50,7 +50,7 @@ export class Pemain{
   tukar(glb,k){this.w.g.removeFromParent();/* watak bertudung tidak memakai topi */this.w=new Watak(glb,this.G.R.ad,k!=3)}
   letak(x,z,yaw){if(this.rehat){this.rehat=null;this.w.isi.position.set(0,0,0);this.w.g.rotation.set(0,0,0)}this.p.set(x,lantaiDi(x,z),z);this.v.set(0,0,0);if(yaw!==undefined)this.yaw=yaw}
   kemas(dt,inp){const G=this.G,p=this.p,W=this.w;if(G.kend){this.rehat=null;this.naik(dt);return}
-    if(this.rehat){const h=this.rehat;h.t+=dt;if(h.t>.5&&(Math.hypot(inp.x,inp.y)>.55||inp.lompat))G.rumah.bangun();else{this.rehatKan(dt);return}}
+    if(this.rehat){const h=this.rehat;h.t+=dt;if(h.t>.5&&!h.gerak&&(Math.hypot(inp.x,inp.y)>.55||inp.lompat))G.rumah.bangun();else{this.rehatKan(dt);return}}
     const fx=Math.sin(G.kamYaw),fz=Math.cos(G.kamYaw);let mx=fx*inp.y-fz*inp.x,mz=fz*inp.y+fx*inp.x;/* kanan = (-cos, sin) */const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
     const h=lantaiDi(p.x,p.z,p.y+.4),wy=ombakDi(p.x,p.z),dalam=wy-h;const pancing=G.pc.s!='simpan';const berat=G.hidup.tenaga<8?.55:1;
     this.renang=dalam>(this.renang?1.18:1.27)&&p.y<wy-.95||this.selam&&dalam>1;
@@ -83,7 +83,7 @@ export class Pemain{
   halang(){const p=this.p;for(const o of HALANG){if(o.k)continue;const dx=p.x-o.x,dz=p.z-o.z;if(dx*dx+dz*dz>80)continue;let u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;const a=o.hw+.28,b=o.hl+.28;if(Math.abs(u)<a&&Math.abs(v)<b&&p.y<tinggiDi(o.x,o.z)+(o.tg||2.5)){if(a-Math.abs(u)<b-Math.abs(v))u=Math.sign(u)*a;else v=Math.sign(v)*b;p.x=o.x+u*o.c+v*o.s;p.z=o.z-u*o.s+v*o.c}}
     const D=this.G.rimba.dekat;for(let i=0;i<D.length;i+=4){const dx=p.x-D[i],dz=p.z-D[i+1],r=D[i+2]+.22,q=dx*dx+dz*dz;if(q<r*r&&q>1e-6){const l=Math.sqrt(q);p.x+=dx/l*(r-l);p.z+=dz/l*(r-l)}}p.x=klem(p.x,-3020,3020);p.z=klem(p.z,-3020,3020)}
   // duduk atau baring: pinggul diletakkan tepat pada tempat duduk, tangan di atas peha
-  rehatKan(dt){const h=this.rehat,W=this.w,g=W.g,G=this.G,S=W.isi.position,br=h.s.j=='katil'||h.s.j=='baring',sila=h.s.j=='sila',fp=G.mod=='fp';this.p.set(h.x,h.lt,h.z);this.yaw=h.yaw;this.v.set(0,0,0);this.jl=0;this.renang=this.selam=false;this.tanah=true;this.miring=0;W.main(br?'diri':'duduk',.25,br?.35:1);g.visible=true;if(W.topi)W.topi.visible=!br;if(W.tl.Head)W.tl.Head.scale.setScalar(fp?.001:1);
+  rehatKan(dt){if(this.rehat.gerak){const h=this.rehat;this.p.set(h.x,h.lt,h.z);this.yaw=h.yaw;this.v.set(0,0,0);this.jl=0;this.miring=0;this.tanah=true;this.renang=this.selam=false;this.w.g.visible=true;h.gerak(this.w,dt);return}const h=this.rehat,W=this.w,g=W.g,G=this.G,S=W.isi.position,br=h.s.j=='katil'||h.s.j=='baring',sila=h.s.j=='sila',fp=G.mod=='fp';this.p.set(h.x,h.lt,h.z);this.yaw=h.yaw;this.v.set(0,0,0);this.jl=0;this.renang=this.selam=false;this.tanah=true;this.miring=0;W.main(br?'diri':'duduk',.25,br?.35:1);g.visible=true;if(W.topi)W.topi.visible=!br;if(W.tl.Head)W.tl.Head.scale.setScalar(fp?.001:1);
     const cy=Math.cos(h.yaw),sy=Math.sin(h.yaw);S.set(0,0,0);if(br){g.position.set(h.x,h.y+.13,h.z);g.rotation.set(-Math.PI/2,h.yaw,0,'YXZ')}else{g.position.set(h.x,h.lt,h.z);g.rotation.set(0,h.yaw,0,'YXZ')}
     W.kira(dt);g.updateMatrixWorld(true);if(br)return;const P=W.tl.Pelvis||W.tl.L_Thigh;P.getWorldPosition(a);const dx=h.x-a.x,dz=h.z-a.z;S.set(dx*cy-dz*sy,h.y+.10-a.y,dx*sy+dz*cy);g.updateMatrixWorld(true);
     if(sila){kakiSila(W,h,this.nf=(this.nf||0)+dt);return}
