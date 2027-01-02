@@ -41,6 +41,8 @@ Buka `http://localhost:8000`. Sambungan internet diperlukan untuk memuat three.j
 | `js/rupa.js`, `alam.js`, `bunyi.js` | Air, cahaya, cuaca dan bunyi |
 | `js/dunia.js`, `borneo.js` | Bentuk muka bumi dua wilayah: Semenanjung, serta Sabah dan Sarawak mengikut garis pantai dan ketinggian sebenar. Satu wilayah dimuat pada satu masa |
 | `js/raya.js`, `kotadata.js`, `bandaraya.js`, `trafik.js` | Wilayah Lebuh Raya E1: Kuala Lumpur, Ipoh dan George Town daripada data OpenStreetMap, tol, R&R, trafik dan pandu arah. Jarak antara bandar dipendekkan |
+| `js/wilraya.js`, `kota-timur.js`, `kota-selatan.js`, `kota-sarawak.js`, `kota-sabah.js`, `mercu.js` | Empat wilayah lebuh raya: Kuantan dan Kuala Terengganu, Melaka dan Johor Bahru, Kuching dan Miri, Kota Kinabalu dan Sandakan, serta mercu tanda |
+| `js/masjid.js`, `solatJ.js`, `melayu.js` | Masjid dan surau yang boleh dimasuki di setiap wilayah, wuduk, solat berjemaah dan baju Melayu |
 | `js/peta.js` | Peta realistik Malaysia dan pilihan tempat memancing |
 | `js/terbang.js` | Penerbangan antara dua wilayah |
 | `js/lapangan.js` | Lapangan terbang KLIA, Miri dan Sandakan |
