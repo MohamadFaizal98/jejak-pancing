@@ -5,6 +5,7 @@ import {silinder} from './binaan.js';
 import {el,tekan} from './ui.js';
 import {NAMA} from './solat.js';
 import {kopiah,warnai,pakai} from './orang.js';
+import {bajuMelayu,BAJU_M} from './melayu.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),c=V(),d=V(),px=V(),qi=new T.Quaternion(),PI=Math.PI;
 // Setiap gaya: pinggul [y,f], condong badan P (pinggul) Q (tulang belakang), tengkuk N, pusing kepala Y, buku lali K [x,y,f], lutut L [y,f], tapak kaki F,
 // pergelangan tangan kanan R dan kiri I [ke tengah x, y, f], siku S [sisi,y,f], arah jari JR/JI dan tapak TR/TI [x,y,f]. x positif = ke sisi tangan itu sendiri.
@@ -76,7 +77,7 @@ export class SolatJemaah extends Adegan{
     const h=q=>{const[x,z]=M.W(m,q[0],q[1]);return{x,z,y:m.y+.012,yaw:k}},saya=wn?B.shift()||A.shift():A.shift()||im;this.J=[];this.depan=saya[0]*nx+saya[1]*nz>m.tT;
     for(const o of ada){const q=o==imam?im:o.m==3?B.shift():A.shift();if(!q)continue;const H=h(q);this.J.push({o,h:H,l:o==imam?0:.28+.5*Math.random(),v:{}});if(!o.ta){o.ta=o.t;o.t='jalan'}Object.assign(o,{sj:3,ada:true,dlm:0,rt:null,sp:[H.x,H.z],wn:o.m==3,sila:m,sm:0,sk2:undefined,sol:true,x:H.x,z:H.z,y:H.y,yaw:k,diam:9});if(o.w.topi){o.tp0=o.w.topi.visible;o.w.topi.visible=false}}
     if(imam)for(const o of G.orang.o)if(!o.sol&&o.sila==m){o.sila=null;o.sj=5;o.rt=null;o.sp=null}
-    this.kp=[];if(!wn)this.songkok(P.w,0xf1efe8);else if(wn)this.telekung(P.w);for(const{o}of this.J)o.m==3?this.telekung(o.w):this.songkok(o.w,o.i%2?0xf1efe8:0x17171a)
+    this.kp=[];if(!wn)G.masjid.berbaju(true);else this.telekung(P.w);for(const{o}of this.J)o.m==3?this.telekung(o.w):this.kp.push(bajuMelayu(o.w,o.m,BAJU_M[(o.i*3+1)%BAJU_M.length],o.i,{kop:o.i%3?0x17171a:0xf1efe8}))
     this.Q=turutanSolat(w.nm,w.n);this.l=imam?.32:0;this.v=this.Q.nilai(0);this.badan({...h(saya),b:M.W(m,saya[0],saya[1])});const[ix,iz]=M.W(m,...im);this.im=imam?[ix,iz]:null;G.solat.main&&G.solat.henti();/* kamera di sisi yang lapang: jauh dari pintu dan dinding */{const r=3.2,e=m.pt*PI/2,d=s=>{const y=k+PI+s*.75,x=saya[0]+Math.sin(y-m.yaw)*r,z=saya[1]+Math.cos(y-m.yaw)*r,a=m.w/2-.55;return Math.hypot(klem(x,-a,a)-Math.sin(e)*m.w/2,klem(z,-a,a)-Math.cos(e)*m.w/2)-2*Math.hypot(x-klem(x,-a,a),z-klem(z,-a,a))};this.sd=d(1)>d(-1)?1:-1}}
   kemas(dt){this.t+=dt;const G=this.G,Q=this.Q,t=this.t,i=Q.di(t),s=Q.L[i];this.v=Q.nilai(t-this.l,this.v);if(i!=this.i0){this.i0=i;if(i)G.bunyi.hingus({f:900,f2:420,q:.7,t:.45,v:.045,at:.12})}
     this.tulis(s.g=='doa'?s.c:`Rakaat ${s.r} daripada ${this.w.n}  ·  ${s.c}`,t/Q.n);if(t>=Q.n)this.tamat()}

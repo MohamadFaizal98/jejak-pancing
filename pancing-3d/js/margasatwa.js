@@ -47,8 +47,8 @@ tapir:{n:'tapir',v:.6,l:3.4,f:13,r:.8,g:5,k:'Haiwan pemalu yang dilindungi.'},or
 biawak:{n:'biawak air',v:.45,l:2.6,f:7,r:.5,g:9},monyet:{n:'kera',v:0,l:3.6,f:5.5,r:.3,g:3,b:'kera',k:'Simpan makanan dalam beg.'},enggang:{n:'burung enggang badak',v:9,l:9,f:0,r:1,b:'enggang',k:'Burung negeri Sarawak.'},
 ayam:{n:'ayam kampung',v:.55,l:3,f:2.2,r:.2,g:34,b:'ayam'},kucing:{n:'kucing',v:.7,l:3,f:0,r:.2,g:24,b:'kucing'},lembu:{n:'lembu',v:.5,l:1.5,f:2.6,r:.8,g:5.4,b:'lembu'},kerbau:{n:'kerbau',v:.5,l:1.5,f:2.6,r:.9,g:5,b:'lembu'}};
 // haiwan liar mengikut habitat sebenar: semenanjung dan Borneo tidak sama
-const LIAR=D.BOR?{hutan:{orangutan:4,monyet:3,gajah:0},kinabatangan:{orangutan:4,monyet:3,gajah:5},tebing:{biawak:3,buaya:3},udara:'enggang'}:{hutan:{harimau:2,tapir:3,gajah:2.4,monyet:4},pantai:{monyet:4,tapir:.6},sepetang:{monyet:5},tebing:{biawak:5},udara:'enggang'};
-const BUAYA=new Set(['sepetang','kinabatangan','miri','batangai']);
+const LIAR=D.BRN?{hutan:{orangutan:4,monyet:3,gajah:0},kinabatangan:{orangutan:4,monyet:3,gajah:5},tebing:{biawak:3,buaya:3},udara:'enggang'}:{hutan:{harimau:2,tapir:3,gajah:2.4,monyet:4},pantai:{monyet:4,tapir:.6},sepetang:{monyet:5},tebing:{biawak:5},udara:'enggang'};
+const BUAYA=new Set(['sepetang','kinabatangan','miri','batangai','kukup','santubong','bunut','simsim']);
 const undi=o=>{let n=0;for(const k in o)n+=o[k];let t=rw()*n;for(const k in o)if((t-=o[k])<=0)return k;return Object.keys(o)[0]};
 export class Margasatwa{
   constructor(G){this.G=G;this.A=[];this.t=0;this.nt=0;this.muat=0;this.id=null;this.stok={};this.baru=2.5;this.ringan=G.R.q.ringan;this.R=this.ringan?75:115}

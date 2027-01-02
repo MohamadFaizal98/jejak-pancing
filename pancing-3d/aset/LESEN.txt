@@ -30,7 +30,7 @@ SOFTWARE.
 Bunyi langkah, air dan memancing (aset/bunyi/): diolah dengan alat/bunyi.py daripada rakaman CC0 oleh Kenney (kenney.nl)
 dan pengarang OpenGameArt, melalui pakej npm game-sound-effects 0.2.6.
 
-Jalan, bangunan dan sungai Kuala Lumpur, Ipoh dan George Town (js/kotadata.js) serta lebuh raya pada aset/peta-semenanjung.webp: © penyumbang OpenStreetMap,
+Jalan, bangunan dan sungai Kuala Lumpur, Ipoh dan George Town (js/kotadata.js), Kuantan dan Kuala Terengganu (js/kota-timur.js), Melaka dan Johor Bahru (js/kota-selatan.js), Kuching dan Miri (js/kota-sarawak.js), Kota Kinabalu dan Sandakan (js/kota-sabah.js), serta lebuh raya pada aset/peta-semenanjung.webp dan aset/peta-borneo.webp: © penyumbang OpenStreetMap,
 lesen Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright. Diambil melalui OpenFreeMap (openfreemap.org) dengan skema OpenMapTiles (openmaptiles.org, CC BY).
 Data telah dipilih, diringkaskan dan dipadankan; jarak antara bandar dipendekkan untuk permainan. Nama landmark digunakan sebagai rujukan tempat sahaja.
 

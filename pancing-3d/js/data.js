@@ -19,13 +19,15 @@ export const MISI=[
  {id:'lima',t:'Pengumpul spesies',teks:'Tangkap 6 spesies berlainan.',c:G=>[Object.keys(G.inv.rekod).length,6],rm:160,xp:150},
  {id:'toman',t:'Raja tasik',teks:'Daratkan toman 4 kg atau lebih di Tasik Chini atau Tasik Kenyir.',ikan:'toman',c:G=>[+maks(G,'toman').toFixed(1),4],rm:200,xp:200},
  {id:'bot',t:'Nakhoda',teks:'Miliki kayak atau bot sendiri.',c:G=>[G.inv.kend.kayak||G.inv.kend.bot?1:0,1],rm:80,xp:120},
- {id:'kelah',t:'Emas di jeram',ar:3,teks:'Daratkan seekor ikan kelah di Tasik Kenyir, Batang Ai atau Sungai Tahan. Umpan terbaik buah kelapa sawit.',ikan:'kelah',c:G=>[rek(G,'kelah'),1],rm:300,xp:260},
- {id:'siakap',t:'Penunggu bakau',ar:4,teks:'Daratkan siakap 3 kg di Kuala Sepetang.',ikan:'siakap',c:G=>[+maks(G,'siakap').toFixed(1),3],rm:320,xp:280},
+ {id:'kelah',t:'Emas di jeram',ar:3,teks:'Daratkan seekor ikan kelah di Tasik Kenyir, Batang Ai, Sungai Moroli atau Sungai Tahan. Umpan terbaik buah kelapa sawit.',ikan:'kelah',c:G=>[rek(G,'kelah'),1],rm:300,xp:260},
+ {id:'siakap',t:'Penunggu bakau',ar:4,teks:'Daratkan siakap 3 kg di Kuala Sepetang atau Kukup.',ikan:'siakap',c:G=>[+maks(G,'siakap').toFixed(1),3],rm:320,xp:280},
  {id:'peacock',t:'Tetamu Amazon',ar:3,teks:'Tangkap 2 ekor peacock bass di Tasik Kenyir atau Tasik Temenggor.',ikan:'peacock',c:G=>[rek(G,'peacock'),2],rm:380,xp:320},
  {id:'tenggiri',t:'Pecutan laut dalam',teks:'Daratkan tenggiri 5 kg atau lebih di Laut Miri atau Pantai Timur.',ikan:'tenggiri',c:G=>[+maks(G,'tenggiri').toFixed(1),5],rm:600,xp:450},
  {id:'terbang',t:'Terbang ke Borneo',teks:'Naik kapal terbang ke Sabah atau Sarawak. Buka Peta, pilih tempat.',c:G=>[G.inv.stat.terbang||0,1],rm:80,xp:80},
  {id:'lebuh',t:'Jelajah Lebuh Raya E1',teks:'Sampai ke Kuala Lumpur, Ipoh dan George Town. Pandu melalui gerbang E1 atau naik bas ekspres dari Peta.',c:G=>[['klcc','ipohB','penangB'].filter(k=>G.inv.stat['b_'+k]).length,3],rm:250,xp:200},
- {id:'semah',t:'Tetamu rumah panjang',teks:'Daratkan 2 ekor ikan semah di Batang Ai atau Tasik Bakun.',ikan:'semah',c:G=>[rek(G,'semah'),2],rm:260,xp:220},
+ {id:'pesisir',t:'Jelajah Timur dan Selatan',teks:'Sampai ke Kuantan, Kuala Terengganu, Melaka dan Johor Bahru melalui Lebuh Raya E8 dan E2.',c:G=>[['kuantanB','ktB','melakaB','jbB'].filter(k=>G.inv.stat['b_'+k]).length,4],rm:350,xp:260},
+ {id:'panborneo',t:'Jelajah Pan Borneo',teks:'Sampai ke Kuching, Miri, Kota Kinabalu dan Sandakan melalui Lebuhraya Pan Borneo. Jalan ini tiada tol.',c:G=>[['kuchingB','miriB','kkB','sandakanB'].filter(k=>G.inv.stat['b_'+k]).length,4],rm:450,xp:320},
+ {id:'semah',t:'Tetamu rumah panjang',teks:'Daratkan 2 ekor ikan semah di Batang Ai, Sungai Moroli atau Tasik Bakun.',ikan:'semah',c:G=>[rek(G,'semah'),2],rm:260,xp:220},
  {id:'gerepoh',t:'Gergasi Semporna',teks:'Daratkan gerepoh 8 kg atau lebih di Laut Miri atau Semporna.',ikan:'gerepoh',c:G=>[+maks(G,'gerepoh').toFixed(1),8],rm:700,xp:500},
  {id:'semua',t:'Legenda pancing Malaysia',teks:`Tangkap kesemua ${Object.keys(SPESIES).length} spesies.`,c:G=>[Object.keys(G.inv.rekod).length,Object.keys(SPESIES).length],rm:2500,xp:1500}];
 // misi yang ditunjukkan: yang boleh dibuat pada aras sekarang didahulukan, supaya pemain tidak tersekat
