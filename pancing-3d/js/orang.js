@@ -4,6 +4,7 @@ import * as D from './dunia.js';
 import {tinggiDi,lantaiDi,jalanDi,cincang,klem,LOKASI} from './dunia.js';
 import {PANDANG,ombakDi} from './rupa.js';
 import {HALANG,Himpun,silinder,kotak} from './binaan.js';
+import {bersila} from './pemain.js';
 import {Watak,kulitMuka,buangMuncung} from './pemain.js';
 import {SPESIES,aktifMasa} from './ikan.js';
 import {UMPAN} from './pancing.js';
@@ -29,7 +30,7 @@ export function kopiah(w,warna,tg=.075){const h=w.tl.Head;if(!h)return;w.isi.tra
 // ---------- laluan berjalan: grid setempat dan carian A* ----------
 class Laluan{
   constructor(G,W,ke,U0,U1,V0,V1,lap){Object.assign(this,{W,ke,U0,V0,nx:U1-U0+1,nz:V1-V0+1});const n=this.nx*this.nz,B=this.B=new Uint8Array(n),Y=new Float32Array(n),pus=W((U0+U1)/2,(V0+V1)/2),R=Math.hypot(U1-U0,V1-V0)/2+6;
-    const H=HALANG.filter(o=>Math.hypot(o.x-pus[0],o.z-pus[1])<R+Math.max(o.hw,o.hl)),P=[];for(const t of D.TANAM)if(Math.hypot(t[0]-pus[0],t[1]-pus[1])<R)P.push(t[0],t[1],.75);if(!lap){for(let i=Math.floor((pus[0]-R)/128);i<=(pus[0]+R)/128;i++)for(let j=Math.floor((pus[1]-R)/128);j<=(pus[1]+R)/128;j++){const s=G.rimba.ambilSel(i,j);for(let k=0;k<s.length;k+=6)P.push(s[k],s[k+2],(s[k+4]==0?.95:.45)*s[k+3]+.4)}for(const q of G.rimba.tiang||[])P.push(q[0],q[1],.45);for(const t of G.TB.senarai.filter(t=>t.o.benih>=100&&t.o.benih<230)){const o=t.o,sj=o.jarak;for(let i=Math.floor((pus[0]-R)/sj);i<=(pus[0]+R)/sj;i++)for(let j=Math.floor((pus[1]-R)/sj);j<=(pus[1]+R)/sj;j++){const x=(i+cincang(i,j,o.benih))*sj,z=(j+cincang(i,j,o.benih+1))*sj;if(!D.diTapak(x,z)&&o.syarat(x,z,q=>cincang(i,j,o.benih+2+q)))P.push(x,z,1)}}}
+    const H=HALANG.filter(o=>o.k!=2&&Math.hypot(o.x-pus[0],o.z-pus[1])<R+Math.max(o.hw,o.hl)),P=[];for(const t of D.TANAM)if(Math.hypot(t[0]-pus[0],t[1]-pus[1])<R)P.push(t[0],t[1],.75);if(!lap){for(let i=Math.floor((pus[0]-R)/128);i<=(pus[0]+R)/128;i++)for(let j=Math.floor((pus[1]-R)/128);j<=(pus[1]+R)/128;j++){const s=G.rimba.ambilSel(i,j);for(let k=0;k<s.length;k+=6)P.push(s[k],s[k+2],(s[k+4]==0?.95:.45)*s[k+3]+.4)}for(const q of G.rimba.tiang||[])P.push(q[0],q[1],.45);for(const t of G.TB.senarai.filter(t=>t.o.benih>=100&&t.o.benih<230)){const o=t.o,sj=o.jarak;for(let i=Math.floor((pus[0]-R)/sj);i<=(pus[0]+R)/sj;i++)for(let j=Math.floor((pus[1]-R)/sj);j<=(pus[1]+R)/sj;j++){const x=(i+cincang(i,j,o.benih))*sj,z=(j+cincang(i,j,o.benih+1))*sj;if(!D.diTapak(x,z)&&o.syarat(x,z,q=>cincang(i,j,o.benih+2+q)))P.push(x,z,1)}}}
     for(let j=0;j<this.nz;j++)for(let i=0;i<this.nx;i++){const[x,z]=W(U0+i,V0+j),k=j*this.nx+i;const y=Y[k]=tinggiDi(x,z);if(y<(lap?-9:.75)){B[k]=1;continue}if(!lap&&jalanDi(x,z)?.d<5.2)B[k]=1}
     const tutup=(x,z,r,uji)=>{const[u,v]=ke(x,z);for(let j=Math.max(0,Math.ceil(v-r-V0));j<=Math.min(this.nz-1,v+r-V0);j++)for(let i=Math.max(0,Math.ceil(u-r-U0));i<=Math.min(this.nx-1,u+r-U0);i++){const k=j*this.nx+i;if(!B[k]&&uji(...W(U0+i,V0+j)))B[k]=1}};
     for(const o of H)tutup(o.x,o.z,Math.hypot(o.hw,o.hl)+.7,(x,z)=>{const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.hw+.55&&Math.abs(dx*o.s+dz*o.c)<o.hl+.55});for(let i=0;i<P.length;i+=3)tutup(P[i],P[i+1],P[i+2],(x,z)=>Math.hypot(x-P[i],z-P[i+1])<P[i+2]);
@@ -80,7 +81,7 @@ export class Orang{
   // pindahkan kumpulan ke tempat baharu
   susun(s){this.id=s.id;const h=this.G.alam.hari,ks=[...s.id].reduce((q,c)=>q*31+c.charCodeAt(0)|0,7),guna=new Set();this.s=s;const bdy=s.l?.budaya?.D;for(const o of this.o){o.t=s.l?o.t0:o.tp;if(s.l&&o.t=='budaya'&&!bdy)o.t='jalan';o.dlm=0;const r=k=>cincang(ks,o.i*17+3,k);let N=o.m==3?WANITA:LELAKI,q=Math.floor(r(1)*N.length);while(guna.has(N[q%N.length]))q++;o.nama=N[q%N.length];guna.add(o.nama);if(o.t=='budaya'&&bdy.nm)o.nama=bdy.nm;
       const K=pilih(KLT,ks,o.i,5);if(o.m==3)pakai(o.w,pilih(JUBAH,ks,o.i,6),TUDUNG[(Math.floor(r(7)*7)+o.i)%7],0,K);else pakai(o.w,BAJU[o.m==1?1+(Math.floor(r(6)*7)+o.i*3)%7:(Math.floor(r(6)*8)+o.i*3)%8],pilih(ROMPI,ks,o.i,7),pilih(SELUAR,ks,o.i,8),K);
-      o.w.g.rotation.set(0,0,0);o.w.isi.position.set(0,0,0);o.ada=false;o.sj=0;o.ta=null;o.sd=o.sk2=undefined;o.is=0;o.sah=this.letak(o,s);o.ls=null;o.bil=0;o.mula=true}this.baru=true}
+      o.w.g.rotation.set(0,0,0);o.w.isi.position.set(0,0,0);o.ada=false;o.sj=0;o.sp=o.sila=null;o.ta=null;o.sd=o.sk2=undefined;o.is=0;o.sah=this.letak(o,s);o.ls=null;o.bil=0;o.mula=true}this.baru=true}
   letak(o,s){const l=s.l;o.duduk=false;if(o.t=='jalan')return true;if(o.t=='sembang')return this.letakSembang(o,s);if(!l)return false;const W=l.W;
     if(o.t=='budaya'){const b=l.budaya.orang;[o.x,o.z]=b.p;o.y=tinggiDi(o.x,o.z);o.yaw0=o.yaw=b.yaw;return true}
     if(o.t=='gerai'){if(!l.penjualG)return false;[o.x,o.z]=l.penjualG.p;o.y=Math.max(l.penjualG.y,tinggiDi(o.x,o.z));o.yaw0=o.yaw=l.th;return true}
@@ -96,7 +97,7 @@ export class Orang{
   // ---------- setiap bingkai
   kemas(dt){const G=this.G,s=this.tempat(),R=G.R.q.ringan?62:120,sembunyi=!!G.babak||s.d>R+30;if(sembunyi){for(const o of this.o)this.papar(o,false);if(G.babak)this.id=null;return}
     if(this.id!=s.id)this.susun(s);const P=G.pl.p,kam=G.R.kam.position,jam=G.alam.jam,hj=G.alam.c.hujan>.12;let nj=0;
-    const sol=this.sol=G.solat?.jemaah>=0;for(const o of this.o){if(!o.sah)continue;this.solatO(o,s,sol,dt);if(o.dlm){this.papar(o,false);continue}let mahu=buka(o.t,jam)||!!o.sj;if(o.t=='jalan'){/* malam: seorang sahaja yang masih berjalan */if((jam>20||jam<7)&&nj>0)mahu=false;if(mahu)nj++}
+    const sol=this.sol=G.solat?.jemaah>=0;for(const o of this.o){if(!o.sah)continue;this.solatO(o,s,sol,dt);if(o.dlm){this.papar(o,false);continue}if(o.sila){const d=Math.hypot(o.x-kam.x,o.z-kam.z),n=o.ada&&d<46&&!PANDANG.luar(o.x,o.z,1.4);this.papar(o,n);if(o.py)o.py.visible=false;if(n){const m=o.sila;o.yaw=m.yaw+m.kib;o.y=m.y+.012;o.w.main('duduk',.3);bersila(o.w,{x:o.x,y:o.y,z:o.z,lt:o.y,yaw:o.yaw},Math.min(.1,dt),(o.nf=(o.nf||o.i)+dt))}continue}let mahu=buka(o.t,jam)||!!o.sj;if(o.t=='jalan'){/* malam: seorang sahaja yang masih berjalan */if((jam>20||jam<7)&&nj>0)mahu=false;if(mahu)nj++}
       const luar=PANDANG.luar(o.x,o.z,1.6),dk=Math.hypot(o.x-kam.x,o.z-kam.z);
       // muncul dan pergi hanya di luar pandangan supaya tiada orang hilang di depan mata
       if(o.sj&&!o.ada){}else if(mahu!=o.ada&&(this.baru||luar||dk>45||!o.ada&&o.mula)){o.ada=mahu;if(mahu&&o.t=='jalan'&&!this.mulaJalan(o,s)){o.ada=false}}o.mula=false;
@@ -120,8 +121,10 @@ export class Orang{
   isyarat(o){const w=o.w,A=w.tl.R_UpperArm;if(!A||o.py?.visible)return;w.g.updateMatrixWorld(true);const cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),t=o.it,g=Math.sin(t*3.1)*.06+Math.sin(t*5.3)*.03,h=Math.sin(t*2.3)*.05;for(const[s,m]of o.t=='budaya'?[['R',1],['L',-1]]:[['R',1]]){w.tl[s+'_UpperArm'].getWorldPosition(b);const f=.27+g*m;b.x+=sy*f+cy*m*.03;b.z+=cy*f-sy*m*.03;b.y+=-.20+h*m;w.ik(s,b,c.set(-cy*m*.7,-1,sy*m*.7),o.is);w.genggam?.(s,.25)}}
   // ---------- waktu solat: penduduk berjalan ke surau, masuk, dan keluar selepas selesai
   solatO(o,s,sol,dt){if(o.t!='jalan'&&o.t!='sembang'&&o.t!='budaya')return;if(sol&&o.ada&&!o.sj&&!(o.sb>0)){if((o.sd=(o.sd??cincang(o.i,7,1)*9)-dt)>0)return;const g=this.laluan(s),q=g.poi.find(q=>q.n=='surau')||g.poi.filter(q=>q.n=='rumah'||q.n=='pintu')[o.i%2]||g.poi.find(q=>q.n=='rumah'||q.n=='pintu');o.sj=1;if(!q)return;const r=g.cari(g.sel(...g.ke(o.x,o.z)),q.k);if(!r)return;r.shift();o.ta=o.t;o.t='jalan';o.rt=r.length?r:null;o.kini=q;o.sj=2;o.diam=.4;return}
-    if(o.sj==2&&!o.rt){/* sampai di pintu: masuk */o.diam=9;o.laju=Math.min(o.laju||0,.3);if((o.sm=(o.sm||0)+dt)>.9){o.sj=3;o.dlm=1;o.sm=0}}
-    if(!sol&&o.sj){if(o.sj==3&&(o.sk2=(o.sk2??cincang(o.i,3,2)*14)-dt)>0)return;const t=o.ta;o.sj=0;o.dlm=0;o.sd=o.sk2=undefined;o.ada=true;o.diam=.2;if(t&&t!='jalan'){/* balik ke tempat asal hanya di luar pandangan */o.t='jalan';o.ta=t}}
+    const mj=(s.pk||s.bd)?.mj,Mj=this.G.masjid;if(o.sj==2&&!o.rt&&mj){/* masuk melalui pintu, kemudian duduk dalam saf */const n=this.o.filter(r=>r!=o&&r.sp&&r.wn==(o.m==3)).length;o.wn=o.m==3;o.sp=Mj.saf(mj,n,o.wn);if(o.sp){o.sj=4;o.rt=[...Mj.jalan(mj,o.sp),o.sp]}else o.sj=3}
+    else if(o.sj==4&&!o.rt){o.sj=3;o.sila=mj;o.sm=0}
+    else if(o.sj==2&&!o.rt){/* sampai di pintu: masuk */o.diam=9;o.laju=Math.min(o.laju||0,.3);if((o.sm=(o.sm||0)+dt)>.9){o.sj=3;o.dlm=1;o.sm=0}}
+    if(!sol&&o.sj){if(o.sj!=5&&o.sj==3&&(o.sk2=(o.sk2??cincang(o.i,3,2)*14)-dt)>0)return;if(o.sp&&mj){/* keluar semula melalui pintu */if(o.sj!=5){o.sila=null;o.sj=5;o.rt=Mj.jalan(mj,o.sp).reverse();return}if(o.rt)return;o.sp=null}const t=o.ta;o.sj=0;o.dlm=0;o.sd=o.sk2=undefined;o.ada=true;o.diam=.2;if(t&&t!='jalan'){/* balik ke tempat asal hanya di luar pandangan */o.t='jalan';o.ta=t}}
     if(!o.sj&&o.ta&&o.ta!='jalan'&&o.t=='jalan'&&PANDANG.luar(o.x,o.z,2)){o.t=o.ta;o.ta=null;o.sah=this.letak(o,s);o.rt=null}}
   lambai(o,dt){if(!(o.lb>0))return;o.lb-=dt;const w=o.w,f=klem(Math.min(o.lb,1.9-o.lb)*3.5),A=w.tl.R_UpperArm;if(!A||f<=0)return;w.g.updateMatrixWorld(true);A.getWorldPosition(b);const cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),g=Math.sin(o.lb*11)*.07;b.x+=-cy*(.24+g)+sy*.2;b.z+=sy*(.24+g)+cy*.2;b.y+=.26;w.ik('R',b,c.set(-cy*.8,-1,sy*.8),f);if(f>.9)w.tala('R',d.set(-cy*g*3,1,sy*g*3),c.set(sy,0,cy))}
   payung(o){const w=o.w,cy=Math.cos(o.yaw),sy=Math.sin(o.yaw);w.g.updateMatrixWorld(true);w.tl.R_UpperArm.getWorldPosition(b);b.x+=sy*.27+cy*.05;b.z+=cy*.27-sy*.05;b.y-=.14;w.ik('R',b,c.set(-cy*.6,-1,sy*.6));w.tala('R',d.set(cy,.1,-sy),c.set(sy*-1,0,-cy));w.genggam('R',.9);o.py.position.set(b.x+sy*.05,b.y,b.z+cy*.05);o.py.rotation.set(-.08,o.yaw,0,'YXZ')}
@@ -138,7 +141,7 @@ export class Orang{
 
   // ---------- berjalan
   mulaJalan(o,s){const g=this.laluan(s),P=g.poi;if(P.length<2||g.luas<60)return false;let q=null;for(let i=0;i<9&&!q;i++){const e=P[Math.floor(Math.random()*P.length)];if(this.o.some(r=>r!=o&&r.ada&&r.t=='jalan'&&Math.hypot(r.x-e.p[0],r.z-e.p[1])<4))continue;if(!this.baru&&!PANDANG.luar(e.p[0],e.p[1],2)&&Math.hypot(e.p[0]-this.G.R.kam.position.x,e.p[1]-this.G.R.kam.position.z)<45)continue;q=e}if(!q)return false;[o.x,o.z]=q.p;o.y=this.lantai(o,s);o.kini=q;o.yaw=q.h?Math.atan2(q.h[0]-o.x,q.h[1]-o.z):Math.random()*6.3;o.rt=null;o.diam=1+Math.random()*(this.baru?5:12);o.laju=0;o.lm=.98+cincang(o.i,3,9)*.3;return true}
-  lantai(o,s){const y=lantaiDi(o.x,o.z,(o.y||1e9)+.6)+(s.pk||s.bd?.05:0);return s.lap?Math.max(y,s.lap.penjual?s.lap.penjual.y-.02:y):y}
+  lantai(o,s){const y0=lantaiDi(o.x,o.z,(o.y||1e9)+.6),y=y0+((s.pk||s.bd)&&y0-tinggiDi(o.x,o.z)<.06?.05:0);return s.lap?Math.max(y,s.lap.penjual?s.lap.penjual.y-.02:y):y}
   tuju(o,s){const g=this.laluan(s),P=g.poi;for(let i=0;i<6;i++){const q=P[Math.floor(Math.random()*P.length)];if(q==o.kini||q.n==o.kini?.n||this.o.some(r=>r!=o&&r.kini==q))continue;const r=g.cari(g.sel(...g.ke(o.x,o.z)),q.k);if(!r)continue;r.shift();if(!r.length)continue;o.rt=r;o.kini=q;return true}o.diam=4;return false}
   jalan(o,dt,s,P,hj){const w=o.w,G=this.G,dp=Math.hypot(P.x-o.x,P.z-o.z);let mahu=0,hala=null;
     if(o.sb>0||dp<1.5&&!G.kend&&(o.tg=(o.tg||0)+dt)<7){hala=Math.atan2(P.x-o.x,P.z-o.z)}
