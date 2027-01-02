@@ -34,6 +34,8 @@ export const LAPANGAN=Object.fromEntries(Object.entries(SEMUA_L).filter(e=>e[1].
 for(const k in LAPANGAN){const l=LAPANGAN[k],t=l.a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);l.id=k;l.th=t;l.cs=[c,s];l.W=(u,v)=>[l.c[0]+u*c+v*s,l.c[1]-u*s+v*c];l.ke=(x,z)=>{const dx=x-l.c[0],dz=z-l.c[1];return[dx*c-dz*s,dx*s+dz*c]};l.pusat=l.W(158,0);l.pinggir=l.W(178,0);l.mula=l.W(146,-6);l.hadap=t+Math.PI/2;l.kaunter=l.W(141.5,0);l.parkir=[l.W(168,14.1),l.W(168,18.3),l.W(168,22.5),l.W(168,26.7),l.W(168,30.9)];l.percuma=[['kereta',-14.1,0xd9dcdc],['kereta',-18.3,0x1f4f8f],['motor',-21.6,0xb3202a],['motor',-23.4,0x1d7a4a]].map(([id,v,w])=>({id,w,q:l.W(168,v)}))}
 const diLap=(x,z,m=0)=>{for(const k in LAPANGAN){const[u,v]=LAPANGAN[k].ke(x,z);if(u>-45-m&&u<LAP.u+m&&Math.abs(v)<LAP.v+m)return LAPANGAN[k]}return null};
 // lapangan terbang yang paling dekat dengan pemain, dan jaraknya dari pintu terminal
+// kawasan lapang di hujung landasan tempat kapal terbang berlepas dan mendarat
+const zonBersih=(x,z)=>{for(const k in LAPANGAN){const[u,v]=LAPANGAN[k].ke(x,z);if(v>320&&v<880&&u>-120&&u<120)return licin(94,66,Math.abs(u)+8*Math.sin(v*.031))*licin(880,800,v)}return 0};
 export function lapDekat(x,z){let b=null,bd=1e9;for(const k in LAPANGAN){const l=LAPANGAN[k],d=Math.hypot(x-l.pusat[0],z-l.pusat[1]);if(d<bd){bd=d;b=l}}return{l:b,d:bd}}
 // air: warna serakan (linear) dan jarak nampak (m). w,d: titik di air dan arah ke darat untuk mencari tebing.
 export const SEMUA={
@@ -228,7 +230,7 @@ export async function binaDunia(kemajuan){
       const l=i&&j&&i<N-1&&j<N-1?Math.hypot(T[k+1]-T[k-1],T[k+N]-T[k-N])/(2*SEL):0;
       topeng[k4]=255*Math.max(licin(9,5,dJ[k]),kg==1?.75*licin(-.35,.35,hingar(x/14,z/14)):0);
       let f=licin(-.42,-.12,fbm(x/190+7,z/190,3));if(bakau&&h<3.2)f=1;f*=licin(.35,1.1,h)*licin(8,13,dJ[k])*(kg?0:1)*licin(1.7,1.25,l);if(!bakau)f*=licin(12,50,dc);
-      topeng[k4+1]=255*f;
+      if(f>0)f*=1-zonBersih(x,z);topeng[k4+1]=255*f;
       if(kg==2){const L=diLap(x,z,30),q=L?L.ke(x,z):[0,0],av=Math.abs(q[1]);topeng[k4]=Math.max(topeng[k4],av<304&&q[0]>-19&&q[0]<19||av<88&&q[0]>57&&q[0]<118||av<44&&q[0]>=118&&q[0]<175||av<201&&q[0]>38&&q[0]<54?255:0);topeng[k4+1]=topeng[k4+2]=topeng[k4+3]=0;continue}
       const tahan=licin(70,20,D[k])*(jeramDi(x,z)?1:0);
       topeng[k4+2]=bakau?0:255*Math.max(licin(90,30,Math.abs(dc))*(BOR||x>0||Math.abs(z)>1500?1:.3),dc<0?(BOR||x>0?1:.25):0,tahan*.5);
