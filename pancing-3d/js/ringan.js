@@ -1,0 +1,22 @@
+// ringan.js — kurangkan kerja cip grafik: binaan yang terlalu jauh tidak dilukis, dan kenderaan jauh dilukis sebagai satu jaring ringkas.
+import * as T from 'three';
+import {kilat} from './karoseri.js';
+const v=new T.Vector3(),n3=new T.Matrix3(),M=new T.Matrix4(),W=new T.Matrix4();
+let bahan=null;const bahanJauh=()=>bahan||(bahan=new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.15,side:2}));
+// kereta berkilat: geometri tepat (tampalan hanya 3 mm dari kulit) tetapi satu lukisan sahaja
+let bahanK=null;const bahanKilat=()=>bahanK||(bahanK=kilat(new T.MeshStandardMaterial({vertexColors:true,roughness:.30,metalness:.42,side:2}),1.25));
+// Gabung seluruh kenderaan: bucu yang berdekatan dan sewarna disatukan pada grid, segi tiga yang lenyap dibuang.
+export function jaringJauh(g,langkau=new Set(),sel=langkau.size?.003:.02){g.updateMatrixWorld(true);W.copy(g.matrixWorld).invert();const P=[],N=[],C=[],I=[],K=new Map(),c=new T.Color(),w=new T.Color();
+  g.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||langkau.has(o))return;let q=o;while(q&&q!=g){if(!q.visible)return;q=q.parent}const m=Array.isArray(o.material)?o.material[0]:o.material,G=o.geometry,p=G.attributes.position,nr=G.attributes.normal,vc=m.vertexColors&&G.attributes.color;if(!p||!nr||m.map&&m.transparent)return;
+    M.multiplyMatrices(W,o.matrixWorld);n3.getNormalMatrix(M);c.copy(m.color||w.set(0xffffff));if(m.map)c.multiplyScalar(.03);if(m.transparent)c.lerp(w.set(0x0b0e10),.5);const pt=new Int32Array(p.count);
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);const x=v.x,y=v.y,z=v.z;let r=c.r,gg=c.g,b=c.b;if(vc){r*=vc.getX(i);gg*=vc.getY(i);b*=vc.getZ(i)}const k=Math.round(x/sel)+','+Math.round(y/sel)+','+Math.round(z/sel)+','+(r*6|0)+(gg*6|0)+(b*6|0);let j=K.get(k);if(j===undefined){K.set(k,j=P.length/3);P.push(x,y,z);N.push(0,0,0);C.push(r,gg,b)}v.fromBufferAttribute(nr,i).applyMatrix3(n3).normalize();N[j*3]+=v.x;N[j*3+1]+=v.y;N[j*3+2]+=v.z;pt[i]=j}
+    const ix=G.index,n=ix?ix.count:p.count,at=ix?i=>pt[ix.getX(i)]:i=>pt[i];for(let i=0;i+2<n;i+=3){const a=at(i),b=at(i+1),d=at(i+2);if(a!=b&&b!=d&&a!=d)I.push(a,b,d)}});
+  for(let i=0;i<N.length;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2]);if(l>.05){N[i]/=l;N[i+1]/=l;N[i+2]/=l}else{N[i]=0;N[i+1]=1;N[i+2]=0}}
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.setIndex(I);const o=new T.Mesh(G,langkau.size?bahanKilat():bahanJauh());o.castShadow=o.receiveShadow=true;o.userData.jauh=true;return o}
+const simpanan=new Map();
+export class LodKenderaan{constructor(k,kunci){this.k=k;this.kunci=kunci;this.jauh=false}
+  sedia(){if(this.o)return;const k=this.k;let s=simpanan.get(this.kunci);if(!s)simpanan.set(this.kunci,s=jaringJauh(k.g,new Set(k.m.halus||[])));const o=this.o=new T.Mesh(s.geometry,s.material);o.castShadow=o.receiveShadow=true;o.visible=false;k.g.add(o)}
+  atur(ya){if(ya==this.jauh)return;this.jauh=ya;const g=this.k.g;if(ya){this.sedia();this.anak=g.children.filter(o=>o!=this.o).map(o=>[o,o.visible]);for(const[o]of this.anak)o.visible=false;this.o.visible=true}else{this.o.visible=false;for(const[o,t]of this.anak)o.visible=t}}}
+// Binaan statik: seluruh kumpulan dikeluarkan daripada lapisan kamera apabila jauh melebihi had.
+export class TapisJauh{constructor(ad,senarai){this.s=[];const b=new T.Box3(),q=new T.Box3(),sp=new T.Sphere();ad.updateMatrixWorld(true);for(const o of senarai){if(o.isLight||o.isInstancedMesh)continue;const L=[];let ok=true;b.makeEmpty();o.traverse(x=>{if(x.isSkinnedMesh||x.isPoints||x.isSprite||x.frustumCulled===false&&x.isMesh)ok=false;if(x.isMesh&&!x.isInstancedMesh){if(!x.geometry.boundingBox)x.geometry.computeBoundingBox();b.union(q.copy(x.geometry.boundingBox).applyMatrix4(x.matrixWorld));if(x.layers.mask==1)L.push(x)}else if(x.isInstancedMesh){if(!x.boundingBox)x.computeBoundingBox?.();if(x.boundingBox)b.union(q.copy(x.boundingBox).applyMatrix4(x.matrixWorld));if(x.layers.mask==1)L.push(x)}});if(!ok||!L.length||b.isEmpty())continue;b.getBoundingSphere(sp);if(sp.radius>260)continue;this.s.push({c:sp.center.clone(),r:sp.radius,L,ada:true})}}
+  kemas(p,had){for(const e of this.s){const d=Math.hypot(e.c.x-p.x,e.c.z-p.z)-e.r,ya=d<(e.ada?had+25:had);if(ya!=e.ada){e.ada=ya;for(const x of e.L)x.layers.mask=ya?1:0}}}}

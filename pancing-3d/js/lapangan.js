@@ -55,4 +55,4 @@ export function binaLapangan(ad,B,lampu){const L=[],pt=S(0xe9ebe8,.55),kelabu=S(
     for(let i=0;i<3;i++){const u=70+i*3.2,v=besar?0:-52;g.t(i?kelabu:B.kuning,kotak(2.4,.3,1.5,u,.55,v));if(i)for(let k=0;k<4;k++)g.t([B.kainB,B.zink,gelap,B.kain][k],kotak(.8,.5,.55,u-.6+(k%2)*1.1,.95,v-.35+(k>>1)*.7));else g.t(B.kuning,kotak(1,.9,1.4,u-.5,1.1,v));hal(u,v,1.2,.8,1.6)}
     G.add(g.siap());for(const v of[-6,6]){const q=W(146,v);lampu.push([q[0],y+4.6,q[1]]);const m=new T.Mesh(new T.SphereGeometry(.16,10,8),B.lampu);m.position.set(146,4.9,v);G.add(m)}
     ad.add(G);l.g=G;G.updateMatrixWorld(true);G.traverse(o=>{o.matrixAutoUpdate=false});L.push(l)}
-  return{/* cahaya dalam terminal waktu malam */malam(n){kaca.emissiveIntensity=.32*n*n},kemas(p){for(const l of L)l.g.visible=Math.hypot(p.x-l.c[0],p.z-l.c[1])<1500}}}
+  return{/* cahaya dalam terminal waktu malam */malam(n){kaca.emissiveIntensity=.32*n*n},kemas(p,had=1500){for(const l of L)l.g.visible=Math.hypot(p.x-l.c[0],p.z-l.c[1])<had}}}

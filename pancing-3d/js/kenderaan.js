@@ -4,6 +4,7 @@ import {tinggiDi,lantaiDi,jalanDi,topengDi,klem,campur,licin,lautDi,lapDekat} fr
 import {U,ombakDi} from './rupa.js';
 import {modelPreve} from './preve.js';
 import {modelMyvi} from './myvi.js';
+import {LodKenderaan} from './ringan.js';
 import {modelKereta,modelPacuan,modelMotor,modelBot,modelKayak,HALANG} from './binaan.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),c=V(),n=V(),m4=new T.Matrix4(),q=new T.Quaternion();
 export const JENISK={
@@ -27,7 +28,7 @@ const PK=V();export function posKayak(W,m,g,yb=0,mancing=false){const M=g.matrix
   if(mancing)return;for(const[s,x]of[['R',-1],['L',1]]){g.localToWorld(b.set(x*.340,.385,-.055));W.ik(s,b,ar(c.set(x*.9,-.6,-.6),M));W.genggam(s,.8)}}
 export const lampuNyala=(k,nm)=>k?.id=='bot'&&(k.lampu??nm>.3);
 export class Kenderaan{
-  constructor(G,id,x,z,yaw,awam,warna){this.G=G;this.id=id;/* bot jeti: percuma, minyak ditanggung jeti */this.awam=awam;const D=this.D=JENISK[id];Object.assign(this,{bot:!!D.bot,tutup:!!D.tutup,berdiri:!!D.berdiri,yDuduk:D.yD,yPinggang:D.yP});this.m={motor:modelMotor,kereta:modelKereta,preve:modelPreve,myvi:modelMyvi,pacuan:modelPacuan,bot:modelBot,kayak:modelKayak}[id](G.B,warna);this.g=this.m.g;if(D.tutup&&!this.m.halus){const R=new Set();for(const r of this.m.roda||[])r.traverse(o=>R.add(o));this.g.traverse(o=>{if(o.isMesh)o.castShadow=R.has(o)||!!o.material.isMeshPhysicalMaterial&&!o.material.transparent})}this.g.rotation.order='YXZ';G.R.ad.add(this.g);this.p=V(x,0,z);this.vel=V();this.yaw=yaw;this.v=0;this.st=0;this.pit=0;this.rol=0;this.api=awam?D.tangki:G.inv?.api?.[id]??(D.tangki||0)*.7;this.fasa=0;this.gas=0;this.letak()}
+  constructor(G,id,x,z,yaw,awam,warna){this.G=G;this.id=id;/* bot jeti: percuma, minyak ditanggung jeti */this.awam=awam;const D=this.D=JENISK[id];Object.assign(this,{bot:!!D.bot,tutup:!!D.tutup,berdiri:!!D.berdiri,yDuduk:D.yD,yPinggang:D.yP});this.m={motor:modelMotor,kereta:modelKereta,preve:modelPreve,myvi:modelMyvi,pacuan:modelPacuan,bot:modelBot,kayak:modelKayak}[id](G.B,warna);this.g=this.m.g;if(D.tutup&&!this.m.halus){const R=new Set();for(const r of this.m.roda||[])r.traverse(o=>R.add(o));this.g.traverse(o=>{if(o.isMesh)o.castShadow=R.has(o)||!!o.material.isMeshPhysicalMaterial&&!o.material.transparent})}this.g.rotation.order='YXZ';G.R.ad.add(this.g);this.lod=new LodKenderaan(this,id+'|'+(warna??''));this.p=V(x,0,z);this.vel=V();this.yaw=yaw;this.v=0;this.st=0;this.pit=0;this.rol=0;this.api=awam?D.tangki:G.inv?.api?.[id]??(D.tangki||0)*.7;this.fasa=0;this.gas=0;this.letak()}
   letak(){this.p.y=this.bot?ombakDi(this.p.x,this.p.z)+this.D.draf:lantaiDi(this.p.x,this.p.z);this.kemas(.016,{x:0,y:0},false)}
   dudukan(o){const t=this.D.tempat;if(this.berdiri&&this.G.pc.s!='simpan')o.set(0,.10,-.42);else o.set(...t);return this.g.localToWorld(o)}
   kemas(dt,inp,pandu){const D=this.D,p=this.p;const brg=pandu;let gas=brg?inp.y:0,st=brg?-inp.x:0;if(this.bot&&inp.brek)gas=Math.abs(this.v)>.25?-Math.sign(this.v):0;if(D.tangki&&this.api<=0){gas=0;if(brg&&inp.y>.3&&!this.tb){this.tb=1;this.G.ui.pesan('Bahan api habis. Guna jerikan atau isi di jeti.')}}else this.tb=0;this.gas+=(Math.abs(gas)-this.gas)*Math.min(1,dt*4);if(D.guna&&brg&&!this.awam)this.api=Math.max(0,this.api-D.guna*dt*(.12+Math.abs(gas))*.38);
